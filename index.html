@@ -69,12 +69,12 @@
       </div>
     </section>
 
-    <!-- VISTA BUFFET -->
+    <!-- VISTA BUFFET (SOLO CONSULTA, SIN BOTONES DE COMPRA) -->
     <section id="view-buffet" class="view">
       <button class="back-btn" onclick="switchSection('home')">← Volver</button>
       <div class="section-header">
         <h2>BUFFET DE SUSHI</h2>
-        <p class="section-sub">Todo el sushi que quieras probar, guisados calientes y más · Lunes a domingo 1:00 pm a 7:00 pm</p>
+        <p class="section-sub">Consulta las variedades de rollos disponibles en buffet · Lunes a domingo 1:00 pm a 7:00 pm</p>
       </div>
 
       <div class="notice-card">
@@ -85,18 +85,18 @@
       <div class="rolls-section">
         <div class="category-filter-header">
           <span class="filter-label">CATEGORÍA</span>
-          <span class="filter-hint">(la elegida se muestra primero · precios individuales de referencia)</span>
+          <span class="filter-hint">(la elegida se muestra primero · vista informativa de buffet)</span>
         </div>
         <div class="filter-pills" id="buffet-pills"></div>
         <div id="buffet-rolls-container"></div>
       </div>
     </section>
 
-    <!-- VISTA MENÚ -->
+    <!-- VISTA MENÚ (A LA CARTA) -->
     <section id="view-menu" class="view">
       <button class="back-btn" onclick="switchSection('home')">← Volver</button>
       <div class="section-header">
-        <h2>MENÚ</h2>
+        <h2>MENÚ A LA CARTA</h2>
         <p class="section-sub">Selecciona una categoría para ver los platillos y agregarlos a tu pedido</p>
       </div>
       <div class="accordion-list" id="menu-accordions"></div>
@@ -141,7 +141,7 @@
           <span class="price-tag">$204.00</span>
         </div>
         <ul class="package-list">
-          <li>1 rollo de sushi <em>(10 pzas.)</em></li>
+          <li>1 rollo de sushi a elegir <em>(10 pzas.)</em></li>
           <li>2 pzas. Kushiagues de queso</li>
           <li>2 pzas. rodaja de plátano</li>
           <li>2 rollos primavera</li>
@@ -149,8 +149,12 @@
           <li>Guiso del día</li>
           <li><em>Incluye agua del día (500 ml)</em></li>
         </ul>
-        <button class="btn-add full-width" onclick="addToCart('Paquete Mix', 204, '1 rollo, 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso y agua 500ml')">
-          + Agregar al carrito · $204.00
+        <div class="package-select-row">
+          <label for="paqueteMixRoll">Elige tu rollo de sushi (10 pzas.):</label>
+          <select id="paqueteMixRoll" class="styled-select"></select>
+        </div>
+        <button class="btn-add full-width" onclick="addPaqueteMixToCart()">
+          + Agregar Paquete Mix al carrito · $204.00
         </button>
       </div>
     </section>
@@ -190,7 +194,11 @@
 
         <input type="text" id="customerName" placeholder="Tu nombre" />
         <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" />
-        <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
+
+        <div id="alaCartaNoteBox" style="display:none;">
+          <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
+          <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
+        </div>
       </div>
 
       <div class="cart-summary">

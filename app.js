@@ -55,6 +55,21 @@ const ROLL_CATEGORIES = [
   "Combinados", "Res o Pollo", "Salmón o Atún", "Empanizados"
 ];
 
+const COCA_FAMILY_FLAVORS = [
+  "Coca Sin Azúcar (Zero)",
+  "Coca Light",
+  "Fanta",
+  "Sprite",
+  "Mundet",
+  "Agua Ciel Mineralizada"
+];
+
+const FUZE_TEA_FLAVORS = [
+  "Té durazno",
+  "Té verde",
+  "Té negro"
+];
+
 const MENU_CATEGORIES = [
   {
     id: "entradas",
@@ -168,9 +183,32 @@ const MENU_CATEGORIES = [
   {
     id: "bebidas",
     title: "Bebidas",
+    note: "Todo en lata 355ml familia Coca-Cola, excepto Agua 600ml y Fuze Tea.",
     items: [
-      { name: "Refresco Lata", price: 39, desc: "De la familia Coca Cola (355ml)" },
-      { name: "Café americano", price: 30, desc: "Café americano caliente recién preparado" }
+      {
+        name: "Refresco Lata 355ml (Familia Coca-Cola)",
+        price: 39,
+        flavors: COCA_FAMILY_FLAVORS,
+        flavorLabel: "Elige el sabor (355ml):",
+        desc: "Lata 355ml familia Coca-Cola · Elige tu sabor"
+      },
+      {
+        name: "Fuze Tea",
+        price: 39,
+        flavors: FUZE_TEA_FLAVORS,
+        flavorLabel: "Elige el sabor:",
+        desc: "Té listo para beber · Elige tu sabor"
+      },
+      {
+        name: "Agua 600ml",
+        price: 25,
+        desc: "Botella de agua 600ml"
+      },
+      {
+        name: "Café americano",
+        price: 30,
+        desc: "Café americano caliente recién preparado"
+      }
     ]
   },
   {
@@ -205,9 +243,9 @@ function switchSection(sectionId) {
 
 // ==========================================
 // RENDERIZADO DE ROLLOS CON FILTRO POR CATEGORÍA
-// (La categoría elegida se muestra primero)
+// options.allowBuy: true en Menú y Promociones; false en Buffet
 // ==========================================
-function setupRollsWidget(pillsContainerId, listContainerId) {
+function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBuy: true }) {
   const pillsContainer = document.getElementById(pillsContainerId);
   const listContainer = document.getElementById(listContainerId);
   let selectedCat = "Todas";
@@ -244,6 +282,16 @@ function setupRollsWidget(pillsContainerId, listContainerId) {
       rollsInCat.forEach(roll => {
         const card = document.createElement("div");
         card.className = "item-card";
+
+        const actionHTML = options.allowBuy
+          ? `
+            <div class="item-actions">
+              <span class="item-price">$${roll.price}</span>
+              <button type="button" class="btn-add" onclick="addToCart('${roll.name.replace(/'/g, "\'")}', ${roll.price}, 'Rollo · ${roll.category}', 1, 'ala-carta')">+ Agregar</button>
+            </div>
+          `
+          : "";
+
         card.innerHTML = `
           <div class="item-info">
             <div class="item-title">${roll.name}</div>
@@ -252,10 +300,7 @@ function setupRollsWidget(pillsContainerId, listContainerId) {
               <span class="roll-inside">Dentro:</span> ${roll.inside}
             </div>
           </div>
-          <div class="item-actions">
-            <span class="item-price">$${roll.price}</span>
-            <button class="btn-add" onclick="addToCart('${roll.name}', ${roll.price}, 'Rollo · ${roll.category}')">+ Agregar</button>
-          </div>
+          ${actionHTML}
         `;
         listContainer.appendChild(card);
       });
@@ -290,7 +335,17 @@ function adjustPieceQty(key, delta, piecePrice) {
 
 function addPiecesToCart(key, name, piecePrice, categoryTitle) {
   const qty = pieceSelections[key] || 1;
-  addToCart(name, piecePrice, `${categoryTitle} · Por pieza ($${piecePrice.toFixed(2)} c/u)`, qty);
+  addToCart(name, piecePrice, `${categoryTitle} · Por pieza ($${piecePrice.toFixed(2)} c/u)`, qty, "ala-carta");
+}
+
+// ==========================================
+// AGREGAR BEBIDA CON SABOR ELEGIDO
+// ==========================================
+function addDrinkWithFlavorToCart(selectId, baseName, price, categoryTitle) {
+  const sel = document.getElementById(selectId);
+  const flavor = sel ? sel.value : "";
+  const fullName = flavor ? `${baseName} — ${flavor}` : baseName;
+  addToCart(fullName, price, `${categoryTitle}${flavor ? ` · Sabor: ${flavor}` : ""}`, 1, "ala-carta");
 }
 
 // ==========================================
@@ -320,10 +375,25 @@ function renderMenuAccordions() {
         bodyHTML += `<p class="category-note">${cat.note}</p>`;
       }
       cat.items.forEach((item, idx) => {
-        const safeName = item.name.replace(/'/g, "'");
+        const safeName = item.name.replace(/'/g, "\'");
         const key = getPieceControlId(cat.id, idx);
         const hasPiecePrice = typeof item.piecePrice === "number";
         const initialPieces = pieceSelections[key] || 1;
+        const hasFlavors = Array.isArray(item.flavors) && item.flavors.length > 0;
+        const flavorSelectId = `flavor-select-${cat.id}-${idx}`;
+
+        let flavorHTML = "";
+        if (hasFlavors) {
+          const optionsHTML = item.flavors
+            .map(flv => `<option value="${flv.replace(/"/g, "&quot;")}">${flv}</option>`)
+            .join("");
+          flavorHTML = `
+            <div class="drink-flavor-row">
+              <label for="${flavorSelectId}">${item.flavorLabel || "Elige el sabor:"}</label>
+              <select id="${flavorSelectId}" class="styled-select">${optionsHTML}</select>
+            </div>
+          `;
+        }
 
         let pieceHTML = "";
         if (hasPiecePrice) {
@@ -341,16 +411,21 @@ function renderMenuAccordions() {
           `;
         }
 
+        const addBtnHTML = hasFlavors
+          ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
+          : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`;
+
         bodyHTML += `
           <div class="item-card">
             <div class="item-info">
               <div class="item-title">${item.name}</div>
               ${item.desc ? `<div class="item-meta">${item.desc}</div>` : ""}
+              ${flavorHTML}
               ${pieceHTML}
             </div>
             <div class="item-actions">
               <span class="item-price">$${item.price.toFixed(2)}</span>
-              <button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>
+              ${addBtnHTML}
             </div>
           </div>
         `;
@@ -367,7 +442,7 @@ function renderMenuAccordions() {
     container.appendChild(acc);
 
     if (cat.isRollsCategory) {
-      setupRollsWidget("menu-rolls-pills", "menu-rolls-list");
+      setupRollsWidget("menu-rolls-pills", "menu-rolls-list", { allowBuy: true });
     }
   });
 }
@@ -384,17 +459,33 @@ function toggleAccordion(id) {
 // ==========================================
 let cart = JSON.parse(localStorage.getItem("groshi_cart") || "[]");
 
+function hasAlaCartaItems() {
+  return cart.some(item => item.source === "ala-carta");
+}
+
+function syncAlaCartaNoteVisibility() {
+  const noteBox = document.getElementById("alaCartaNoteBox");
+  const noteInput = document.getElementById("orderNotes");
+  if (!noteBox) return;
+  const showNote = hasAlaCartaItems();
+  noteBox.style.display = showNote ? "flex" : "none";
+  if (!showNote && noteInput) {
+    noteInput.value = "";
+  }
+}
+
 function saveCart() {
   localStorage.setItem("groshi_cart", JSON.stringify(cart));
+  syncAlaCartaNoteVisibility();
   renderCart();
 }
 
-function addToCart(name, price, detail = "", qtyToAdd = 1) {
-  const existing = cart.find(item => item.name === name && item.detail === detail);
+function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta") {
+  const existing = cart.find(item => item.name === name && item.detail === detail && item.source === source);
   if (existing) {
     existing.qty += qtyToAdd;
   } else {
-    cart.push({ name, price, detail, qty: qtyToAdd });
+    cart.push({ name, price, detail, qty: qtyToAdd, source });
   }
   saveCart();
 
@@ -417,6 +508,7 @@ function clearCart() {
 }
 
 function toggleCart(open) {
+  syncAlaCartaNoteVisibility();
   document.getElementById("cartDrawer").classList.toggle("open", open);
   document.getElementById("cartOverlay").classList.toggle("open", open);
 }
@@ -471,7 +563,8 @@ function sendOrderWhatsApp() {
   const name = document.getElementById("customerName").value.trim() || "Cliente";
   const delivery = document.getElementById("deliveryType").value;
   const address = document.getElementById("customerAddress").value.trim();
-  const notes = document.getElementById("orderNotes").value.trim();
+  const allowNote = hasAlaCartaItems();
+  const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
   if (delivery === "Servicio a domicilio" && !address) {
     alert("Por favor escribe tu dirección para el envío a domicilio.");
@@ -508,7 +601,7 @@ function sendOrderWhatsApp() {
 💰 *Total estimado:* $${total.toFixed(2)}`;
   if (notes) {
     message += `
-📝 *Notas:* ${notes}`;
+📝 *Notas (a la carta):* ${notes}`;
   }
 
   const phone = "5214425833586";
@@ -517,8 +610,29 @@ function sendOrderWhatsApp() {
 }
 
 // ==========================================
-// MODAL PROMOCIÓN ROLLOS 2x$170
+// PROMOCIONES: PAQUETE MIX Y MODAL 2x170
 // ==========================================
+function populateMixPackageRolls() {
+  const sel = document.getElementById("paqueteMixRoll");
+  if (!sel) return;
+  sel.innerHTML = ROLLS_DATA
+    .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
+    .join("");
+}
+
+function addPaqueteMixToCart() {
+  const sel = document.getElementById("paqueteMixRoll");
+  const chosenRoll = sel ? sel.value : "Rollo a elegir";
+  addToCart(
+    `Paquete Mix (${chosenRoll})`,
+    204,
+    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso y agua 500ml`,
+    1,
+    "promo"
+  );
+  toggleCart(true);
+}
+
 function openPromo2x170Modal() {
   const sel1 = document.getElementById("promoRoll1");
   const sel2 = document.getElementById("promoRoll2");
@@ -535,7 +649,7 @@ function closePromoModal() {
 function confirmPromo2x170() {
   const r1 = document.getElementById("promoRoll1").value;
   const r2 = document.getElementById("promoRoll2").value;
-  addToCart("Promo Rollos 2×$170", 170, `${r1} + ${r2}`);
+  addToCart("Promo Rollos 2×$170", 170, `${r1} + ${r2}`, 1, "promo");
   closePromoModal();
   toggleCart(true);
 }
@@ -544,9 +658,11 @@ function confirmPromo2x170() {
 // INICIALIZACIÓN Y REGISTRO PWA
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
-  setupRollsWidget("buffet-pills", "buffet-rolls-container");
-  setupRollsWidget("promo-pills", "promo-rolls-container");
+  setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
+  setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true });
   renderMenuAccordions();
+  populateMixPackageRolls();
+  syncAlaCartaNoteVisibility();
   renderCart();
 });
 

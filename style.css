@@ -360,6 +360,31 @@ h1, h2, h3, .promo-title, .accordion-header {
   color: var(--text-muted);
 }
 
+.drink-flavor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.drink-flavor-row label {
+  font-size: 0.78rem;
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+.styled-select {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  width: 100%;
+  max-width: 320px;
+}
+
 .piece-controls {
   display: flex;
   flex-wrap: wrap;
@@ -589,6 +614,23 @@ h1, h2, h3, .promo-title, .accordion-header {
   font-size: 0.9rem;
 }
 
+.package-select-row {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.package-select-row label {
+  font-size: 0.85rem;
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+.package-select-row .styled-select {
+  max-width: 100%;
+}
+
 /* FOOTER */
 .site-footer {
   text-align: center;
@@ -753,6 +795,12 @@ h1, h2, h3, .promo-title, .accordion-header {
   border-radius: 8px;
   font-size: 0.85rem;
   width: 100%;
+}
+
+#alaCartaNoteBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .summary-row {
