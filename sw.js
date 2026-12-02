@@ -1,4 +1,4 @@
-const CACHE_NAME = "groshi-express-v1";
+const CACHE_NAME = "groshi-express-v3";
 const ASSETS = [
   "./",
   "./index.html",

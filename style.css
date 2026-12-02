@@ -360,6 +360,59 @@ h1, h2, h3, .promo-title, .accordion-header {
   color: var(--text-muted);
 }
 
+.piece-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.piece-label {
+  font-size: 0.78rem;
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
+.piece-qty-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.piece-btn {
+  background: #351c20;
+  color: #fff;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.piece-btn:hover {
+  background: var(--accent-red);
+}
+
+.piece-val {
+  min-width: 22px;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.piece-subtotal {
+  font-size: 0.8rem;
+  color: var(--gold-soft);
+  font-weight: 600;
+}
+
 .roll-outside {
   color: var(--orange-warm);
   font-weight: 600;

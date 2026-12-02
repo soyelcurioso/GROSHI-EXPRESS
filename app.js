@@ -11,22 +11,24 @@ const ROLLS_DATA = [
 
   // Surimi
   { name: "Crunchy Roll", price: 120, category: "Surimi", outside: "Ajonjolí y aguacate", inside: "Surimi, queso crema, pepino y zanahoria" },
+  { name: "Tampico Roll", price: 115, category: "Surimi", outside: "Alga", inside: "Tampico" },
   { name: "Tampico Especial", price: 115, category: "Surimi", outside: "Alga", inside: "Tampico, surimi y masago" },
 
   // Vegetales
   { name: "Pepino Roll", price: 115, category: "Vegetales", outside: "Pepino", inside: "Queso crema, aguacate, pepino y zanahoria" },
-  { name: "Futo Maki", price: 115, category: "Vegetales", outside: "Alga, salsa anguila y ajonjolí", inside: "Queso crema, pepino y zanahoria" },
+  { name: "Futo Maki", price: 115, category: "Vegetales", outside: "Alga, salsa de anguila y ajonjolí", inside: "Queso crema, pepino y zanahoria" },
 
   // Frutas
-  { name: "Plátano Roll", price: 115, category: "Frutas", outside: "Plátano frito, salsa anguila y ajonjolí", inside: "Queso crema, aguacate y zanahoria dulce" },
-  { name: "Fresita Roll", price: 115, category: "Frutas", outside: "Fresa, queso crema y chile miguelito", inside: "Zanahoria dulce, aguacate y queso crema" },
+  { name: "Plátano Roll", price: 115, category: "Frutas", outside: "Plátano frito, salsa de anguila y ajonjolí", inside: "Queso crema, aguacate y zanahoria dulce" },
+  { name: "Fresita Roll", price: 115, category: "Frutas", outside: "Fresa, queso crema y chile miguelito", inside: "Plátano, zanahoria dulce, aguacate y queso crema" },
   { name: "Kiwi Roll", price: 115, category: "Frutas", outside: "Kiwi y queso crema", inside: "Fresa, aguacate, zanahoria dulce y queso crema" },
-  { name: "Mango Roll", price: 120, category: "Frutas", outside: "Mango", inside: "Aguacate, queso crema y zanahoria dulce (temporada)" },
+  { name: "Mango Roll", price: 120, category: "Frutas", outside: "Mango", inside: "Aguacate, queso crema y zanahoria dulce (Por temporada)" },
 
   // Combinados
   { name: "Express Roll", price: 115, category: "Combinados", outside: "Surimi", inside: "Aguacate, camarón y queso crema" },
+  { name: "Express Roll Especial", price: 125, category: "Combinados", outside: "Surimi", inside: "Aguacate, camarón, salmón ahumado y queso crema" },
   { name: "Miles Roll", price: 125, category: "Combinados", outside: "Queso crema", inside: "Surimi, camarón, aguacate y pepino" },
-  { name: "Bomba Roll", price: 125, category: "Combinados", outside: "Queso crema y masago", inside: "Camarón, queso crema, pepino y atún ahumado" },
+  { name: "Bomba Roll", price: 125, category: "Combinados", outside: "Queso crema y masago", inside: "Camarón, aguacate, pepino y salmón ahumado" },
   { name: "Yeye Roll", price: 135, category: "Combinados", outside: "Aguacate, surimi, ajonjolí y tampico", inside: "Camarón, queso crema y salmón ahumado" },
 
   // Res o Pollo
@@ -41,9 +43,10 @@ const ROLLS_DATA = [
   // Empanizados
   { name: "Mexican Roll", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Queso manchego y aguacate" },
   { name: "Apanadito Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, camarón empanizado y aguacate" },
-  { name: "Dulcecito Roll", price: 125, category: "Empanizados", outside: "Empanizado, salsa anguila y coco", inside: "Zanahoria dulce, queso crema y aguacate" },
+  { name: "KFC", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Pollo, queso manchego y aguacate" },
+  { name: "Dulcecito Roll", price: 125, category: "Empanizados", outside: "Empanizado, salsa de anguila y coco", inside: "Zanahoria dulce, queso crema y aguacate" },
   { name: "Tuna Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, atún empanizado y aguacate" },
-  { name: "Surimi Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, surimi y aguacate" },
+  { name: "Surimi Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, surimi empanizado y aguacate" },
   { name: "Mexican Chicken Roll", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Pollo, queso manchego y aguacate" }
 ];
 
@@ -57,23 +60,23 @@ const MENU_CATEGORIES = [
     id: "entradas",
     title: "Entradas",
     items: [
-      { name: "Rollito primavera", price: 120, desc: "4 piezas · $30.00 pza" },
-      { name: "Kushiagues de Queso Gouda", price: 120, desc: "4 piezas · $30.00 pza" },
-      { name: "Kushiagues de camarón con queso crema", price: 152, desc: "4 piezas · $38.00 pza" },
-      { name: "Kushiagues de plátano", price: 112, desc: "4 piezas · $30.00 pza" },
-      { name: "Kushiagues de plátano con queso gouda", price: 140, desc: "4 piezas · $35.00 pza" },
-      { name: "Kushiagues de Pollo", price: 140, desc: "4 piezas · $35.00 pza" },
-      { name: "Yakitori de Pollo", price: 50, desc: "pza" },
-      { name: "Yakitori de Filete de res", price: 57, desc: "pza" }
+      { name: "Rollito primavera", price: 120, piecePrice: 30, desc: "4 piezas · $30.00 pza" },
+      { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
+      { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
+      { name: "Kushiagues de plátano", price: 112, piecePrice: 30, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
+      { name: "Kushiagues de plátano con queso gouda", price: 140, piecePrice: 35, desc: "Brochetas empanizadas de plátano con queso gouda · 4 piezas · $35.00 pza" },
+      { name: "Kushiagues de Pollo", price: 140, piecePrice: 35, desc: "Brochetas empanizadas de pollo · 4 piezas · $35.00 pza" },
+      { name: "Yakitori de Pollo", price: 50, piecePrice: 50, desc: "Brocheta asada de pollo al estilo japonés · por pieza" },
+      { name: "Yakitori de Filete de res", price: 57, piecePrice: 57, desc: "Brocheta asada de filete de res al estilo japonés · por pieza" }
     ]
   },
   {
     id: "niguiris",
     title: "Niguiris",
     items: [
-      { name: "Niguiris de cangrejo", price: 54, desc: "pza" },
-      { name: "Niguiris de camarón", price: 60, desc: "pza" },
-      { name: "Niguiris de Salmón Ahumado", price: 67, desc: "pza" }
+      { name: "Niguiris de cangrejo", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
+      { name: "Niguiris de camarón", price: 60, piecePrice: 60, desc: "Porción de arroz avinagrado coronado con camarón · por pieza" },
+      { name: "Niguiris de Salmón Ahumado", price: 67, piecePrice: 67, desc: "Porción de arroz avinagrado coronado con salmón ahumado · por pieza" }
     ]
   },
   {
@@ -83,12 +86,12 @@ const MENU_CATEGORIES = [
       { name: "Gohan", price: 70, desc: "Arroz al vapor" },
       { name: "Gohan Teriyaki", price: 120, desc: "Arroz al vapor acompañado de pollo bañado en salsa teriyaki y ajonjolí" },
       { name: "Yakimeshi de Verduras", price: 87, desc: "Arroz frito con verduras sazonado con soya" },
-      { name: "Yakimeshi de Pollo", price: 104, desc: "" },
-      { name: "Yakimeshi de Res", price: 108, desc: "" },
-      { name: "Yakimeshi de Camarón", price: 114, desc: "" },
-      { name: "Yakimeshi de Mixto", price: 116, desc: "Pollo y filete" },
-      { name: "Yakimeshi Especial", price: 115, desc: "Filete y camarón" },
-      { name: "Yakimeshi Super", price: 120, desc: "Pollo, filete y camarón" }
+      { name: "Yakimeshi de Pollo", price: 104, desc: "Arroz frito con verduras y pollo sazonado con soya" },
+      { name: "Yakimeshi de Res", price: 108, desc: "Arroz frito con verduras y res sazonado con soya" },
+      { name: "Yakimeshi de Camarón", price: 114, desc: "Arroz frito con verduras y camarón sazonado con soya" },
+      { name: "Yakimeshi de Mixto", price: 116, desc: "Arroz frito con verduras sazonado con soya · Pollo y filete" },
+      { name: "Yakimeshi Especial", price: 115, desc: "Arroz frito con verduras sazonado con soya · Filete y camarón" },
+      { name: "Yakimeshi Super", price: 120, desc: "Arroz frito con verduras sazonado con soya · Pollo, filete y camarón" }
     ]
   },
   {
@@ -96,11 +99,11 @@ const MENU_CATEGORIES = [
     title: "Teppanyaki",
     items: [
       { name: "Teppanyaki de verduras", price: 125, desc: "Verduras salteadas al wok, con un toque de salsa de soya" },
-      { name: "Teppanyaki de pollo", price: 160, desc: "" },
-      { name: "Teppanyaki de Filete", price: 175, desc: "" },
-      { name: "Teppanyaki de Camarón", price: 195, desc: "" },
-      { name: "Teppanyaki Mixto", price: 175, desc: "Pollo y filete" },
-      { name: "Teppanyaki Especial", price: 200, desc: "Pollo, filete y camarón" }
+      { name: "Teppanyaki de pollo", price: 160, desc: "Verduras y pollo salteados al wok con un toque de salsa de soya" },
+      { name: "Teppanyaki de Filete", price: 175, desc: "Verduras y filete de res salteados al wok con un toque de salsa de soya" },
+      { name: "Teppanyaki de Camarón", price: 195, desc: "Verduras y camarón salteados al wok con un toque de salsa de soya" },
+      { name: "Teppanyaki Mixto", price: 175, desc: "Verduras salteadas al wok con salsa de soya · Pollo y filete" },
+      { name: "Teppanyaki Especial", price: 200, desc: "Verduras salteadas al wok con salsa de soya · Pollo, filete y camarón" }
     ]
   },
   {
@@ -109,10 +112,18 @@ const MENU_CATEGORIES = [
     note: "Todas nuestras especialidades son preparadas al momento; el tiempo de espera puede variar de 20 a 30 min.",
     items: [
       { name: "Pechuga Express", price: 240, desc: "Rollo de pechuga de pollo empanizado relleno de queso manchego, salsa tampico y brócoli, guarnición de yakimeshi y ensalada express · 680g" },
-      { name: "1/2 Pechuga Express", price: 150, desc: "340g" },
-      { name: "Camarones Empanizados", price: 180, desc: "10 pzs · Guarnición de yakimeshi y ensalada express" },
-      { name: "1/2 orden de Camarones Empanizados", price: 132, desc: "" },
-      { name: "Tay Kay", price: 190, desc: "Arroz salteado con verduras, soya y jengibre, acompañado de filete de res, pollo y camarón · 780g" }
+      { name: "1/2 Pechuga Express", price: 150, desc: "Media porción de Pechuga Express (rollo de pechuga de pollo empanizado relleno de queso manchego, salsa tampico y brócoli, con guarnición) · 340g" },
+      {
+        name: "Camarones Empanizados (Orden completa · 10 pzs)",
+        price: 180,
+        desc: "Orden completa de 10 pzs de camarones empanizados con guarnición de yakimeshi y ensalada express"
+      },
+      {
+        name: "1/2 orden de Camarones Empanizados (5 pzs)",
+        price: 132,
+        desc: "Media orden de 5 pzs de camarones empanizados con guarnición de yakimeshi y ensalada express"
+      },
+      { name: "Tay Kay", price: 190, desc: "Arroz salteado con verduras, con un toque de soya preparada, sazonada con jengibre, acompañado de filete de res, pollo y camarón · 780g" }
     ]
   },
   {
@@ -138,20 +149,35 @@ const MENU_CATEGORIES = [
       { name: "Charola 1-B", price: 265, desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Kushiagues de camarón (4 pzas.)" },
       { name: "Charola 2-A", price: 275, desc: "California Roll, Filadelfia Especial, Rollos clásicos de su elección" },
       { name: "Charola 2-B", price: 275, desc: "California Roll, Filadelfia Especial, Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola 3-A", price: 295, desc: "Yakimeshi, Media pechuga (con guarnición de ensalada), Rollos clásicos de su elección" },
-      { name: "Charola 3-B", price: 295, desc: "Yakimeshi, Media pechuga (con guarnición de ensalada), Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola 4-A", price: 295, desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. con arroz y ensalada), Rollos clásicos de su elección" },
-      { name: "Charola 4-B", price: 295, desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. con arroz y ensalada), Kushiagues de camarón (4 pzas.)" },
+      { name: "Charola 3-A", price: 295, desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Rollos clásicos de su elección" },
+      { name: "Charola 3-B", price: 295, desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Kushiagues de camarón (4 pzas.)" },
+      { name: "Charola 4-A", price: 295, desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Rollos clásicos de su elección" },
+      { name: "Charola 4-B", price: 295, desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Kushiagues de camarón (4 pzas.)" },
       { name: "Charola 5-A", price: 295, desc: "Apanadito Roll, Yakimeshi, Rollos clásicos de su elección" },
       { name: "Charola 5-B", price: 295, desc: "Apanadito Roll, Yakimeshi, Kushiagues de camarón (4 pzas.)" },
       { name: "Charola Fiestera", price: 425, desc: "California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll" }
     ]
   },
   {
+    id: "postres",
+    title: "Postres",
+    items: [
+      { name: "Helado", price: 45, desc: "Cubierto de mermelada de fresa, chocolate, cajeta o leche condensada" }
+    ]
+  },
+  {
+    id: "bebidas",
+    title: "Bebidas",
+    items: [
+      { name: "Refresco Lata", price: 39, desc: "De la familia Coca Cola (355ml)" },
+      { name: "Café americano", price: 30, desc: "Café americano caliente recién preparado" }
+    ]
+  },
+  {
     id: "extras",
     title: "Extras",
     items: [
-      { name: "Kushiague", price: 20, desc: "Extra" },
+      { name: "Kushiague", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
       { name: "Soya", price: 20, desc: "Extra" },
       { name: "Anguila", price: 20, desc: "Extra" },
       { name: "Chipotle", price: 20, desc: "Extra" },
@@ -241,6 +267,33 @@ function setupRollsWidget(pillsContainerId, listContainerId) {
 }
 
 // ==========================================
+// PEDIR POR PIEZA EN EL MENÚ
+// ==========================================
+const pieceSelections = {};
+
+function getPieceControlId(catId, itemIdx) {
+  return `${catId}__${itemIdx}`;
+}
+
+function adjustPieceQty(key, delta, piecePrice) {
+  const current = pieceSelections[key] || 1;
+  const next = Math.max(1, current + delta);
+  pieceSelections[key] = next;
+
+  const valEl = document.getElementById(`piece-val-${key}`);
+  const subEl = document.getElementById(`piece-sub-${key}`);
+  if (valEl) valEl.textContent = next;
+  if (subEl && typeof piecePrice === "number") {
+    subEl.textContent = `Subtotal: $${(next * piecePrice).toFixed(2)}`;
+  }
+}
+
+function addPiecesToCart(key, name, piecePrice, categoryTitle) {
+  const qty = pieceSelections[key] || 1;
+  addToCart(name, piecePrice, `${categoryTitle} · Por pieza ($${piecePrice.toFixed(2)} c/u)`, qty);
+}
+
+// ==========================================
 // RENDERIZADO DE ACORDEONES DEL MENÚ
 // ==========================================
 function renderMenuAccordions() {
@@ -266,16 +319,38 @@ function renderMenuAccordions() {
       if (cat.note) {
         bodyHTML += `<p class="category-note">${cat.note}</p>`;
       }
-      cat.items.forEach(item => {
+      cat.items.forEach((item, idx) => {
+        const safeName = item.name.replace(/'/g, "'");
+        const key = getPieceControlId(cat.id, idx);
+        const hasPiecePrice = typeof item.piecePrice === "number";
+        const initialPieces = pieceSelections[key] || 1;
+
+        let pieceHTML = "";
+        if (hasPiecePrice) {
+          pieceHTML = `
+            <div class="piece-controls">
+              <span class="piece-label">Ordenar por pieza ($${item.piecePrice.toFixed(2)} c/u):</span>
+              <div class="piece-qty-box">
+                <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', -1, ${item.piecePrice})">-</button>
+                <span class="piece-val" id="piece-val-${key}">${initialPieces}</span>
+                <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', 1, ${item.piecePrice})">+</button>
+              </div>
+              <span class="piece-subtotal" id="piece-sub-${key}">Subtotal: $${(initialPieces * item.piecePrice).toFixed(2)}</span>
+              <button type="button" class="btn-add" onclick="addPiecesToCart('${key}', '${safeName}', ${item.piecePrice}, '${cat.title}')">+ Agregar piezas</button>
+            </div>
+          `;
+        }
+
         bodyHTML += `
           <div class="item-card">
             <div class="item-info">
               <div class="item-title">${item.name}</div>
               ${item.desc ? `<div class="item-meta">${item.desc}</div>` : ""}
+              ${pieceHTML}
             </div>
             <div class="item-actions">
               <span class="item-price">$${item.price.toFixed(2)}</span>
-              <button class="btn-add" onclick="addToCart('${item.name.replace(/'/g, "\'")}', ${item.price}, '${cat.title}')">+ Agregar</button>
+              <button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>
             </div>
           </div>
         `;
@@ -314,12 +389,12 @@ function saveCart() {
   renderCart();
 }
 
-function addToCart(name, price, detail = "") {
+function addToCart(name, price, detail = "", qtyToAdd = 1) {
   const existing = cart.find(item => item.name === name && item.detail === detail);
   if (existing) {
-    existing.qty += 1;
+    existing.qty += qtyToAdd;
   } else {
-    cart.push({ name, price, detail, qty: 1 });
+    cart.push({ name, price, detail, qty: qtyToAdd });
   }
   saveCart();
 
@@ -404,23 +479,36 @@ function sendOrderWhatsApp() {
   }
 
   let total = 0;
-  let message = `🍣 *NUEVO PEDIDO — GROSHI EXPRESS*\n`;
-  message += `👤 *Cliente:* ${name}\n`;
-  message += `🛵 *Entrega:* ${delivery}\n`;
+  let message = `🍣 *NUEVO PEDIDO — GROSHI EXPRESS*
+`;
+  message += `👤 *Cliente:* ${name}
+`;
+  message += `🛵 *Entrega:* ${delivery}
+`;
   if (delivery === "Servicio a domicilio") {
-    message += `📍 *Dirección:* ${address}\n`;
+    message += `📍 *Dirección:* ${address}
+`;
   }
-  message += `\n*Detalle del pedido:*\n`;
+  message += `
+*Detalle del pedido:*
+`;
 
   cart.forEach(item => {
     const subtotal = item.price * item.qty;
     total += subtotal;
-    message += `• ${item.qty}x ${item.name} ($${subtotal.toFixed(2)})\n`;
+    const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
+    message += unitLabel === "x"
+      ? `• ${item.qty}x ${item.name} ($${subtotal.toFixed(2)})
+`
+      : `• ${item.qty} pza(s) ${item.name} ($${subtotal.toFixed(2)})
+`;
   });
 
-  message += `\n💰 *Total estimado:* $${total.toFixed(2)}`;
+  message += `
+💰 *Total estimado:* $${total.toFixed(2)}`;
   if (notes) {
-    message += `\n📝 *Notas:* ${notes}`;
+    message += `
+📝 *Notas:* ${notes}`;
   }
 
   const phone = "5214425833586";
