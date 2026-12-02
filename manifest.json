@@ -1,0 +1,24 @@
+{
+  "name": "Groshi Express — Sushi Buffet",
+  "short_name": "Groshi Sushi",
+  "description": "Menú, Buffet y pedidos a domicilio de Groshi Express",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#150b0c",
+  "theme_color": "#c81e32",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

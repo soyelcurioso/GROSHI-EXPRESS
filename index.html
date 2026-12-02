@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groshi Express — Menú</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#c81e32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Groshi Sushi" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" onclick="switchSection('home')">
+        <div class="logo-circle">
+          <span>🍣</span>
+        </div>
+        <div class="brand-text">
+          <h1>GROSHI EXPRESS</h1>
+          <p>SUSHI BUFFET</p>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
+        <button class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
+        <button class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA INICIO -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <span class="badge">Promoción #20AniversarioGroshi</span>
+        <h2>BIENVENIDO A GROSHI EXPRESS</h2>
+        <p class="subtitle">Disfruta de nuestro Buffet de Sushi y cocina caliente, o pide tus rollos y charolas favoritos a domicilio.</p>
+        <div class="home-actions">
+          <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
+          <button class="btn-outline" onclick="switchSection('menu')">Explorar Menú</button>
+          <button class="btn-outline" onclick="switchSection('promos')">Promociones</button>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <h3>🕒 Horario Buffet</h3>
+          <p>Lunes a domingo de 1:00 pm a 7:00 pm</p>
+        </div>
+        <div class="info-box">
+          <h3>📍 Ubicación</h3>
+          <p>Plaza Lecaroz Local 1, Av. Constituyentes 7</p>
+          <a href="https://goo.gl/maps/kihiJ32TNrG2" target="_blank" class="text-link">Ver en Google Maps →</a>
+        </div>
+        <div class="info-box">
+          <h3>📞 Pedidos y Reservaciones</h3>
+          <p>Tel: 442 673 4230</p>
+          <a href="https://wa.me/5214425833586" target="_blank" class="text-link">Enviar WhatsApp →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA BUFFET -->
+    <section id="view-buffet" class="view">
+      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+      <div class="section-header">
+        <h2>BUFFET DE SUSHI</h2>
+        <p class="section-sub">Todo el sushi que quieras probar, guisados calientes y más · Lunes a domingo 1:00 pm a 7:00 pm</p>
+      </div>
+
+      <div class="notice-card">
+        <p><strong>🎉 #20AniversarioGroshi:</strong> Válido abril 2026 (no aplica con otras promociones).</p>
+        <p><strong>⚠️ Nota importante:</strong> Para conservar precio y calidad, ordena únicamente lo que vas a consumir; si se deja producto, se cobra extra. Los productos marcados como "ahumado" (salmón o atún) no están totalmente cocidos y su consumo es bajo responsabilidad del cliente.</p>
+      </div>
+
+      <div class="rolls-section">
+        <div class="category-filter-header">
+          <span class="filter-label">CATEGORÍA</span>
+          <span class="filter-hint">(la elegida se muestra primero · precios individuales de referencia)</span>
+        </div>
+        <div class="filter-pills" id="buffet-pills"></div>
+        <div id="buffet-rolls-container"></div>
+      </div>
+    </section>
+
+    <!-- VISTA MENÚ -->
+    <section id="view-menu" class="view">
+      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+      <div class="section-header">
+        <h2>MENÚ</h2>
+        <p class="section-sub">Selecciona una categoría para ver los platillos y agregarlos a tu pedido</p>
+      </div>
+      <div class="accordion-list" id="menu-accordions"></div>
+    </section>
+
+    <!-- VISTA PROMOCIONES -->
+    <section id="view-promos" class="view">
+      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+      <div class="section-header">
+        <h2>PROMOCIONES</h2>
+        <p class="section-sub">Paquetes y ofertas</p>
+      </div>
+
+      <!-- BANNER 2x170 -->
+      <div class="promo-banner-card">
+        <div class="promo-title">ROLLOS <span class="highlight">2×$170</span></div>
+        <div class="promo-pill">Lleva 2 rollos por $170</div>
+        <p class="promo-helper">Selecciona 2 rollos en promoción o arma tu combo directamente aquí:</p>
+        <button class="btn-add-promo" onclick="openPromo2x170Modal()">+ Armar Promo 2 Rollos × $170</button>
+      </div>
+
+      <!-- ACORDEÓN DE ROLLOS EN PROMOCIÓN -->
+      <div class="accordion-item open" id="promo-rolls-accordion">
+        <button class="accordion-header" onclick="toggleAccordion('promo-rolls-accordion')">
+          <span>ROLLOS</span>
+          <span class="arrow">▲</span>
+        </button>
+        <div class="accordion-body">
+          <div class="category-filter-header">
+            <span class="filter-label">CATEGORÍA</span>
+            <span class="filter-hint">(la elegida se muestra primero)</span>
+          </div>
+          <div class="filter-pills" id="promo-pills"></div>
+          <div id="promo-rolls-container"></div>
+        </div>
+      </div>
+
+      <!-- PAQUETE MIX -->
+      <div class="package-card">
+        <div class="package-top">
+          <h3>PAQUETE MIX</h3>
+          <span class="price-tag">$204.00</span>
+        </div>
+        <ul class="package-list">
+          <li>1 rollo de sushi <em>(10 pzas.)</em></li>
+          <li>2 pzas. Kushiagues de queso</li>
+          <li>2 pzas. rodaja de plátano</li>
+          <li>2 rollos primavera</li>
+          <li>Arroz yakimeshi</li>
+          <li>Guiso del día</li>
+          <li><em>Incluye agua del día (500 ml)</em></li>
+        </ul>
+        <button class="btn-add full-width" onclick="addToCart('Paquete Mix', 204, '1 rollo, 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso y agua 500ml')">
+          + Agregar al carrito · $204.00
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Groshi Express Sushi Buffet · Precios sujetos a cambio</p>
+    <p>Plaza Lecaroz Local 1, Av. Constituyentes 7 · Tel. 442 673 4230</p>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE DEL CARRITO -->
+  <button class="cart-fab" id="cartFab" onclick="toggleCart(true)">
+    <span class="cart-icon">🛒</span>
+    <span class="cart-fab-text">Mi Pedido</span>
+    <span class="cart-badge" id="cartCount">0</span>
+  </button>
+
+  <!-- DRAWER / MODAL CARRITO DE COMPRAS -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart(false)"></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3>🛒 Tu Pedido</h3>
+      <button class="close-cart" onclick="toggleCart(false)">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItemsContainer">
+      <p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="order-options">
+        <label>Tipo de entrega:</label>
+        <select id="deliveryType" onchange="toggleAddressField()">
+          <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
+          <option value="Servicio a domicilio">Servicio a domicilio</option>
+        </select>
+
+        <input type="text" id="customerName" placeholder="Tu nombre" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" />
+        <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
+      </div>
+
+      <div class="cart-summary">
+        <div class="summary-row">
+          <span>Total estimado:</span>
+          <strong id="cartTotal">$0.00</strong>
+        </div>
+        <button class="btn-whatsapp" onclick="sendOrderWhatsApp()">
+          Enviar pedido por WhatsApp
+        </button>
+        <button class="btn-clear" onclick="clearCart()">Vaciar carrito</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL PARA ARMAR PROMO 2x170 -->
+  <div class="modal-backdrop" id="promoModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Armar Promo Rollos 2×$170</h3>
+        <button onclick="closePromoModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Elige el Rollo 1:</label>
+        <select id="promoRoll1"></select>
+
+        <label>Elige el Rollo 2:</label>
+        <select id="promoRoll2"></select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-add full-width" onclick="confirmPromo2x170()">Agregar Promo 2×$170 al carrito</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
