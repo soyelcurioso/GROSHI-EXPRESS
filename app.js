@@ -228,203 +228,6 @@ const MENU_CATEGORIES = [
 ];
 
 // ==========================================
-// FUNCIÓN DE APLICACIÓN INTEGRADA PWA
-// ==========================================
-let deferredPwaPrompt = null;
-let pwaRegistration = null;
-
-function showPwaToast(msg) {
-  const toast = document.getElementById("pwaToast");
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.style.display = "block";
-  clearTimeout(showPwaToast._timer);
-  showPwaToast._timer = setTimeout(() => {
-    toast.style.display = "none";
-  }, 3600);
-}
-
-function isRunningStandalone() {
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-}
-
-function isIosDevice() {
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
-}
-
-function togglePwaPanel(forceState) {
-  const panel = document.getElementById("pwaPanel");
-  if (!panel) return;
-  const nextOpen = typeof forceState === "boolean" ? forceState : panel.style.display === "none";
-  panel.style.display = nextOpen ? "block" : "none";
-  refreshPwaStatusUI();
-}
-
-function refreshPwaStatusUI() {
-  const standalone = isRunningStandalone();
-  const online = navigator.onLine;
-  const modeEl = document.getElementById("pwaDisplayMode");
-  const netEl = document.getElementById("pwaNetworkStatus");
-  const swEl = document.getElementById("pwaSwStatus");
-  const titleEl = document.getElementById("pwaStatusTitle");
-  const descEl = document.getElementById("pwaStatusDesc");
-  const dotEl = document.getElementById("pwaStatusDot");
-  const installBtn = document.getElementById("installPwaBtn");
-  const headerInstallBtn = document.getElementById("headerInstallBtn");
-  const hintEl = document.getElementById("pwaInstallHint");
-
-  if (modeEl) modeEl.textContent = standalone ? "App Instalada (Standalone)" : "Navegador Web";
-  if (netEl) netEl.textContent = online ? "En línea" : "Sin conexión (Modo Offline)";
-  if (swEl) {
-    if (!("serviceWorker" in navigator)) {
-      swEl.textContent = "No soportado";
-    } else if (pwaRegistration && pwaRegistration.active) {
-      swEl.textContent = "Activo y listo";
-    } else {
-      swEl.textContent = "Registrado";
-    }
-  }
-
-  if (dotEl) {
-    dotEl.classList.toggle("offline", !online);
-  }
-
-  if (titleEl && descEl) {
-    if (standalone) {
-      titleEl.textContent = "Groshi Express App Activa";
-      descEl.textContent = online
-        ? "Estás usando la aplicación integrada instalada en tu dispositivo."
-        : "Modo sin conexión activo: puedes consultar el menú y preparar tu orden.";
-    } else {
-      titleEl.textContent = "Aplicación Integrada PWA";
-      descEl.textContent = "Instala Groshi Express en tu pantalla de inicio para abrirla como app nativa.";
-    }
-  }
-
-  const canPromptInstall = Boolean(deferredPwaPrompt) && !standalone;
-  if (installBtn) {
-    installBtn.style.display = standalone ? "none" : "inline-block";
-    installBtn.textContent = deferredPwaPrompt ? "📲 Instalar Aplicación" : "📲 Cómo Instalar App";
-  }
-  if (headerInstallBtn) {
-    headerInstallBtn.style.display = canPromptInstall ? "inline-block" : "none";
-  }
-
-  if (hintEl) {
-    if (standalone) {
-      hintEl.textContent = "✅ La aplicación ya está instalada en tu dispositivo.";
-    } else if (deferredPwaPrompt) {
-      hintEl.textContent = "Listo para instalar: presiona "Instalar Aplicación" para agregar Groshi Express a tu dispositivo.";
-    } else if (isIosDevice()) {
-      hintEl.textContent = "En iPhone/iPad: toca Compartir (⬆️) en Safari y elige "Agregar a inicio".";
-    } else {
-      hintEl.textContent = "Puedes instalar desde este botón o desde el menú de tu navegador ("Instalar aplicación" / "Agregar a pantalla principal").";
-    }
-  }
-}
-
-async function triggerPwaInstall() {
-  if (isRunningStandalone()) {
-    showPwaToast("✅ Groshi Express ya está instalada como aplicación.");
-    refreshPwaStatusUI();
-    return;
-  }
-
-  if (deferredPwaPrompt) {
-    deferredPwaPrompt.prompt();
-    const choiceResult = await deferredPwaPrompt.userChoice;
-    if (choiceResult && choiceResult.outcome === "accepted") {
-      showPwaToast("🎉 Instalando Groshi Express...");
-    } else {
-      showPwaToast("Instalación pospuesta.");
-    }
-    deferredPwaPrompt = null;
-    refreshPwaStatusUI();
-  } else {
-    togglePwaPanel(true);
-    if (isIosDevice()) {
-      showPwaToast("En Safari: Compartir → Agregar a inicio.");
-    } else {
-      showPwaToast("Revisa el panel PWA o el menú del navegador para instalar.");
-    }
-  }
-}
-
-async function updatePwaApp() {
-  if (!("serviceWorker" in navigator)) {
-    showPwaToast("Este navegador no soporta Service Worker.");
-    return;
-  }
-  try {
-    const reg = pwaRegistration || await navigator.serviceWorker.getRegistration();
-    if (reg) {
-      await reg.update();
-      showPwaToast("🔄 Buscando actualizaciones de la aplicación PWA...");
-    } else {
-      window.location.reload();
-    }
-  } catch (e) {
-    window.location.reload();
-  }
-}
-
-async function clearPwaCache() {
-  if (!("caches" in window)) {
-    showPwaToast("No hay caché de navegador disponible.");
-    return;
-  }
-  try {
-    const keys = await caches.keys();
-    await Promise.all(keys.map(k => caches.delete(k)));
-    showPwaToast("🧹 Caché PWA limpiada. Recargando...");
-    setTimeout(() => window.location.reload(), 600);
-  } catch (e) {
-    showPwaToast("No se pudo limpiar la caché.");
-  }
-}
-
-function initPwaApp() {
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredPwaPrompt = e;
-    refreshPwaStatusUI();
-  });
-
-  window.addEventListener("appinstalled", () => {
-    deferredPwaPrompt = null;
-    showPwaToast("🎉 ¡Groshi Express instalada en tu dispositivo!");
-    refreshPwaStatusUI();
-  });
-
-  window.addEventListener("online", () => {
-    refreshPwaStatusUI();
-    showPwaToast("🌐 Conexión restablecida.");
-  });
-
-  window.addEventListener("offline", () => {
-    refreshPwaStatusUI();
-    showPwaToast("📴 Sin conexión: el menú sigue disponible en modo PWA.");
-  });
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./sw.js")
-        .then((reg) => {
-          pwaRegistration = reg;
-          refreshPwaStatusUI();
-        })
-        .catch((err) => {
-          console.error("Error al registrar Service Worker:", err);
-          refreshPwaStatusUI();
-        });
-    });
-  }
-
-  refreshPwaStatusUI();
-}
-
-// ==========================================
 // NAVEGACIÓN ENTRE SECCIONES
 // ==========================================
 function switchSection(sectionId) {
@@ -910,10 +713,8 @@ function confirmPromo2x170() {
 }
 
 // ==========================================
-// INICIALIZACIÓN
+// INICIALIZACIÓN Y REGISTRO PWA
 // ==========================================
-initPwaApp();
-
 document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true });
@@ -922,5 +723,13 @@ document.addEventListener("DOMContentLoaded", () => {
   syncAlaCartaNoteVisibility();
   updateDeliveryReminder();
   renderCart();
-  refreshPwaStatusUI();
 });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then(() => console.log("PWA Groshi Express lista"))
+      .catch((err) => console.error("Error al registrar Service Worker:", err));
+  });
+}
