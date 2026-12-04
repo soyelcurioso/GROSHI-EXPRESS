@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Groshi Express — Menú</title>
+  <title>Groshi Express — Menú PWA</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#c81e32" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Groshi Sushi" />
@@ -33,11 +34,63 @@
         <button class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
         <button class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
         <button class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
+        <button class="nav-btn nav-pwa-btn" id="headerInstallBtn" style="display:none;" onclick="triggerPwaInstall()">Instalar App</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
+    <!-- BANNER DE APLICACIÓN INTEGRADA PWA -->
+    <section id="pwaAppBar" class="pwa-app-bar" aria-label="Aplicación integrada PWA">
+      <div class="pwa-app-info">
+        <span class="pwa-status-dot" id="pwaStatusDot"></span>
+        <div>
+          <strong id="pwaStatusTitle">Aplicación Integrada PWA</strong>
+          <p id="pwaStatusDesc">Instala Groshi Express en tu dispositivo para acceso rápido y navegación sin conexión.</p>
+        </div>
+      </div>
+      <div class="pwa-app-actions">
+        <button type="button" class="btn-pwa-install" id="installPwaBtn" onclick="triggerPwaInstall()">
+          📲 Instalar Aplicación
+        </button>
+        <button type="button" class="btn-pwa-info" onclick="togglePwaPanel()">
+          App PWA
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL INTEGRADO DE GESTIÓN PWA -->
+    <section id="pwaPanel" class="pwa-panel" style="display:none;">
+      <div class="pwa-panel-header">
+        <h3>📱 Aplicación Integrada Groshi Express (PWA)</h3>
+        <button type="button" class="close-pwa-panel" onclick="togglePwaPanel()">✕</button>
+      </div>
+      <p class="pwa-panel-sub">Estado y controles integrados de la aplicación web progresiva:</p>
+      <div class="pwa-grid">
+        <div class="pwa-metric">
+          <span class="pwa-metric-label">Modo de ejecución</span>
+          <strong id="pwaDisplayMode">Navegador Web</strong>
+        </div>
+        <div class="pwa-metric">
+          <span class="pwa-metric-label">Conexión</span>
+          <strong id="pwaNetworkStatus">En línea</strong>
+        </div>
+        <div class="pwa-metric">
+          <span class="pwa-metric-label">Service Worker</span>
+          <strong id="pwaSwStatus">Verificando...</strong>
+        </div>
+        <div class="pwa-metric">
+          <span class="pwa-metric-label">Caché local</span>
+          <strong id="pwaCacheStatus">groshi-express-v8-pwa</strong>
+        </div>
+      </div>
+      <p id="pwaInstallHint" class="pwa-install-hint"></p>
+      <div class="pwa-panel-actions">
+        <button type="button" class="btn-outline pwa-small-btn" onclick="updatePwaApp()">🔄 Actualizar App</button>
+        <button type="button" class="btn-outline pwa-small-btn" onclick="clearPwaCache()">🧹 Limpiar caché PWA</button>
+      </div>
+    </section>
+
     <!-- VISTA INICIO -->
     <section id="view-home" class="view active">
       <div class="hero-card">
@@ -186,14 +239,21 @@
 
     <div class="cart-footer">
       <div class="order-options">
-        <label>Tipo de entrega:</label>
+        <label for="deliveryType">Tipo de entrega:</label>
         <select id="deliveryType" onchange="toggleAddressField()">
           <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
           <option value="Servicio a domicilio">Servicio a domicilio</option>
         </select>
 
-        <input type="text" id="customerName" placeholder="Tu nombre" />
-        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" />
+        <input type="text" id="customerName" placeholder="Tu nombre *" oninput="clearCheckoutError(); updateDeliveryReminder();" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia) *" style="display:none;" oninput="clearCheckoutError(); updateDeliveryReminder();" />
+
+        <div id="checkoutError" class="checkout-error" style="display:none;" role="alert"></div>
+
+        <div id="deliveryReminderBox" class="delivery-reminder" style="display:none;">
+          <strong>📍 Importante para envío a domicilio:</strong><br/>
+          Recuerda enviarnos tu <strong>ubicación actual por WhatsApp</strong> junto con tu orden para medir el kilometraje y indicarte el costo de envío. <em>(En caso de lluvia se aplica un cargo extra).</em>
+        </div>
 
         <div id="alaCartaNoteBox" style="display:none;">
           <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
@@ -233,6 +293,9 @@
       </div>
     </div>
   </div>
+
+  <!-- TOAST DE NOTIFICACIÓN PWA -->
+  <div id="pwaToast" class="pwa-toast" style="display:none;" role="status"></div>
 
   <script src="app.js"></script>
 </body>

@@ -216,16 +216,213 @@ const MENU_CATEGORIES = [
     title: "Extras",
     items: [
       { name: "Kushiague", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Soya", price: 20, desc: "Extra" },
-      { name: "Anguila", price: 20, desc: "Extra" },
-      { name: "Chipotle", price: 20, desc: "Extra" },
-      { name: "Chiles toreados", price: 20, desc: "Extra" },
-      { name: "Salsa Tampico", price: 20, desc: "Extra" },
-      { name: "Jengibre", price: 20, desc: "Extra" },
-      { name: "Wasabi", price: 20, desc: "Extra" }
+      { name: "Soya", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
+      { name: "Anguila", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
+      { name: "Chipotle", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
+      { name: "Chiles toreados", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
+      { name: "Salsa Tampico", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
+      { name: "Jengibre", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
+      { name: "Wasabi", price: 20, piecePrice: 20, desc: "Extra · por pieza" }
     ]
   }
 ];
+
+// ==========================================
+// FUNCIÓN DE APLICACIÓN INTEGRADA PWA
+// ==========================================
+let deferredPwaPrompt = null;
+let pwaRegistration = null;
+
+function showPwaToast(msg) {
+  const toast = document.getElementById("pwaToast");
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.style.display = "block";
+  clearTimeout(showPwaToast._timer);
+  showPwaToast._timer = setTimeout(() => {
+    toast.style.display = "none";
+  }, 3600);
+}
+
+function isRunningStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function isIosDevice() {
+  return /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+}
+
+function togglePwaPanel(forceState) {
+  const panel = document.getElementById("pwaPanel");
+  if (!panel) return;
+  const nextOpen = typeof forceState === "boolean" ? forceState : panel.style.display === "none";
+  panel.style.display = nextOpen ? "block" : "none";
+  refreshPwaStatusUI();
+}
+
+function refreshPwaStatusUI() {
+  const standalone = isRunningStandalone();
+  const online = navigator.onLine;
+  const modeEl = document.getElementById("pwaDisplayMode");
+  const netEl = document.getElementById("pwaNetworkStatus");
+  const swEl = document.getElementById("pwaSwStatus");
+  const titleEl = document.getElementById("pwaStatusTitle");
+  const descEl = document.getElementById("pwaStatusDesc");
+  const dotEl = document.getElementById("pwaStatusDot");
+  const installBtn = document.getElementById("installPwaBtn");
+  const headerInstallBtn = document.getElementById("headerInstallBtn");
+  const hintEl = document.getElementById("pwaInstallHint");
+
+  if (modeEl) modeEl.textContent = standalone ? "App Instalada (Standalone)" : "Navegador Web";
+  if (netEl) netEl.textContent = online ? "En línea" : "Sin conexión (Modo Offline)";
+  if (swEl) {
+    if (!("serviceWorker" in navigator)) {
+      swEl.textContent = "No soportado";
+    } else if (pwaRegistration && pwaRegistration.active) {
+      swEl.textContent = "Activo y listo";
+    } else {
+      swEl.textContent = "Registrado";
+    }
+  }
+
+  if (dotEl) {
+    dotEl.classList.toggle("offline", !online);
+  }
+
+  if (titleEl && descEl) {
+    if (standalone) {
+      titleEl.textContent = "Groshi Express App Activa";
+      descEl.textContent = online
+        ? "Estás usando la aplicación integrada instalada en tu dispositivo."
+        : "Modo sin conexión activo: puedes consultar el menú y preparar tu orden.";
+    } else {
+      titleEl.textContent = "Aplicación Integrada PWA";
+      descEl.textContent = "Instala Groshi Express en tu pantalla de inicio para abrirla como app nativa.";
+    }
+  }
+
+  const canPromptInstall = Boolean(deferredPwaPrompt) && !standalone;
+  if (installBtn) {
+    installBtn.style.display = standalone ? "none" : "inline-block";
+    installBtn.textContent = deferredPwaPrompt ? "📲 Instalar Aplicación" : "📲 Cómo Instalar App";
+  }
+  if (headerInstallBtn) {
+    headerInstallBtn.style.display = canPromptInstall ? "inline-block" : "none";
+  }
+
+  if (hintEl) {
+    if (standalone) {
+      hintEl.textContent = "✅ La aplicación ya está instalada en tu dispositivo.";
+    } else if (deferredPwaPrompt) {
+      hintEl.textContent = "Listo para instalar: presiona "Instalar Aplicación" para agregar Groshi Express a tu dispositivo.";
+    } else if (isIosDevice()) {
+      hintEl.textContent = "En iPhone/iPad: toca Compartir (⬆️) en Safari y elige "Agregar a inicio".";
+    } else {
+      hintEl.textContent = "Puedes instalar desde este botón o desde el menú de tu navegador ("Instalar aplicación" / "Agregar a pantalla principal").";
+    }
+  }
+}
+
+async function triggerPwaInstall() {
+  if (isRunningStandalone()) {
+    showPwaToast("✅ Groshi Express ya está instalada como aplicación.");
+    refreshPwaStatusUI();
+    return;
+  }
+
+  if (deferredPwaPrompt) {
+    deferredPwaPrompt.prompt();
+    const choiceResult = await deferredPwaPrompt.userChoice;
+    if (choiceResult && choiceResult.outcome === "accepted") {
+      showPwaToast("🎉 Instalando Groshi Express...");
+    } else {
+      showPwaToast("Instalación pospuesta.");
+    }
+    deferredPwaPrompt = null;
+    refreshPwaStatusUI();
+  } else {
+    togglePwaPanel(true);
+    if (isIosDevice()) {
+      showPwaToast("En Safari: Compartir → Agregar a inicio.");
+    } else {
+      showPwaToast("Revisa el panel PWA o el menú del navegador para instalar.");
+    }
+  }
+}
+
+async function updatePwaApp() {
+  if (!("serviceWorker" in navigator)) {
+    showPwaToast("Este navegador no soporta Service Worker.");
+    return;
+  }
+  try {
+    const reg = pwaRegistration || await navigator.serviceWorker.getRegistration();
+    if (reg) {
+      await reg.update();
+      showPwaToast("🔄 Buscando actualizaciones de la aplicación PWA...");
+    } else {
+      window.location.reload();
+    }
+  } catch (e) {
+    window.location.reload();
+  }
+}
+
+async function clearPwaCache() {
+  if (!("caches" in window)) {
+    showPwaToast("No hay caché de navegador disponible.");
+    return;
+  }
+  try {
+    const keys = await caches.keys();
+    await Promise.all(keys.map(k => caches.delete(k)));
+    showPwaToast("🧹 Caché PWA limpiada. Recargando...");
+    setTimeout(() => window.location.reload(), 600);
+  } catch (e) {
+    showPwaToast("No se pudo limpiar la caché.");
+  }
+}
+
+function initPwaApp() {
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+    refreshPwaStatusUI();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPwaPrompt = null;
+    showPwaToast("🎉 ¡Groshi Express instalada en tu dispositivo!");
+    refreshPwaStatusUI();
+  });
+
+  window.addEventListener("online", () => {
+    refreshPwaStatusUI();
+    showPwaToast("🌐 Conexión restablecida.");
+  });
+
+  window.addEventListener("offline", () => {
+    refreshPwaStatusUI();
+    showPwaToast("📴 Sin conexión: el menú sigue disponible en modo PWA.");
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then((reg) => {
+          pwaRegistration = reg;
+          refreshPwaStatusUI();
+        })
+        .catch((err) => {
+          console.error("Error al registrar Service Worker:", err);
+          refreshPwaStatusUI();
+        });
+    });
+  }
+
+  refreshPwaStatusUI();
+}
 
 // ==========================================
 // NAVEGACIÓN ENTRE SECCIONES
@@ -504,19 +701,61 @@ function updateQty(index, delta) {
 
 function clearCart() {
   cart = [];
+  clearCheckoutError();
   saveCart();
 }
 
 function toggleCart(open) {
   syncAlaCartaNoteVisibility();
+  updateDeliveryReminder();
   document.getElementById("cartDrawer").classList.toggle("open", open);
   document.getElementById("cartOverlay").classList.toggle("open", open);
 }
 
+function showCheckoutError(msg, focusEl) {
+  const errBox = document.getElementById("checkoutError");
+  if (errBox) {
+    errBox.textContent = `⚠️ ${msg}`;
+    errBox.style.display = "block";
+  }
+  if (focusEl) {
+    focusEl.classList.add("input-error");
+    focusEl.focus();
+  }
+}
+
+function clearCheckoutError() {
+  const errBox = document.getElementById("checkoutError");
+  if (errBox) {
+    errBox.style.display = "none";
+    errBox.textContent = "";
+  }
+  const nameInput = document.getElementById("customerName");
+  const addrInput = document.getElementById("customerAddress");
+  if (nameInput) nameInput.classList.remove("input-error");
+  if (addrInput) addrInput.classList.remove("input-error");
+}
+
+function updateDeliveryReminder() {
+  const delivery = document.getElementById("deliveryType").value;
+  const name = document.getElementById("customerName").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  const reminderBox = document.getElementById("deliveryReminderBox");
+  if (!reminderBox) return;
+
+  const shouldShow = delivery === "Servicio a domicilio" && name.length > 0 && address.length > 0;
+  reminderBox.style.display = shouldShow ? "block" : "none";
+}
+
 function toggleAddressField() {
   const type = document.getElementById("deliveryType").value;
-  document.getElementById("customerAddress").style.display =
-    type === "Servicio a domicilio" ? "block" : "none";
+  const addrInput = document.getElementById("customerAddress");
+  addrInput.style.display = type === "Servicio a domicilio" ? "block" : "none";
+  if (type !== "Servicio a domicilio") {
+    addrInput.classList.remove("input-error");
+  }
+  clearCheckoutError();
+  updateDeliveryReminder();
 }
 
 function renderCart() {
@@ -555,19 +794,28 @@ function renderCart() {
 }
 
 function sendOrderWhatsApp() {
+  clearCheckoutError();
+
   if (cart.length === 0) {
-    alert("Tu carrito está vacío. Agrega al menos un platillo.");
+    showCheckoutError("Tu carrito está vacío. Agrega al menos un platillo antes de enviar tu orden.");
     return;
   }
 
-  const name = document.getElementById("customerName").value.trim() || "Cliente";
+  const nameInput = document.getElementById("customerName");
+  const addrInput = document.getElementById("customerAddress");
+  const name = nameInput.value.trim();
   const delivery = document.getElementById("deliveryType").value;
-  const address = document.getElementById("customerAddress").value.trim();
+  const address = addrInput.value.trim();
   const allowNote = hasAlaCartaItems();
   const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
+  if (!name) {
+    showCheckoutError("Error: Por favor escribe tu nombre para poder continuar con tu orden.", nameInput);
+    return;
+  }
+
   if (delivery === "Servicio a domicilio" && !address) {
-    alert("Por favor escribe tu dirección para el envío a domicilio.");
+    showCheckoutError("Error: Por favor completa tu dirección de entrega a domicilio para poder avanzar.", addrInput);
     return;
   }
 
@@ -590,18 +838,25 @@ function sendOrderWhatsApp() {
     const subtotal = item.price * item.qty;
     total += subtotal;
     const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
+    const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
+    const extraInfo = isPromo2x170 ? ` (${item.detail})` : "";
     message += unitLabel === "x"
-      ? `• ${item.qty}x ${item.name} ($${subtotal.toFixed(2)})
+      ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})
 `
-      : `• ${item.qty} pza(s) ${item.name} ($${subtotal.toFixed(2)})
+      : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})
 `;
   });
 
   message += `
-💰 *Total estimado:* $${total.toFixed(2)}`;
+💰 *Total estimado (sin envío):* $${total.toFixed(2)}`;
   if (notes) {
     message += `
 📝 *Notas (a la carta):* ${notes}`;
+  }
+  if (delivery === "Servicio a domicilio") {
+    message += `
+
+📌 *Nota de envío:* Enseguida envío mi ubicación actual para calcular el kilometraje y costo de envío (sujeto a cargo extra en caso de lluvia).`;
   }
 
   const phone = "5214425833586";
@@ -655,22 +910,17 @@ function confirmPromo2x170() {
 }
 
 // ==========================================
-// INICIALIZACIÓN Y REGISTRO PWA
+// INICIALIZACIÓN
 // ==========================================
+initPwaApp();
+
 document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true });
   renderMenuAccordions();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
+  updateDeliveryReminder();
   renderCart();
+  refreshPwaStatusUI();
 });
-
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker
-      .register("./sw.js")
-      .then(() => console.log("PWA Groshi Express lista"))
-      .catch((err) => console.error("Error al registrar Service Worker:", err));
-  });
-}
