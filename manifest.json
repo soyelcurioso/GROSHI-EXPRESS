@@ -1,10 +1,10 @@
 {
-  "name": "Groshi Express Querétaro — Sushi Buffet",
+  "name": "Groshi Express — Sushi Buffet",
   "short_name": "Groshi Sushi",
-  "description": "Menú, Buffet y pedidos a domicilio de Groshi Express",
+  "description": "Menú, Horarios y Pedidos de Groshi Express",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#150b0c",
+  "background_color": "#140b0c",
   "theme_color": "#c81e32",
   "orientation": "portrait",
   "icons": [
