@@ -186,21 +186,14 @@
 
     <div class="cart-footer">
       <div class="order-options">
-        <label for="deliveryType">Tipo de entrega:</label>
+        <label>Tipo de entrega:</label>
         <select id="deliveryType" onchange="toggleAddressField()">
           <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
           <option value="Servicio a domicilio">Servicio a domicilio</option>
         </select>
 
-        <input type="text" id="customerName" placeholder="Tu nombre *" oninput="clearCheckoutError(); updateDeliveryReminder();" />
-        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia) *" style="display:none;" oninput="clearCheckoutError(); updateDeliveryReminder();" />
-
-        <div id="checkoutError" class="checkout-error" style="display:none;" role="alert"></div>
-
-        <div id="deliveryReminderBox" class="delivery-reminder" style="display:none;">
-          <strong>📍 Importante para envío a domicilio:</strong><br/>
-          Recuerda enviarnos tu <strong>ubicación actual por WhatsApp</strong> junto con tu orden para medir el kilometraje y indicarte el costo de envío. <em>(En caso de lluvia se aplica un cargo extra).</em>
-        </div>
+        <input type="text" id="customerName" placeholder="Tu nombre" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" />
 
         <div id="alaCartaNoteBox" style="display:none;">
           <label for="orderNotes">Nota adicional (solo compra a la carta):</label>

@@ -504,61 +504,19 @@ function updateQty(index, delta) {
 
 function clearCart() {
   cart = [];
-  clearCheckoutError();
   saveCart();
 }
 
 function toggleCart(open) {
   syncAlaCartaNoteVisibility();
-  updateDeliveryReminder();
   document.getElementById("cartDrawer").classList.toggle("open", open);
   document.getElementById("cartOverlay").classList.toggle("open", open);
 }
 
-function showCheckoutError(msg, focusEl) {
-  const errBox = document.getElementById("checkoutError");
-  if (errBox) {
-    errBox.textContent = `⚠️ ${msg}`;
-    errBox.style.display = "block";
-  }
-  if (focusEl) {
-    focusEl.classList.add("input-error");
-    focusEl.focus();
-  }
-}
-
-function clearCheckoutError() {
-  const errBox = document.getElementById("checkoutError");
-  if (errBox) {
-    errBox.style.display = "none";
-    errBox.textContent = "";
-  }
-  const nameInput = document.getElementById("customerName");
-  const addrInput = document.getElementById("customerAddress");
-  if (nameInput) nameInput.classList.remove("input-error");
-  if (addrInput) addrInput.classList.remove("input-error");
-}
-
-function updateDeliveryReminder() {
-  const delivery = document.getElementById("deliveryType").value;
-  const name = document.getElementById("customerName").value.trim();
-  const address = document.getElementById("customerAddress").value.trim();
-  const reminderBox = document.getElementById("deliveryReminderBox");
-  if (!reminderBox) return;
-
-  const shouldShow = delivery === "Servicio a domicilio" && name.length > 0 && address.length > 0;
-  reminderBox.style.display = shouldShow ? "block" : "none";
-}
-
 function toggleAddressField() {
   const type = document.getElementById("deliveryType").value;
-  const addrInput = document.getElementById("customerAddress");
-  addrInput.style.display = type === "Servicio a domicilio" ? "block" : "none";
-  if (type !== "Servicio a domicilio") {
-    addrInput.classList.remove("input-error");
-  }
-  clearCheckoutError();
-  updateDeliveryReminder();
+  document.getElementById("customerAddress").style.display =
+    type === "Servicio a domicilio" ? "block" : "none";
 }
 
 function renderCart() {
@@ -597,28 +555,19 @@ function renderCart() {
 }
 
 function sendOrderWhatsApp() {
-  clearCheckoutError();
-
   if (cart.length === 0) {
-    showCheckoutError("Tu carrito está vacío. Agrega al menos un platillo antes de enviar tu orden.");
+    alert("Tu carrito está vacío. Agrega al menos un platillo.");
     return;
   }
 
-  const nameInput = document.getElementById("customerName");
-  const addrInput = document.getElementById("customerAddress");
-  const name = nameInput.value.trim();
+  const name = document.getElementById("customerName").value.trim() || "Cliente";
   const delivery = document.getElementById("deliveryType").value;
-  const address = addrInput.value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
   const allowNote = hasAlaCartaItems();
   const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
-  if (!name) {
-    showCheckoutError("Error: Por favor escribe tu nombre para poder continuar con tu orden.", nameInput);
-    return;
-  }
-
   if (delivery === "Servicio a domicilio" && !address) {
-    showCheckoutError("Error: Por favor completa tu dirección de entrega a domicilio para poder avanzar.", addrInput);
+    alert("Por favor escribe tu dirección para el envío a domicilio.");
     return;
   }
 
@@ -644,22 +593,15 @@ function sendOrderWhatsApp() {
     const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
     const extraInfo = isPromo2x170 ? ` (${item.detail})` : "";
     message += unitLabel === "x"
-      ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})
-`
-      : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})
-`;
+      ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`
+      : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
   });
 
   message += `
-💰 *Total estimado (sin envío):* $${total.toFixed(2)}`;
+💰 *Total estimado:* $${total.toFixed(2)}`;
   if (notes) {
     message += `
 📝 *Notas (a la carta):* ${notes}`;
-  }
-  if (delivery === "Servicio a domicilio") {
-    message += `
-
-📌 *Nota de envío:* Enseguida envío mi ubicación actual para calcular el kilometraje y costo de envío (sujeto a cargo extra en caso de lluvia).`;
   }
 
   const phone = "5214425833586";
@@ -721,7 +663,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderMenuAccordions();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
-  updateDeliveryReminder();
   renderCart();
 });
 
