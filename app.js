@@ -36,9 +36,9 @@ const ROLLS_DATA = [
   { name: "Kid Roll", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete marinado y aguacate" },
 
   // Salmón o Atún
-  { name: "Filadelfia Roll", price: 100, category: "Salmón o Atún", outside: "Ajonjolí", inside: "Queso crema y salmón ahumado" , salmonOrTunaChoice: true },
-  { name: "Filadelfia Especial", price: 120, category: "Salmón o Atún", outside: "Masago y ajonjolí", inside: "Queso crema y salmón ahumado" , salmonOrTunaChoice: true },
-  { name: "Paitilla Roll", price: 120, category: "Salmón o Atún", outside: "Ajonjolí y tampico", inside: "Queso crema y salmón ahumado" , salmonOrTunaChoice: true },
+  { name: "Filadelfia Roll", price: 100, category: "Salmón o Atún", outside: "Ajonjolí", inside: "Queso crema y salmón ahumado" },
+  { name: "Filadelfia Especial", price: 120, category: "Salmón o Atún", outside: "Masago y ajonjolí", inside: "Queso crema y salmón ahumado" },
+  { name: "Paitilla Roll", price: 120, category: "Salmón o Atún", outside: "Ajonjolí y tampico", inside: "Queso crema y salmón ahumado" },
 
   // Empanizados
   { name: "Mexican Roll", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Queso manchego y aguacate" },
@@ -176,9 +176,8 @@ const MENU_CATEGORIES = [
   {
     id: "postres",
     title: "Postres",
-    items: [
-      { name: "Helado", price: 45, desc: "Cubierto de mermelada de fresa, chocolate, cajeta o leche condensada" }
-    ]
+    note: "Los postres son únicamente para consumo en restaurante (no disponibles para agregar al carrito).",
+    items: []
   },
   {
     id: "bebidas",
@@ -203,11 +202,6 @@ const MENU_CATEGORIES = [
         name: "Agua 600ml",
         price: 25,
         desc: "Botella de agua 600ml"
-      },
-      {
-        name: "Café americano",
-        price: 30,
-        desc: "Café americano caliente recién preparado"
       }
     ]
   },
@@ -245,19 +239,30 @@ function switchSection(sectionId) {
 // RENDERIZADO DE ROLLOS CON FILTRO POR CATEGORÍA
 // options.allowBuy: true en Menú y Promociones; false en Buffet
 // ==========================================
-function addRollToCart(rollName, price, category, selectId = null) {
-  let chosenOption = "";
-  if (selectId) {
-    const sel = document.getElementById(selectId);
-    if (sel && sel.value) {
-      chosenOption = sel.value;
-    }
+function getRollChoiceOptions(category) {
+  if (category === "Salmón o Atún") {
+    return { label: "Elige proteína:", choices: ["Salmón", "Atún"] };
   }
-  const finalName = chosenOption ? `${rollName} (${chosenOption})` : rollName;
-  const finalDetail = chosenOption
-    ? `Rollo · ${category} · Elección: ${chosenOption}`
+  if (category === "Res o Pollo") {
+    return { label: "Elige proteína:", choices: ["Pollo", "Res"] };
+  }
+  return null;
+}
+
+function addRollFromWidget(widgetPrefix, rollIndex, price, category, source = "ala-carta") {
+  const roll = ROLLS_DATA[rollIndex];
+  if (!roll) return;
+  const optConfig = getRollChoiceOptions(category);
+  let chosenOption = "";
+  if (optConfig) {
+    const sel = document.getElementById(`roll-choice-${widgetPrefix}-${rollIndex}`);
+    chosenOption = sel ? sel.value : optConfig.choices[0];
+  }
+  const displayName = chosenOption ? `${roll.name} (${chosenOption})` : roll.name;
+  const detailText = chosenOption
+    ? `Rollo · ${category} · Opción: ${chosenOption}`
     : `Rollo · ${category}`;
-  addToCart(finalName, price, finalDetail, 1, "ala-carta");
+  addToCart(displayName, price, detailText, 1, source);
 }
 
 function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBuy: true }) {
@@ -287,38 +292,41 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
       ? categoriesOnly
       : [selectedCat, ...categoriesOnly.filter(c => c !== selectedCat)];
 
-    orderedCategories.forEach((cat, catIdx) => {
+    orderedCategories.forEach(cat => {
       const badge = document.createElement("div");
       badge.className = "category-badge";
       badge.textContent = cat;
       listContainer.appendChild(badge);
 
-      const rollsInCat = ROLLS_DATA.filter(r => r.category === cat);
-      rollsInCat.forEach((roll, rollIdx) => {
+      const rollsInCat = ROLLS_DATA
+        .map((r, globalIdx) => ({ roll: r, globalIdx }))
+        .filter(({ roll }) => roll.category === cat);
+
+      const optConfig = options.allowBuy ? getRollChoiceOptions(cat) : null;
+
+      rollsInCat.forEach(({ roll, globalIdx }) => {
         const card = document.createElement("div");
         card.className = "item-card";
-        const safeName = roll.name.replace(/'/g, "\'");
-        const safeCat = roll.category.replace(/'/g, "\'");
-        const hasChoice = Boolean(roll.salmonOrTunaChoice);
-        const choiceSelectId = `roll-choice-${listContainerId}-${catIdx}-${rollIdx}`;
 
-        const choiceHTML = hasChoice
-          ? `
-            <div class="drink-flavor-row">
-              <label for="${choiceSelectId}">Elige Salmón o Atún:</label>
-              <select id="${choiceSelectId}" class="styled-select">
-                <option value="Salmón">Salmón</option>
-                <option value="Atún">Atún</option>
-              </select>
+        let choiceHTML = "";
+        if (optConfig) {
+          const selectId = `roll-choice-${listContainerId}-${globalIdx}`;
+          const optsHTML = optConfig.choices
+            .map(c => `<option value="${c}">${c}</option>`)
+            .join("");
+          choiceHTML = `
+            <div class="roll-option-row">
+              <label for="${selectId}">${optConfig.label}</label>
+              <select id="${selectId}" class="styled-select roll-option-select">${optsHTML}</select>
             </div>
-          `
-          : "";
+          `;
+        }
 
         const actionHTML = options.allowBuy
           ? `
             <div class="item-actions">
               <span class="item-price">$${roll.price}</span>
-              <button type="button" class="btn-add" onclick="addRollToCart('${safeName}', ${roll.price}, '${safeCat}', ${hasChoice ? `'${choiceSelectId}'` : "null"})">+ Agregar</button>
+              <button type="button" class="btn-add" onclick="addRollFromWidget('${listContainerId}', ${globalIdx}, ${roll.price}, '${roll.category.replace(/'/g, "\'")}', 'ala-carta')">+ Agregar</button>
             </div>
           `
           : "";
@@ -594,38 +602,32 @@ function sendOrderWhatsApp() {
 
   const nameInput = document.getElementById("customerName");
   const addressInput = document.getElementById("customerAddress");
-  const name = nameInput.value.trim();
+  const name = nameInput ? nameInput.value.trim() : "";
   const delivery = document.getElementById("deliveryType").value;
-  const address = addressInput.value.trim();
+  const address = addressInput ? addressInput.value.trim() : "";
   const allowNote = hasAlaCartaItems();
   const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
   if (!name) {
     alert("Por favor escribe tu nombre completo antes de enviar tu pedido.");
-    nameInput.focus();
+    if (nameInput) nameInput.focus();
     return;
   }
 
   if (delivery === "Servicio a domicilio" && !address) {
-    alert("Por favor escribe tu dirección completa (calle, número y colonia) para el envío a domicilio.");
-    addressInput.focus();
+    alert("Por favor escribe tu dirección completa (calle, número, colonia) para el envío a domicilio.");
+    if (addressInput) addressInput.focus();
     return;
   }
 
   let total = 0;
-  let message = `🍣 *NUEVO PEDIDO — GROSHI EXPRESS*
-`;
-  message += `👤 *Cliente:* ${name}
-`;
-  message += `🛵 *Entrega:* ${delivery}
-`;
+  let message = `🍣 *NUEVO PEDIDO — GROSHI EXPRESS*\n`;
+  message += `👤 *Cliente:* ${name}\n`;
+  message += `🛵 *Entrega:* ${delivery}\n`;
   if (delivery === "Servicio a domicilio") {
-    message += `📍 *Dirección:* ${address}
-`;
+    message += `📍 *Dirección:* ${address}\n`;
   }
-  message += `
-*Detalle del pedido:*
-`;
+  message += `\n*Detalle del pedido:*\n`;
 
   cart.forEach(item => {
     const subtotal = item.price * item.qty;
@@ -638,11 +640,9 @@ function sendOrderWhatsApp() {
       : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
   });
 
-  message += `
-💰 *Total estimado:* $${total.toFixed(2)}`;
+  message += `\n💰 *Total estimado:* $${total.toFixed(2)}`;
   if (notes) {
-    message += `
-📝 *Notas (a la carta):* ${notes}`;
+    message += `\n📝 *Notas (a la carta):* ${notes}`;
   }
 
   const phone = "5214425833586";

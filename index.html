@@ -118,6 +118,28 @@
         <button class="btn-add-promo" onclick="openPromo2x170Modal()">+ Armar Promo 2 Rollos × $170</button>
       </div>
 
+      <!-- PAQUETE MIX (ANTES DE ROLLOS, CON ESTILO DE PROMOCIÓN) -->
+      <div class="promo-banner-card package-promo-card">
+        <div class="promo-title">PAQUETE <span class="highlight">MIX</span></div>
+        <div class="promo-pill">$204.00 · Menú completo</div>
+        <ul class="package-list promo-package-list">
+          <li>1 rollo de sushi a elegir <em>(10 pzas.)</em></li>
+          <li>2 pzas. Kushiagues de queso</li>
+          <li>2 pzas. rodaja de plátano</li>
+          <li>2 rollos primavera</li>
+          <li>Arroz yakimeshi</li>
+          <li>Guiso del día</li>
+          <li><em>Incluye agua del día (500 ml)</em></li>
+        </ul>
+        <div class="package-select-row">
+          <label for="paqueteMixRoll">Elige tu rollo de sushi (10 pzas.):</label>
+          <select id="paqueteMixRoll" class="styled-select promo-select"></select>
+        </div>
+        <button class="btn-add-promo promo-cta-btn" onclick="addPaqueteMixToCart()">
+          + Agregar Paquete Mix al carrito · $204.00
+        </button>
+      </div>
+
       <!-- ACORDEÓN DE ROLLOS EN PROMOCIÓN -->
       <div class="accordion-item open" id="promo-rolls-accordion">
         <button class="accordion-header" onclick="toggleAccordion('promo-rolls-accordion')">
@@ -132,30 +154,6 @@
           <div class="filter-pills" id="promo-pills"></div>
           <div id="promo-rolls-container"></div>
         </div>
-      </div>
-
-      <!-- PAQUETE MIX -->
-      <div class="package-card">
-        <div class="package-top">
-          <h3>PAQUETE MIX</h3>
-          <span class="price-tag">$204.00</span>
-        </div>
-        <ul class="package-list">
-          <li>1 rollo de sushi a elegir <em>(10 pzas.)</em></li>
-          <li>2 pzas. Kushiagues de queso</li>
-          <li>2 pzas. rodaja de plátano</li>
-          <li>2 rollos primavera</li>
-          <li>Arroz yakimeshi</li>
-          <li>Guiso del día</li>
-          <li><em>Incluye agua del día (500 ml)</em></li>
-        </ul>
-        <div class="package-select-row">
-          <label for="paqueteMixRoll">Elige tu rollo de sushi (10 pzas.):</label>
-          <select id="paqueteMixRoll" class="styled-select"></select>
-        </div>
-        <button class="btn-add full-width" onclick="addPaqueteMixToCart()">
-          + Agregar Paquete Mix al carrito · $204.00
-        </button>
       </div>
     </section>
   </main>
