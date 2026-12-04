@@ -3,52 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Groshi Express — Menú, Horarios y Pedidos</title>
+  <title>Groshi Express — Menú</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#c81e32" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Groshi Sushi" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- PORTADA ESTILO GUÍA DEL COMENSAL + IDENTIDAD GROSHI EXPRESS -->
-  <header class="cover-hero">
-    <div class="cover-banner-bg"></div>
-    <div class="cover-overlay"></div>
-
-    <div class="cover-inner">
-      <div class="top-bar">
-        <div class="brand" onclick="switchSection('home')">
-          <div class="logo-circle">
-            <span>🍣</span>
-          </div>
-          <div class="brand-text">
-            <span class="brand-tag">MENÚ · HORARIOS · PEDIDOS</span>
-            <h1>GROSHI EXPRESS</h1>
-            <p>SUSHI BUFFET</p>
-          </div>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" onclick="switchSection('home')">
+        <div class="logo-circle">
+          <span>🍣</span>
         </div>
-        <span class="promo-chip">#20AniversarioGroshi</span>
-      </div>
-
-      <div class="cover-summary">
-        <h2>Sushi Buffet, cocina caliente y pedidos directos</h2>
-        <p>Consulta nuestro buffet de lunes a domingo de 1:00 pm a 7:00 pm o arma tu pedido a la carta y promociones sin comisiones.</p>
-        <div class="cover-meta">
-          <span>📍 Plaza Lecaroz Local 1, Av. Constituyentes 7</span>
-          <span>🕒 Lun–Dom 1:00 pm – 7:00 pm</span>
-          <span>📞 Tel. 442 673 4230</span>
+        <div class="brand-text">
+          <h1>GROSHI EXPRESS</h1>
+          <p>SUSHI BUFFET</p>
         </div>
       </div>
 
       <nav class="main-nav" id="mainNav">
-        <button class="nav-btn active" data-target="home" onclick="switchSection('home')">Inicio</button>
         <button class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
         <button class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
         <button class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
@@ -78,12 +59,12 @@
         <div class="info-box">
           <h3>📍 Ubicación</h3>
           <p>Plaza Lecaroz Local 1, Av. Constituyentes 7</p>
-          <a href="https://goo.gl/maps/kihiJ32TNrG2" target="_blank" rel="noopener noreferrer" class="text-link">Ver en Google Maps →</a>
+          <a href="https://goo.gl/maps/kihiJ32TNrG2" target="_blank" class="text-link">Ver en Google Maps →</a>
         </div>
         <div class="info-box">
           <h3>📞 Pedidos y Reservaciones</h3>
           <p>Tel: 442 673 4230</p>
-          <a href="https://wa.me/5214425833586" target="_blank" rel="noopener noreferrer" class="text-link">Enviar WhatsApp →</a>
+          <a href="https://wa.me/5214425833586" target="_blank" class="text-link">Enviar WhatsApp →</a>
         </div>
       </div>
     </section>
