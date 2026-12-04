@@ -133,7 +133,11 @@
         </ul>
         <div class="package-select-row">
           <label for="paqueteMixRoll">Elige tu rollo de sushi (10 pzas.):</label>
-          <select id="paqueteMixRoll" class="styled-select promo-select"></select>
+          <select id="paqueteMixRoll" class="styled-select promo-select" onchange="syncMixPackageChoice()"></select>
+          <div id="paqueteMixChoiceBox" class="package-choice-box" style="display:none;">
+            <label id="paqueteMixChoiceLabel" for="paqueteMixChoice">Elige proteína:</label>
+            <select id="paqueteMixChoice" class="styled-select promo-select"></select>
+          </div>
         </div>
         <button class="btn-add-promo promo-cta-btn" onclick="addPaqueteMixToCart()">
           + Agregar Paquete Mix al carrito · $204.00
@@ -220,11 +224,19 @@
         <button onclick="closePromoModal()">✕</button>
       </div>
       <div class="modal-body">
-        <label>Elige el Rollo 1:</label>
-        <select id="promoRoll1"></select>
+        <label for="promoRoll1">Elige el Rollo 1:</label>
+        <select id="promoRoll1" onchange="syncPromo2x170Choices()"></select>
+        <div id="promoRoll1ChoiceBox" class="modal-choice-box" style="display:none;">
+          <label id="promoRoll1ChoiceLabel" for="promoRoll1Choice">Elige proteína para Rollo 1:</label>
+          <select id="promoRoll1Choice"></select>
+        </div>
 
-        <label>Elige el Rollo 2:</label>
-        <select id="promoRoll2"></select>
+        <label for="promoRoll2">Elige el Rollo 2:</label>
+        <select id="promoRoll2" onchange="syncPromo2x170Choices()"></select>
+        <div id="promoRoll2ChoiceBox" class="modal-choice-box" style="display:none;">
+          <label id="promoRoll2ChoiceLabel" for="promoRoll2Choice">Elige proteína para Rollo 2:</label>
+          <select id="promoRoll2Choice"></select>
+        </div>
       </div>
       <div class="modal-footer">
         <button class="btn-add full-width" onclick="confirmPromo2x170()">Agregar Promo 2×$170 al carrito</button>

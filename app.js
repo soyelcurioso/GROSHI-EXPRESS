@@ -653,17 +653,63 @@ function sendOrderWhatsApp() {
 // ==========================================
 // PROMOCIONES: PAQUETE MIX Y MODAL 2x170
 // ==========================================
+function findRollByName(rollName) {
+  return ROLLS_DATA.find(r => r.name === rollName) || null;
+}
+
+function formatRollNameWithOption(rollName, optionValue) {
+  return optionValue ? `${rollName} (${optionValue})` : rollName;
+}
+
+function syncSingleRollChoiceUI(rollName, boxId, labelId, selectId, prefixLabel) {
+  const box = document.getElementById(boxId);
+  const label = document.getElementById(labelId);
+  const sel = document.getElementById(selectId);
+  if (!box || !label || !sel) return;
+
+  const rollObj = findRollByName(rollName);
+  const optConfig = rollObj ? getRollChoiceOptions(rollObj.category) : null;
+
+  if (optConfig) {
+    label.textContent = prefixLabel ? `${prefixLabel} (${optConfig.choices.join(" o ")}):` : `${optConfig.label}`;
+    sel.innerHTML = optConfig.choices
+      .map(c => `<option value="${c}">${c}</option>`)
+      .join("");
+    box.style.display = "flex";
+  } else {
+    sel.innerHTML = "";
+    box.style.display = "none";
+  }
+}
+
+function syncMixPackageChoice() {
+  const rollSel = document.getElementById("paqueteMixRoll");
+  if (!rollSel) return;
+  syncSingleRollChoiceUI(
+    rollSel.value,
+    "paqueteMixChoiceBox",
+    "paqueteMixChoiceLabel",
+    "paqueteMixChoice",
+    "Elige proteína para el rollo"
+  );
+}
+
 function populateMixPackageRolls() {
   const sel = document.getElementById("paqueteMixRoll");
   if (!sel) return;
   sel.innerHTML = ROLLS_DATA
     .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
     .join("");
+  syncMixPackageChoice();
 }
 
 function addPaqueteMixToCart() {
   const sel = document.getElementById("paqueteMixRoll");
-  const chosenRoll = sel ? sel.value : "Rollo a elegir";
+  const choiceSel = document.getElementById("paqueteMixChoice");
+  const rawRoll = sel ? sel.value : "Rollo a elegir";
+  const chosenOption = choiceSel && choiceSel.value ? choiceSel.value : "";
+  const chosenRoll = formatRollNameWithOption(rawRoll, chosenOption);
+
   addToCart(
     `Paquete Mix (${chosenRoll})`,
     204,
@@ -674,12 +720,38 @@ function addPaqueteMixToCart() {
   toggleCart(true);
 }
 
+function syncPromo2x170Choices() {
+  const sel1 = document.getElementById("promoRoll1");
+  const sel2 = document.getElementById("promoRoll2");
+  if (sel1) {
+    syncSingleRollChoiceUI(
+      sel1.value,
+      "promoRoll1ChoiceBox",
+      "promoRoll1ChoiceLabel",
+      "promoRoll1Choice",
+      "Elige proteína para Rollo 1"
+    );
+  }
+  if (sel2) {
+    syncSingleRollChoiceUI(
+      sel2.value,
+      "promoRoll2ChoiceBox",
+      "promoRoll2ChoiceLabel",
+      "promoRoll2Choice",
+      "Elige proteína para Rollo 2"
+    );
+  }
+}
+
 function openPromo2x170Modal() {
   const sel1 = document.getElementById("promoRoll1");
   const sel2 = document.getElementById("promoRoll2");
-  const options = ROLLS_DATA.map(r => `<option value="${r.name}">${r.name} (${r.category})</option>`).join("");
+  const options = ROLLS_DATA
+    .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
+    .join("");
   sel1.innerHTML = options;
   sel2.innerHTML = options;
+  syncPromo2x170Choices();
   document.getElementById("promoModal").classList.add("open");
 }
 
@@ -688,8 +760,14 @@ function closePromoModal() {
 }
 
 function confirmPromo2x170() {
-  const r1 = document.getElementById("promoRoll1").value;
-  const r2 = document.getElementById("promoRoll2").value;
+  const rawR1 = document.getElementById("promoRoll1").value;
+  const rawR2 = document.getElementById("promoRoll2").value;
+  const opt1 = document.getElementById("promoRoll1Choice").value || "";
+  const opt2 = document.getElementById("promoRoll2Choice").value || "";
+
+  const r1 = formatRollNameWithOption(rawR1, opt1);
+  const r2 = formatRollNameWithOption(rawR2, opt2);
+
   addToCart("Promo Rollos 2×$170", 170, `${r1} + ${r2}`, 1, "promo");
   closePromoModal();
   toggleCart(true);

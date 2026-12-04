@@ -936,3 +936,17 @@ h1, h2, h3, .promo-title, .accordion-header {
 .roll-option-select {
   max-width: 240px;
 }
+
+.modal-choice-box,
+.package-choice-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.package-choice-box {
+  align-items: center;
+  width: 100%;
+  margin-top: 6px;
+}
