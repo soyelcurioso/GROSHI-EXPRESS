@@ -76,7 +76,7 @@ const MENU_CATEGORIES = [
     id: "entradas",
     title: "Entradas",
     items: [
-      { name: "ORD. DE 4 PZA Rollito Primavera", price: 120, piecePrice: 30, desc: "1 piezas · $30.00 pza" },
+      { name: "Rollito Primavera", price: 120, piecePrice: 30, desc: "1 ORD. · $120.00 orden" },
       { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
       { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
       { name: "Kushiagues de plátano", price: 112, piecePrice: 30, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
