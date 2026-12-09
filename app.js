@@ -32,8 +32,8 @@ const ROLLS_DATA = [
   { name: "Yeye Roll", price: 135, category: "Combinados", outside: "Aguacate, surimi, ajonjolí y tampico", inside: "Camarón, queso crema y salmón ahumado" },
 
   // Res o Pollo
-  { name: "Pepito Roll", price: 120, category: "Res o Pollo", outside: "Alga", inside: "Filete de res y aguacate" },
-  { name: "Kid Roll", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete marinado y aguacate" },
+  { name: "Pepito Roll", price: 120, category: "Res o Pollo", outside: "Alga", inside: "Filete de Res y aguacate" },
+  { name: "Kid Roll", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete de Res y aguacate" },
 
   // Salmón o Atún
   { name: "Filadelfia Roll", price: 100, category: "Salmón o Atún", outside: "Ajonjolí", inside: "Queso crema y salmón ahumado" },
@@ -52,7 +52,7 @@ const ROLLS_DATA = [
 
 const ROLL_CATEGORIES = [
   "Todas", "Camarón", "Surimi", "Vegetales", "Frutas",
-  "Combinados", "Res o Pollo", "Salmón o Atún", "Empanizados"
+  "Combinados", "Res o Pollo", "Salmón o Atún", "Empanizados" , "ROLLO DEL MES"
 ];
 
 const COCA_FAMILY_FLAVORS = [
@@ -61,13 +61,14 @@ const COCA_FAMILY_FLAVORS = [
   "Fanta",
   "Sprite",
   "Mundet",
+  "Delaware Punch",
   "Agua Ciel Mineralizada"
 ];
 
 const FUZE_TEA_FLAVORS = [
-  "Té durazno",
-  "Té verde",
-  "Té negro"
+  "Té Durazno",
+  "Té Verde",
+  "Té Negro"
 ];
 
 const MENU_CATEGORIES = [
@@ -75,7 +76,7 @@ const MENU_CATEGORIES = [
     id: "entradas",
     title: "Entradas",
     items: [
-      { name: "Rollito primavera", price: 120, piecePrice: 30, desc: "4 piezas · $30.00 pza" },
+      { name: "ORD. DE 4 PZA Rollito Primavera", price: 120, piecePrice: 30, desc: "1 piezas · $30.00 pza" },
       { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
       { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
       { name: "Kushiagues de plátano", price: 112, piecePrice: 30, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
@@ -89,7 +90,7 @@ const MENU_CATEGORIES = [
     id: "niguiris",
     title: "Niguiris",
     items: [
-      { name: "Niguiris de cangrejo", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
+      { name: "Niguiris de cangrejo (1 PZA)", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
       { name: "Niguiris de camarón", price: 60, piecePrice: 60, desc: "Porción de arroz avinagrado coronado con camarón · por pieza" },
       { name: "Niguiris de Salmón Ahumado", price: 67, piecePrice: 67, desc: "Porción de arroz avinagrado coronado con salmón ahumado · por pieza" }
     ]
@@ -189,7 +190,7 @@ const MENU_CATEGORIES = [
         price: 39,
         flavors: COCA_FAMILY_FLAVORS,
         flavorLabel: "Elige el sabor (355ml):",
-        desc: "Lata 355ml familia Coca-Cola · Elige tu sabor"
+        desc: "Familia Coca-Cola · Elige tu sabor"
       },
       {
         name: "Fuze Tea",
@@ -495,7 +496,7 @@ function toggleAccordion(id) {
 }
 
 // ==========================================
-// CARRITO DE COMPRAS FUNCIONAL
+// CARRITO DE COMPRAS 
 // ==========================================
 let cart = JSON.parse(localStorage.getItem("groshi_cart") || "[]");
 
@@ -571,7 +572,7 @@ function renderCart() {
   totalEl.textContent = `$${totalPrice.toFixed(2)}`;
 
   if (cart.length === 0) {
-    container.innerHTML = `<p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>`;
+    container.innerHTML = `<p class="empty-cart">Tu carrito está Vacío. Agrega rollos, entradas o paquetes del Menú.</p>`;
     return;
   }
 
@@ -615,7 +616,7 @@ function sendOrderWhatsApp() {
   }
 
   if (delivery === "Servicio a domicilio" && !address) {
-    alert("Por favor escribe tu dirección completa (calle, número, colonia) para el envío a domicilio.");
+    alert("Por favor escribe tu dirección completa (calle, número, colonia, REFERENCIA) para el envío a Domicilio.");
     if (addressInput) addressInput.focus();
     return;
   }
@@ -713,7 +714,7 @@ function addPaqueteMixToCart() {
   addToCart(
     `Paquete Mix (${chosenRoll})`,
     204,
-    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso y agua 500ml`,
+    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, Guiso del dia y agua 500ml`,
     1,
     "promo"
   );
