@@ -1,173 +1,3 @@
-
-// ==========================================
-// V23: CONFIGURACIÓN CENTRALIZADA RÁPIDA (EDICIÓN FÁCIL)
-// ==========================================
-const APP_CONFIG = {
-  whatsappPhone: "5214425833586",
-  promo2x170Price: 170,
-  paqueteMixPrice: 204,
-  extraUnitPrice: 20,
-  extraAvocadoPrice: 30,
-  extraProteinPrice: 35,
-  buffetStartHour: 13,
-  buffetEndHour: 19,
-  serviceEndHour: 20
-};
-
-function clearFieldValidation(inputId, errorId) {
-  const input = document.getElementById(inputId);
-  const err = document.getElementById(errorId);
-  if (input) input.classList.remove("input-invalid");
-  if (err) {
-    err.textContent = "";
-    err.style.display = "none";
-  }
-}
-
-function showFieldValidation(inputId, errorId, message) {
-  const input = document.getElementById(inputId);
-  const err = document.getElementById(errorId);
-  if (input) {
-    input.classList.add("input-invalid");
-    input.focus();
-  }
-  if (err) {
-    err.textContent = message;
-    err.style.display = "block";
-  }
-}
-
-
-// ==========================================
-// V22: BUSCADOR RÁPIDO Y FILTRO POR ANTOJO
-// ==========================================
-let menuSearchQuery = "";
-let menuActiveCraving = "all";
-let promoRollSearchQuery = "";
-let promoActiveCraving = "all";
-let promoRollsWidgetRef = null;
-
-function normalizeSearchText(str) {
-  return String(str || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
-
-function matchesCravingRule(textBlob, categoryName, cravingKey) {
-  if (!cravingKey || cravingKey === "all") return true;
-  const norm = normalizeSearchText(textBlob);
-  const normCat = normalizeSearchText(categoryName);
-
-  if (cravingKey === "empanizados") {
-    return normCat.includes("empanizado") || norm.includes("empanizado") || norm.includes("kushiague") || norm.includes("rollito primavera");
-  }
-  if (cravingKey === "queso-crema") {
-    return norm.includes("queso crema") || norm.includes("q. crema") || norm.includes("filadelfia");
-  }
-  if (cravingKey === "sin-crudo") {
-    const hasRawOrSmoked = norm.includes("salmon") || norm.includes("atun") || norm.includes("ahumad") || norm.includes("masago");
-    return !hasRawOrSmoked;
-  }
-  if (cravingKey === "camaron") {
-    return norm.includes("camaron");
-  }
-  return true;
-}
-
-function rollMatchesSearchAndCraving(roll, query, cravingKey) {
-  const blob = `${roll.name} ${roll.category} ${roll.outside} ${roll.inside}`;
-  if (!matchesCravingRule(blob, roll.category, cravingKey)) return false;
-  if (!query) return true;
-  return normalizeSearchText(blob).includes(normalizeSearchText(query));
-}
-
-function menuItemMatchesSearchAndCraving(item, catTitle, query, cravingKey) {
-  const flavorsStr = Array.isArray(item.flavors) ? item.flavors.join(" ") : "";
-  const blob = `${item.name} ${catTitle} ${item.desc || ""} ${flavorsStr}`;
-  if (!matchesCravingRule(blob, catTitle, cravingKey)) return false;
-  if (!query) return true;
-  return normalizeSearchText(blob).includes(normalizeSearchText(query));
-}
-
-function handleMenuSearchChange() {
-  const input = document.getElementById("menuSearchInput");
-  const clearBtn = document.getElementById("menuSearchClearBtn");
-  menuSearchQuery = input ? input.value : "";
-  if (clearBtn) {
-    clearBtn.style.display = menuSearchQuery.trim() ? "inline-flex" : "none";
-  }
-  renderMenuAccordions();
-  initAllCharolaSlots();
-}
-
-function clearMenuSearch() {
-  const input = document.getElementById("menuSearchInput");
-  if (input) input.value = "";
-  menuSearchQuery = "";
-  const clearBtn = document.getElementById("menuSearchClearBtn");
-  if (clearBtn) clearBtn.style.display = "none";
-  renderMenuAccordions();
-  initAllCharolaSlots();
-}
-
-function setMenuCraving(cravingKey) {
-  menuActiveCraving = cravingKey;
-  document.querySelectorAll("#menuCravingChips .craving-chip").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.craving === cravingKey);
-  });
-  renderMenuAccordions();
-  initAllCharolaSlots();
-}
-
-function resetAllMenuFilters() {
-  const input = document.getElementById("menuSearchInput");
-  if (input) input.value = "";
-  menuSearchQuery = "";
-  menuActiveCraving = "all";
-  const clearBtn = document.getElementById("menuSearchClearBtn");
-  if (clearBtn) clearBtn.style.display = "none";
-  document.querySelectorAll("#menuCravingChips .craving-chip").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.craving === "all");
-  });
-  renderMenuAccordions();
-  initAllCharolaSlots();
-}
-
-function handlePromoRollSearch() {
-  const input = document.getElementById("promoRollSearchInput");
-  const clearBtn = document.getElementById("promoRollSearchClearBtn");
-  promoRollSearchQuery = input ? input.value : "";
-  if (clearBtn) {
-    clearBtn.style.display = promoRollSearchQuery.trim() ? "inline-flex" : "none";
-  }
-  if (promoRollsWidgetRef && promoRollsWidgetRef.rerender) {
-    promoRollsWidgetRef.rerender();
-  }
-}
-
-function clearPromoRollSearch() {
-  const input = document.getElementById("promoRollSearchInput");
-  if (input) input.value = "";
-  promoRollSearchQuery = "";
-  const clearBtn = document.getElementById("promoRollSearchClearBtn");
-  if (clearBtn) clearBtn.style.display = "none";
-  if (promoRollsWidgetRef && promoRollsWidgetRef.rerender) {
-    promoRollsWidgetRef.rerender();
-  }
-}
-
-function setPromoCraving(cravingKey) {
-  promoActiveCraving = cravingKey;
-  document.querySelectorAll("#promoCravingChips .craving-chip").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.craving === cravingKey);
-  });
-  if (promoRollsWidgetRef && promoRollsWidgetRef.rerender) {
-    promoRollsWidgetRef.rerender();
-  }
-}
-
 // ==========================================
 // DATOS COMPLETOS DEL MENÚ GROSHI EXPRESS
 // ==========================================
@@ -650,16 +480,6 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
   const listContainer = document.getElementById(listContainerId);
   let selectedCat = "Todas";
 
-  function getActiveSearchAndCraving() {
-    if (options.useMenuFilters) {
-      return { query: menuSearchQuery, craving: menuActiveCraving };
-    }
-    if (options.usePromoFilters) {
-      return { query: promoRollSearchQuery, craving: promoActiveCraving };
-    }
-    return { query: "", craving: "all" };
-  }
-
   function renderPills() {
     pillsContainer.innerHTML = "";
     ROLL_CATEGORIES.forEach(cat => {
@@ -677,16 +497,18 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
 
   function renderRolls() {
     listContainer.innerHTML = "";
-    const { query, craving } = getActiveSearchAndCraving();
     const categoriesOnly = ROLL_CATEGORIES.filter(c => c !== "Todas");
     const orderedCategories = selectedCat === "Todas"
       ? categoriesOnly
       : [selectedCat, ...categoriesOnly.filter(c => c !== selectedCat)];
 
-    let totalRenderedRolls = 0;
-
     orderedCategories.forEach(cat => {
-      const rawRollsInCat = cat === "ROLLO DEL MES"
+      const badge = document.createElement("div");
+      badge.className = "category-badge";
+      badge.textContent = cat;
+      listContainer.appendChild(badge);
+
+      const rollsInCat = cat === "ROLLO DEL MES"
         ? BUFFET_ROLL_OF_THE_MONTH.map((r, idx) => ({
             roll: r,
             globalIdx: `month_${idx}`
@@ -694,16 +516,6 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
         : ROLLS_DATA
             .map((r, globalIdx) => ({ roll: r, globalIdx }))
             .filter(({ roll }) => roll.category === cat);
-
-      const rollsInCat = rawRollsInCat.filter(({ roll }) => rollMatchesSearchAndCraving(roll, query, craving));
-      if (rollsInCat.length === 0) return;
-
-      totalRenderedRolls += rollsInCat.length;
-
-      const badge = document.createElement("div");
-      badge.className = "category-badge";
-      badge.textContent = cat;
-      listContainer.appendChild(badge);
 
       const optConfig = options.allowBuy ? getRollChoiceOptions(cat) : null;
 
@@ -736,7 +548,7 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
 
         card.innerHTML = `
           <div class="item-info">
-            <div class="item-title">${roll.name}</div>
+            <div class="item-title-row"><span class="item-title">${roll.name}</span><span class="in-cart-pill" data-cart-product="${roll.name.replace(/"/g, "&quot;")}" style="display:none;"></span></div>
             <div class="item-meta">
               <span class="roll-outside">Fuera:</span> ${roll.outside}<br/>
               <span class="roll-inside">Dentro:</span> ${roll.inside}
@@ -752,7 +564,6 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
 
   renderPills();
   renderRolls();
-  return { rerender: renderRolls };
 }
 
 // ==========================================
@@ -861,43 +672,13 @@ function addCharolaToCart(itemIdx) {
 
 function renderMenuAccordions() {
   const container = document.getElementById("menu-accordions");
-  const statusEl = document.getElementById("menuSearchStatus");
   container.innerHTML = "";
 
-  const isFiltering = Boolean(menuSearchQuery.trim()) || menuActiveCraving !== "all";
-  let totalMatches = 0;
-  let renderedCategories = 0;
-
   MENU_CATEGORIES.forEach(cat => {
-    let matchingRollsCount = 0;
-    let filteredItemsWithOrigIdx = [];
-
-    if (cat.isRollsCategory) {
-      const allRolls = [
-        ...BUFFET_ROLL_OF_THE_MONTH,
-        ...ROLLS_DATA
-      ];
-      matchingRollsCount = allRolls.filter(r => rollMatchesSearchAndCraving(r, menuSearchQuery, menuActiveCraving)).length;
-      if (isFiltering && matchingRollsCount === 0) return;
-      totalMatches += matchingRollsCount;
-    } else {
-      filteredItemsWithOrigIdx = (cat.items || [])
-        .map((item, idx) => ({ item, idx }))
-        .filter(({ item }) => menuItemMatchesSearchAndCraving(item, cat.title, menuSearchQuery, menuActiveCraving));
-      if (isFiltering && filteredItemsWithOrigIdx.length === 0) return;
-      totalMatches += filteredItemsWithOrigIdx.length;
-    }
-
-    renderedCategories += 1;
-    const shouldOpen = isFiltering ? renderedCategories === 1 : cat.id === "entradas";
+    const isFirstCat = cat.id === "entradas";
     const acc = document.createElement("div");
-    acc.className = shouldOpen ? "accordion-item open" : "accordion-item";
+    acc.className = isFirstCat ? "accordion-item open" : "accordion-item";
     acc.id = `acc-${cat.id}`;
-
-    const matchCountForBadge = cat.isRollsCategory ? matchingRollsCount : filteredItemsWithOrigIdx.length;
-    const countPillHTML = isFiltering
-      ? `<span class="accordion-count-pill">${matchCountForBadge} ${matchCountForBadge === 1 ? "opción" : "opciones"}</span>`
-      : "";
 
     let bodyHTML = "";
     if (cat.isRollsCategory) {
@@ -913,7 +694,7 @@ function renderMenuAccordions() {
       if (cat.note) {
         bodyHTML += `<p class="category-note">${cat.note}</p>`;
       }
-      filteredItemsWithOrigIdx.forEach(({ item, idx }) => {
+      cat.items.forEach((item, idx) => {
         const safeName = item.name.replace(/'/g, "\'");
         const key = getPieceControlId(cat.id, idx);
         const hasPiecePrice = typeof item.piecePrice === "number";
@@ -956,11 +737,15 @@ function renderMenuAccordions() {
           pieceHTML = `
             ${quickButtonsHTML}
             <div class="piece-controls">
-              <span class="piece-label">Otra cantidad ($${item.piecePrice.toFixed(2)} c/u):</span>
+              <span class="piece-label">Por pieza ($${item.piecePrice.toFixed(2)} c/u):</span>
               <div class="piece-qty-box">
                 <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', -1, ${item.piecePrice})">-</button>
                 <span class="piece-val" id="piece-val-${key}">${initialPieces}</span>
                 <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', 1, ${item.piecePrice})">+</button>
+              </div>
+              <div class="quick-multi-btns">
+                <button type="button" class="btn-multi-qty" onclick="addExactPiecesToCart(2, '${safeName}', ${item.piecePrice}, '${cat.title}')">+2 pzs</button>
+                <button type="button" class="btn-multi-qty" onclick="addExactPiecesToCart(3, '${safeName}', ${item.piecePrice}, '${cat.title}')">+3 pzs</button>
               </div>
               <span class="piece-subtotal" id="piece-sub-${key}">Subtotal: $${(initialPieces * item.piecePrice).toFixed(2)}</span>
               <button type="button" class="btn-add" onclick="addPiecesToCart('${key}', '${safeName}', ${item.piecePrice}, '${cat.title}')">+ Agregar piezas</button>
@@ -1016,6 +801,7 @@ function renderMenuAccordions() {
               <div class="item-title-row">
                 <span class="item-title">${item.name}</span>
                 ${featuredBadgeHTML}
+                <span class="in-cart-pill" data-cart-product="${item.name.replace(/"/g, "&quot;")}" style="display:none;"></span>
               </div>
               ${item.desc ? `<div class="item-meta">${item.desc}</div>` : ""}
               ${charolaChoicesHTML}
@@ -1033,39 +819,58 @@ function renderMenuAccordions() {
 
     acc.innerHTML = `
       <button class="accordion-header" onclick="toggleAccordion('acc-${cat.id}')">
-        <span>${cat.title}${countPillHTML}</span>
-        <span class="arrow">${shouldOpen ? "▲" : "▼"}</span>
+        <span>${cat.title}</span>
+        <span class="arrow">${isFirstCat ? "▲" : "▼"}</span>
       </button>
       <div class="accordion-body">${bodyHTML}</div>
     `;
     container.appendChild(acc);
 
     if (cat.isRollsCategory) {
-      setupRollsWidget("menu-rolls-pills", "menu-rolls-list", { allowBuy: true, useMenuFilters: true });
+      setupRollsWidget("menu-rolls-pills", "menu-rolls-list", { allowBuy: true });
     }
   });
+}
 
-  if (statusEl) {
-    if (isFiltering) {
-      statusEl.style.display = "flex";
-      statusEl.innerHTML = `
-        <span>Mostrando <strong>${totalMatches}</strong> ${totalMatches === 1 ? "resultado" : "resultados"} en ${renderedCategories} ${renderedCategories === 1 ? "categoría" : "categorías"}</span>
-        <button type="button" class="menu-search-reset-link" onclick="resetAllMenuFilters()">Ver todo el menú</button>
-      `;
-    } else {
-      statusEl.style.display = "none";
-      statusEl.innerHTML = "";
+
+function getProductQtyInCart(productName) {
+  if (!Array.isArray(cart) || !productName) return 0;
+  const target = productName.trim().toLowerCase();
+  return cart.reduce((sum, item) => {
+    const itemName = (item.name || "").trim().toLowerCase();
+    if (
+      itemName === target ||
+      itemName.startsWith(target + " (") ||
+      itemName.startsWith(target + " —")
+    ) {
+      return sum + (Number(item.qty) || 0);
     }
-  }
+    return sum;
+  }, 0);
+}
 
-  if (isFiltering && renderedCategories === 0) {
-    container.innerHTML = `
-      <div class="empty-search-card">
-        <p>No encontramos platillos con esa búsqueda o filtro.</p>
-        <button type="button" class="btn-outline small-btn" style="margin-top:10px;" onclick="resetAllMenuFilters()">Mostrar todo el menú</button>
-      </div>
-    `;
-  }
+function updateMenuInCartBadges() {
+  document.querySelectorAll("[data-cart-product]").forEach(el => {
+    const prodName = el.getAttribute("data-cart-product");
+    const qty = getProductQtyInCart(prodName);
+    if (qty > 0) {
+      el.textContent = `✓ En carrito: ${qty}`;
+      el.style.display = "inline-flex";
+    } else {
+      el.textContent = "";
+      el.style.display = "none";
+    }
+  });
+}
+
+function collapseAllAccordions(containerId) {
+  const root = document.getElementById(containerId);
+  if (!root) return;
+  root.querySelectorAll(".accordion-item").forEach(item => {
+    item.classList.remove("open");
+    const arrow = item.querySelector(".arrow");
+    if (arrow) arrow.textContent = "▼";
+  });
 }
 
 function toggleAccordion(id) {
@@ -1164,16 +969,33 @@ function updateQty(index, delta) {
   saveCart();
 }
 
-function clearCart() {
+function promptClearCart() {
+  if (cart.length === 0) return;
+  const initBtn = document.getElementById("btnClearCartInit");
+  const confirmBar = document.getElementById("clearConfirmBar");
+  if (initBtn) initBtn.style.display = "none";
+  if (confirmBar) confirmBar.style.display = "flex";
+}
+
+function cancelClearCart() {
+  const initBtn = document.getElementById("btnClearCartInit");
+  const confirmBar = document.getElementById("clearConfirmBar");
+  if (initBtn) initBtn.style.display = "inline-block";
+  if (confirmBar) confirmBar.style.display = "none";
+}
+
+function confirmClearCart() {
   cart = [];
+  cancelClearCart();
   saveCart();
+}
+
+function clearCart() {
+  promptClearCart();
 }
 
 function toggleCart(open) {
   syncAlaCartaNoteVisibility();
-  if (open) {
-    hideUpsellToast();
-  }
   const drawer = document.getElementById("cartDrawer");
   const overlay = document.getElementById("cartOverlay");
   const wasOpen = drawer.classList.contains("open");
@@ -1190,52 +1012,80 @@ function toggleCart(open) {
 
 function toggleAddressField() {
   const type = document.getElementById("deliveryType").value;
-  const isDelivery = type === "Servicio a domicilio";
-  document.getElementById("customerAddress").style.display = isDelivery ? "block" : "none";
-  if (!isDelivery) {
-    clearFieldValidation("customerAddress", "customerAddressError");
-  }
+  document.getElementById("customerAddress").style.display =
+    type === "Servicio a domicilio" ? "block" : "none";
+}
+
+function getCartTotalsBreakdown() {
+  let mainSubtotal = 0;
+  let extrasSubtotal = 0;
+  cart.forEach(item => {
+    const line = item.price * item.qty;
+    if (item.source === "extra") {
+      extrasSubtotal += line;
+    } else {
+      mainSubtotal += line;
+    }
+  });
+  return {
+    mainSubtotal,
+    extrasSubtotal,
+    grandTotal: mainSubtotal + extrasSubtotal
+  };
 }
 
 function renderCart() {
   const container = document.getElementById("cartItemsContainer");
   const countEl = document.getElementById("cartCount");
   const totalEl = document.getElementById("cartTotal");
+  const subItemsEl = document.getElementById("cartSubtotalItems");
+  const subExtrasEl = document.getElementById("cartSubtotalExtras");
 
   const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
-  const totalPrice = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const { mainSubtotal, extrasSubtotal, grandTotal } = getCartTotalsBreakdown();
 
   countEl.textContent = totalItems;
-  totalEl.textContent = `$${totalPrice.toFixed(2)}`;
+  totalEl.textContent = `$${grandTotal.toFixed(2)}`;
+  if (subItemsEl) subItemsEl.textContent = `$${mainSubtotal.toFixed(2)}`;
+  if (subExtrasEl) subExtrasEl.textContent = `$${extrasSubtotal.toFixed(2)}`;
+
+  updateMenuInCartBadges();
 
   if (cart.length === 0) {
+    cancelClearCart();
     container.innerHTML = `<p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>`;
     return;
   }
 
   container.innerHTML = cart
     .map(
-      (item, idx) => `
-      <div class="cart-item">
-        <div>
-          <div class="cart-item-title">${item.name} <span class="added-badge-inline">✓ En pedido</span></div>
-          <div class="cart-item-sub">${item.detail} · $${item.price.toFixed(2)} c/u</div>
+      (item, idx) => {
+        const isExtra = item.source === "extra";
+        const tagBadge = isExtra
+          ? `<span class="extra-badge-inline">+ Extra $20</span>`
+          : `<span class="added-badge-inline">✓ En pedido</span>`;
+        return `
+        <div class="cart-item ${isExtra ? "cart-item-extra" : ""}">
+          <div>
+            <div class="cart-item-title">${item.name} ${tagBadge}</div>
+            <div class="cart-item-sub">${item.detail} · $${item.price.toFixed(2)} c/u</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+          </div>
         </div>
-        <div class="qty-controls">
-          <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
-          <span>${item.qty}</span>
-          <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
-        </div>
-      </div>
-    `
+      `;
+      }
     )
     .join("");
 }
 
-function sendOrderWhatsApp() {
+function buildFormattedOrderMessage(requireCustomerFields = true) {
   if (cart.length === 0) {
     alert("Tu carrito está vacío. Agrega al menos un platillo.");
-    return;
+    return null;
   }
 
   const nameInput = document.getElementById("customerName");
@@ -1246,31 +1096,30 @@ function sendOrderWhatsApp() {
   const allowNote = hasAlaCartaItems();
   const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
-  clearFieldValidation("customerName", "customerNameError");
-  clearFieldValidation("customerAddress", "customerAddressError");
-
-  if (!name) {
-    showFieldValidation("customerName", "customerNameError", "Escribe tu nombre antes de enviar el pedido.");
-    return;
+  if (requireCustomerFields) {
+    if (!name) {
+      alert("Por favor escribe tu nombre completo antes de enviar tu pedido.");
+      if (nameInput) nameInput.focus();
+      return null;
+    }
+    if (delivery === "Servicio a domicilio" && !address) {
+      alert("Por favor escribe tu dirección completa (calle, número, colonia) para el envío a domicilio.");
+      if (addressInput) addressInput.focus();
+      return null;
+    }
   }
 
-  if (delivery === "Servicio a domicilio" && !address) {
-    showFieldValidation("customerAddress", "customerAddressError", "Indica calle, número y colonia para enviar a domicilio.");
-    return;
-  }
-
-  let total = 0;
+  const { mainSubtotal, extrasSubtotal, grandTotal } = getCartTotalsBreakdown();
   let message = `🍣 *NUEVO PEDIDO — GROSHI EXPRESS*\n`;
-  message += `👤 *Cliente:* ${name}\n`;
+  if (name) message += `👤 *Cliente:* ${name}\n`;
   message += `🛵 *Entrega:* ${delivery}\n`;
-  if (delivery === "Servicio a domicilio") {
+  if (delivery === "Servicio a domicilio" && address) {
     message += `📍 *Dirección:* ${address}\n`;
   }
   message += `\n*Detalle del pedido:*\n`;
 
   cart.forEach(item => {
     const subtotal = item.price * item.qty;
-    total += subtotal;
     const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
     const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
     const isCustomRoll = item.detail && (item.detail.includes("Cocina:") || item.detail.includes("Extra"));
@@ -1280,12 +1129,61 @@ function sendOrderWhatsApp() {
       : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
   });
 
-  message += `\n💰 *Total estimado:* $${total.toFixed(2)}`;
+  if (extrasSubtotal > 0) {
+    message += `\n🍱 *Subtotal platillos/promos:* $${mainSubtotal.toFixed(2)}`;
+    message += `\n🥢 *Subtotal extras ($20):* $${extrasSubtotal.toFixed(2)}`;
+  }
+  message += `\n💰 *Total estimado:* $${grandTotal.toFixed(2)}`;
   if (notes) {
     message += `\n📝 *Notas (a la carta):* ${notes}`;
   }
+  return message;
+}
 
-  const phone = APP_CONFIG.whatsappPhone;
+function copyOrderSummary() {
+  const msg = buildFormattedOrderMessage(false);
+  if (!msg) return;
+  const plainText = msg.replace(/\*/g, "");
+  const btn = document.getElementById("btnCopyOrderSummary");
+
+  const showCopiedFeedback = () => {
+    if (!btn) return;
+    const orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = "✓ Resumen copiado";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = orig;
+      btn.classList.remove("copied");
+    }, 1800);
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(plainText).then(showCopiedFeedback).catch(() => {
+      fallbackCopyText(plainText);
+      showCopiedFeedback();
+    });
+  } else {
+    fallbackCopyText(plainText);
+    showCopiedFeedback();
+  }
+}
+
+function fallbackCopyText(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (_) {}
+  document.body.removeChild(ta);
+}
+
+function sendOrderWhatsApp() {
+  const message = buildFormattedOrderMessage(true);
+  if (!message) return;
+  const phone = "5214425833586";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
 }
@@ -1511,10 +1409,16 @@ function renderQuickExtrasList(containerId, qtyMap, onChangeFnName) {
           <span class="rc-extra-name">${ext.name}</span>
           <span class="rc-extra-price">$${ext.price.toFixed(2)}</span>
         </div>
-        <div class="piece-qty-box">
-          <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, -1)">-</button>
-          <span class="piece-val">${q}</span>
-          <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, 1)">+</button>
+        <div class="extra-controls-cluster">
+          <div class="quick-multi-btns">
+            <button type="button" class="btn-multi-qty" onclick="${onChangeFnName}(${idx}, 2)">+2</button>
+            <button type="button" class="btn-multi-qty" onclick="${onChangeFnName}(${idx}, 3)">+3</button>
+          </div>
+          <div class="piece-qty-box">
+            <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, -1)">-</button>
+            <span class="piece-val">${q}</span>
+            <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, 1)">+</button>
+          </div>
         </div>
       </div>
     `;
@@ -1876,6 +1780,41 @@ function renderBuffetLiveSchedule() {
       </div>
     </div>
   `;
+
+  updateSubtleServiceNotices(now, clock);
+}
+
+function updateSubtleServiceNotices(now, clock) {
+  const mins = now.getHours() * 60 + now.getMinutes();
+  const serviceOpen = 13 * 60;      // 1:00 pm
+  const closingSoon = 19 * 60 + 15; // 7:15 pm (45 min antes de las 8:00 pm)
+  const serviceClose = 20 * 60;     // 8:00 pm
+
+  let noticeText = "";
+  let noticeClass = "";
+
+  if (mins < serviceOpen) {
+    noticeText = `🕒 <strong>Fuera de horario de servicio:</strong> Abrimos a la 1:00 pm (servicio hasta las 8:00 pm). Puedes ir armando tu pedido y enviarlo al abrir.`;
+    noticeClass = "notice-upcoming";
+  } else if (mins >= closingSoon && mins < serviceClose) {
+    noticeText = `⏰ <strong>Cerca del cierre (8:00 pm):</strong> Te sugerimos confirmar tu pedido por WhatsApp a la brevedad para alcanzar recepción de cocina.`;
+    noticeClass = "notice-closing";
+  } else if (mins >= serviceClose) {
+    noticeText = `🌙 <strong>Servicio cerrado por hoy:</strong> Nuestro horario es de 1:00 pm a 8:00 pm. Puedes explorar el menú o preparar tu pedido para mañana.`;
+    noticeClass = "notice-closed";
+  }
+
+  ["menuScheduleNotice", "promoScheduleNotice"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (noticeText) {
+      el.innerHTML = noticeText;
+      el.className = `subtle-schedule-banner ${noticeClass}`;
+      el.style.display = "block";
+    } else {
+      el.style.display = "none";
+    }
+  });
 }
 
 // ==========================================
@@ -1995,7 +1934,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(renderBuffetLiveSchedule, 30000);
   renderBuffetPromos();
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
-  promoRollsWidgetRef = setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo", usePromoFilters: true });
+  setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo" });
   renderMenuAccordions();
   initAllCharolaSlots();
   populateInlinePromo2x170Rolls();

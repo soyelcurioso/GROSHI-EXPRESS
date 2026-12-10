@@ -79,17 +79,6 @@
         <p class="section-sub">Consulta las variedades de rollos disponibles en buffet · Buffet 1:00 pm a 7:00 pm · Servicio hasta las 8:00 pm</p>
       </div>
 
-      <div class="mode-clarity-banner buffet-mode-banner">
-        <div class="mode-clarity-copy">
-          <strong>🍽️ Vista de Buffet en sucursal (solo consulta):</strong>
-          <span>Los precios y variedades aquí listados son para consumo dentro del restaurante. Para recoger o pedir a domicilio, arma tu orden en <em>Menú</em> o <em>Promociones</em>.</span>
-        </div>
-        <div class="mode-clarity-actions">
-          <button type="button" class="mode-switch-chip" onclick="switchSection('menu')">Ir a Menú</button>
-          <button type="button" class="mode-switch-chip" onclick="switchSection('promos')">Ver Promociones</button>
-        </div>
-      </div>
-
       <div class="buffet-live-schedule-card" id="buffetLiveScheduleCard"></div>
 
       <div class="buffet-starter-card">
@@ -157,66 +146,28 @@
     <!-- VISTA MENÚ (A LA CARTA) -->
     <section id="view-menu" class="view">
       <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
-      <div class="section-header">
-        <h2>MENÚ A LA CARTA</h2>
-        <p class="section-sub">👇 Busca por ingrediente/platillo o toca una categoría para desplegar y agregar</p>
-      </div>
-
-      <div class="mode-clarity-banner order-mode-banner">
-        <div class="mode-clarity-copy">
-          <strong>🛵 Pedido para recoger o a domicilio:</strong>
-          <span>Agrega platillos a <em>Mi Pedido</em> y al final elige si pasas a Plaza Lecaroz o solicitas envío a domicilio.</span>
+      <div class="section-header section-header-flex">
+        <div>
+          <h2>MENÚ A LA CARTA</h2>
+          <p class="section-sub">👇 Toca una categoría (ej. <em>Entradas</em>, <em>Rollos</em>, <em>Charolas</em> o <em>Bebidas</em>) para desplegar sus platillos y agregarlos</p>
         </div>
+        <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
-
-      <div class="menu-search-panel">
-        <div class="menu-search-input-wrap">
-          <span class="menu-search-icon">🔍</span>
-          <input
-            type="search"
-            id="menuSearchInput"
-            class="menu-search-input"
-            placeholder="Buscar platillo o ingrediente (ej. salmón, chipotle, charola, yakimeshi...)"
-            oninput="handleMenuSearchChange()"
-          />
-          <button
-            type="button"
-            id="menuSearchClearBtn"
-            class="menu-search-clear"
-            onclick="clearMenuSearch()"
-            style="display:none;"
-            aria-label="Limpiar búsqueda"
-          >✕</button>
-        </div>
-
-        <div class="craving-chips-row" id="menuCravingChips">
-          <button type="button" class="craving-chip active" data-craving="all" onclick="setMenuCraving('all')">Todos</button>
-          <button type="button" class="craving-chip" data-craving="empanizados" onclick="setMenuCraving('empanizados')">🔥 Empanizados</button>
-          <button type="button" class="craving-chip" data-craving="queso-crema" onclick="setMenuCraving('queso-crema')">🧀 Con queso crema</button>
-          <button type="button" class="craving-chip" data-craving="sin-crudo" onclick="setMenuCraving('sin-crudo')">✅ Sin marisco crudo/ahumado</button>
-          <button type="button" class="craving-chip" data-craving="camaron" onclick="setMenuCraving('camaron')">🍤 Con camarón</button>
-        </div>
-
-        <div id="menuSearchStatus" class="menu-search-status" style="display:none;"></div>
-      </div>
-
+      <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>
 
     <!-- VISTA PROMOCIONES -->
     <section id="view-promos" class="view">
       <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
-      <div class="section-header">
-        <h2>PROMOCIONES</h2>
-        <p class="section-sub">Paquetes y ofertas · En promociones no aplican anotaciones para cocina</p>
-      </div>
-
-      <div class="mode-clarity-banner order-mode-banner">
-        <div class="mode-clarity-copy">
-          <strong>🎁 Arma tus promos para recoger o a domicilio:</strong>
-          <span>Selecciona tus rollos y proteínas justo aquí antes de agregar; se envían directo a tu carrito por WhatsApp.</span>
+      <div class="section-header section-header-flex">
+        <div>
+          <h2>PROMOCIONES</h2>
+          <p class="section-sub">Paquetes y ofertas · En promociones no aplican anotaciones para cocina</p>
         </div>
+        <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('view-promos')">▲ Cerrar todo</button>
       </div>
+      <div id="promoScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
 
       <!-- BANNER 2x170 CON SELECTORES VISIBLES DIRECTAMENTE -->
       <div class="promo-banner-card promo-featured-box">
@@ -294,33 +245,6 @@
         </button>
         <div class="accordion-body">
           <p class="category-note">Consulta los ingredientes de cada rollo o agrégalo directo en promoción (sin anotaciones para cocina).</p>
-          <div class="menu-search-panel compact-search-panel">
-            <div class="menu-search-input-wrap">
-              <span class="menu-search-icon">🔍</span>
-              <input
-                type="search"
-                id="promoRollSearchInput"
-                class="menu-search-input"
-                placeholder="Buscar rollo o ingrediente en promo (ej. aguacate, mango, pollo...)"
-                oninput="handlePromoRollSearch()"
-              />
-              <button
-                type="button"
-                id="promoRollSearchClearBtn"
-                class="menu-search-clear"
-                onclick="clearPromoRollSearch()"
-                style="display:none;"
-                aria-label="Limpiar búsqueda de rollos"
-              >✕</button>
-            </div>
-            <div class="craving-chips-row" id="promoCravingChips">
-              <button type="button" class="craving-chip active" data-craving="all" onclick="setPromoCraving('all')">Todos</button>
-              <button type="button" class="craving-chip" data-craving="empanizados" onclick="setPromoCraving('empanizados')">🔥 Empanizados</button>
-              <button type="button" class="craving-chip" data-craving="queso-crema" onclick="setPromoCraving('queso-crema')">🧀 Con queso crema</button>
-              <button type="button" class="craving-chip" data-craving="sin-crudo" onclick="setPromoCraving('sin-crudo')">✅ Sin marisco crudo/ahumado</button>
-              <button type="button" class="craving-chip" data-craving="camaron" onclick="setPromoCraving('camaron')">🍤 Con camarón</button>
-            </div>
-          </div>
           <div class="category-filter-header">
             <span class="filter-label">CATEGORÍA</span>
             <span class="filter-hint">(la elegida se muestra primero)</span>
@@ -364,10 +288,8 @@
           <option value="Servicio a domicilio">Servicio a domicilio</option>
         </select>
 
-        <input type="text" id="customerName" placeholder="Tu nombre" oninput="clearFieldValidation('customerName', 'customerNameError')" />
-        <span id="customerNameError" class="field-error-msg" style="display:none;"></span>
-        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearFieldValidation('customerAddress', 'customerAddressError')" />
-        <span id="customerAddressError" class="field-error-msg" style="display:none;"></span>
+        <input type="text" id="customerName" placeholder="Tu nombre" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" />
 
         <div id="alaCartaNoteBox" style="display:none;">
           <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
@@ -382,16 +304,37 @@
       </div>
 
       <div class="cart-summary">
+        <div class="summary-breakdown" id="cartBreakdownBox">
+          <div class="breakdown-row">
+            <span>Platillos y promos:</span>
+            <span id="cartSubtotalItems">$0.00</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Extras ($20 c/u):</span>
+            <span id="cartSubtotalExtras">$0.00</span>
+          </div>
+        </div>
         <div class="summary-row">
           <span>Total estimado:</span>
           <strong id="cartTotal">$0.00</strong>
         </div>
-        <button class="btn-whatsapp" onclick="sendOrderWhatsApp()">
-          Enviar pedido por WhatsApp
-        </button>
-        <div class="cart-secondary-actions">
-          <button type="button" class="btn-continue-shopping" onclick="toggleCart(false)">+ Seguir agregando</button>
-          <button class="btn-clear" onclick="clearCart()">Vaciar carrito</button>
+        <div class="cart-primary-actions">
+          <button class="btn-whatsapp" onclick="sendOrderWhatsApp()">
+            Enviar pedido por WhatsApp
+          </button>
+          <button type="button" class="btn-copy-order" id="btnCopyOrderSummary" onclick="copyOrderSummary()">
+            📋 Copiar resumen del pedido
+          </button>
+        </div>
+        <div class="clear-cart-wrap" id="clearCartWrap">
+          <button type="button" class="btn-clear" id="btnClearCartInit" onclick="promptClearCart()">Vaciar carrito</button>
+          <div class="clear-confirm-bar" id="clearConfirmBar" style="display:none;">
+            <span>¿Seguro que deseas vaciar todo?</span>
+            <div class="clear-confirm-btns">
+              <button type="button" class="btn-confirm-yes" onclick="confirmClearCart()">Sí, vaciar</button>
+              <button type="button" class="btn-confirm-no" onclick="cancelClearCart()">Cancelar</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

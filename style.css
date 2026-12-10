@@ -2135,245 +2135,226 @@ h1, h2, h3, .promo-title, .accordion-header {
 }
 
 /* ==========================================
-   V22: BUSCADOR RÁPIDO Y FILTROS POR ANTOJO
+   V22: CONTADOR EN MENÚ, BOTONES +2/+3, COPIAR PEDIDO, DESGLOSE Y AVISOS
    ========================================== */
-.menu-search-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 14px;
-  padding: 12px 14px;
-  margin-bottom: 16px;
-}
-
-.compact-search-panel {
-  background: #170c0e;
-  margin-bottom: 12px;
-}
-
-.menu-search-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.menu-search-icon {
-  position: absolute;
-  left: 12px;
-  font-size: 0.95rem;
-  pointer-events: none;
-  opacity: 0.85;
-}
-
-.menu-search-input {
-  width: 100%;
-  background: #14090b;
-  border: 1px solid #592e33;
-  color: #fff;
-  border-radius: 10px;
-  padding: 10px 38px 10px 36px;
-  font-size: 0.9rem;
-  font-family: inherit;
-  min-height: 44px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.menu-search-input:focus {
-  outline: none;
-  border-color: var(--gold-soft);
-  box-shadow: 0 0 0 2px rgba(232, 196, 136, 0.2);
-}
-
-.menu-search-clear {
-  position: absolute;
-  right: 8px;
-  background: #351c20;
-  color: #fff;
-  border: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: 0.82rem;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.menu-search-clear:hover {
-  background: var(--accent-red);
-}
-
-.craving-chips-row {
+.section-header-flex {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.craving-chip {
-  background: #150a0c;
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
+.btn-collapse-all {
+  background: var(--bg-card);
+  color: var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.45);
   border-radius: 99px;
-  padding: 6px 12px;
+  padding: 7px 14px;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
   min-height: 36px;
+  transition: all 0.18s ease;
+}
+
+.btn-collapse-all:hover {
+  background: rgba(232, 196, 136, 0.15);
+  border-color: var(--gold-soft);
+  color: #ffffff;
+}
+
+.in-cart-pill {
   display: inline-flex;
   align-items: center;
-  transition: all 0.16s ease;
-}
-
-.craving-chip:hover {
-  border-color: var(--gold-soft);
-  color: #fff;
-}
-
-.craving-chip.active {
-  background: rgba(232, 196, 136, 0.18);
-  border-color: var(--gold-soft);
-  color: var(--gold-soft);
-}
-
-.menu-search-status {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border-subtle);
-  font-size: 0.82rem;
-  color: var(--gold-soft);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.menu-search-reset-link {
-  background: transparent;
-  border: 1px solid rgba(232, 196, 136, 0.45);
-  color: var(--gold-soft);
-  border-radius: 99px;
-  padding: 3px 10px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.empty-search-card {
-  background: var(--bg-card);
-  border: 1px dashed var(--border-subtle);
-  border-radius: 12px;
-  padding: 20px 16px;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.accordion-count-pill {
-  background: rgba(232, 196, 136, 0.14);
-  border: 1px solid rgba(232, 196, 136, 0.4);
-  color: var(--gold-soft);
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.74rem;
-  font-weight: 700;
+  gap: 4px;
+  background: rgba(31, 122, 62, 0.25);
+  border: 1px solid #8ce09b;
+  color: var(--green-fresh);
+  font-size: 0.72rem;
+  font-weight: 800;
   padding: 2px 9px;
   border-radius: 99px;
-  margin-left: 8px;
-  text-transform: none;
+  white-space: nowrap;
 }
 
-/* ==========================================
-   V23: CLARIDAD DE MODO, VALIDACIÓN EN CARRITO Y BOTÓN SEGUIR AGREGANDO
-   ========================================== */
-.mode-clarity-banner {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 11px 14px;
-  margin-bottom: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+.quick-multi-btns {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 0.83rem;
+  gap: 5px;
 }
 
-.mode-clarity-banner.buffet-mode-banner {
-  border-left: 4px solid var(--gold-soft);
+.btn-multi-qty {
+  background: rgba(232, 196, 136, 0.12);
+  color: var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.45);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 32px;
+  transition: all 0.15s ease;
 }
 
-.mode-clarity-banner.order-mode-banner {
-  border-left: 4px solid var(--green-fresh);
+.btn-multi-qty:hover {
+  background: var(--gold-soft);
+  color: #150b0c;
 }
 
-.mode-clarity-copy {
+.extra-controls-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.subtle-schedule-banner {
+  border-radius: 10px;
+  padding: 9px 13px;
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+
+.subtle-schedule-banner.notice-upcoming {
+  background: rgba(232, 196, 136, 0.1);
+  border: 1px solid rgba(232, 196, 136, 0.45);
+  color: var(--gold-soft);
+}
+
+.subtle-schedule-banner.notice-closing {
+  background: rgba(243, 178, 103, 0.16);
+  border: 1px solid var(--orange-warm);
+  color: #ffe2bd;
+}
+
+.subtle-schedule-banner.notice-closed {
+  background: rgba(200, 30, 50, 0.18);
+  border: 1px solid rgba(200, 30, 50, 0.55);
+  color: #ffb3bc;
+}
+
+/* Carrito: Desglose, Copiar Resumen y Confirmación Vaciar */
+.summary-breakdown {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
   color: var(--text-muted);
-  flex: 1;
-  min-width: 220px;
 }
 
-.mode-clarity-copy strong {
-  color: #fff;
-  margin-right: 4px;
+.breakdown-row span:last-child {
+  color: #ffffff;
+  font-weight: 700;
 }
 
-.mode-clarity-actions {
+.extra-badge-inline {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(232, 196, 136, 0.15);
+  border: 1px solid rgba(232, 196, 136, 0.5);
+  color: var(--gold-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  margin-left: 6px;
+}
+
+.cart-item-extra {
+  border-color: rgba(232, 196, 136, 0.35);
+}
+
+.cart-primary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.cart-primary-actions .btn-whatsapp {
+  margin-bottom: 0;
+}
+
+.btn-copy-order {
+  width: 100%;
+  background: var(--bg-card);
+  color: var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.5);
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 40px;
+  transition: all 0.18s ease;
+}
+
+.btn-copy-order:hover {
+  background: rgba(232, 196, 136, 0.14);
+  color: #ffffff;
+}
+
+.btn-copy-order.copied {
+  background: #1f7a3e;
+  border-color: #8ce09b;
+  color: #ffffff;
+}
+
+.clear-cart-wrap {
+  text-align: center;
+}
+
+.clear-confirm-bar {
+  background: rgba(200, 30, 50, 0.18);
+  border: 1px solid var(--accent-red);
+  border-radius: 8px;
+  padding: 8px 10px;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: #ffd1d6;
+}
+
+.clear-confirm-btns {
+  display: inline-flex;
   gap: 6px;
 }
 
-.mode-switch-chip {
-  background: #170c0e;
-  color: var(--gold-soft);
-  border: 1px solid rgba(232, 196, 136, 0.5);
-  border-radius: 99px;
-  padding: 5px 11px;
-  font-size: 0.76rem;
+.btn-confirm-yes {
+  background: var(--accent-red);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  min-height: 34px;
 }
 
-.mode-switch-chip:hover {
-  background: rgba(232, 196, 136, 0.16);
-  color: #fff;
-}
-
-.input-invalid {
-  border-color: #ff6b7d !important;
-  box-shadow: 0 0 0 2px rgba(255, 107, 125, 0.22);
-}
-
-.field-error-msg {
-  color: #ff9aa6;
-  font-size: 0.76rem;
-  font-weight: 600;
-  margin-top: -2px;
-}
-
-.cart-secondary-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 6px;
-}
-
-.btn-continue-shopping {
-  background: transparent;
+.btn-confirm-no {
+  background: var(--bg-card);
+  color: var(--text-muted);
   border: 1px solid var(--border-subtle);
-  color: var(--text-main);
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 0.8rem;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-}
-
-.btn-continue-shopping:hover {
-  border-color: var(--gold-soft);
-  color: var(--gold-soft);
 }
