@@ -51,8 +51,19 @@ const ROLLS_DATA = [
 ];
 
 const ROLL_CATEGORIES = [
-  "Todas", "Camarón", "Surimi", "Vegetales", "Frutas",
+  "Todas", "ROLLO DEL MES", "Camarón", "Surimi", "Vegetales", "Frutas",
   "Combinados", "Res o Pollo", "Salmón o Atún", "Empanizados"
+];
+
+// Configura aquí el Rollo del Mes para el Buffet (cámbialo cada mes fácilmente)
+const BUFFET_ROLL_OF_THE_MONTH = [
+  {
+    name: "Christmas Roll",
+    price: 125,
+    category: "ROLLO DEL MES",
+    outside: "Zanahoria, Mango, Salsa Kushiague y Ajonjoli",
+    inside: "Atún Ahumados, Aguacate, Pepino y Q. Crema"
+  }
 ];
 
 const COCA_FAMILY_FLAVORS = [
@@ -443,7 +454,9 @@ function getRollChoiceOptions(category) {
 }
 
 function addRollFromWidget(widgetPrefix, rollIndex, price, category, source = "ala-carta") {
-  const roll = ROLLS_DATA[rollIndex];
+  const roll = typeof rollIndex === "string" && rollIndex.startsWith("month_")
+    ? BUFFET_ROLL_OF_THE_MONTH[Number(rollIndex.replace("month_", ""))]
+    : ROLLS_DATA[rollIndex];
   if (!roll) return;
   const optConfig = getRollChoiceOptions(category);
   let preselectedProtein = "";
@@ -495,9 +508,14 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
       badge.textContent = cat;
       listContainer.appendChild(badge);
 
-      const rollsInCat = ROLLS_DATA
-        .map((r, globalIdx) => ({ roll: r, globalIdx }))
-        .filter(({ roll }) => roll.category === cat);
+      const rollsInCat = cat === "ROLLO DEL MES"
+        ? BUFFET_ROLL_OF_THE_MONTH.map((r, idx) => ({
+            roll: r,
+            globalIdx: `month_${idx}`
+          }))
+        : ROLLS_DATA
+            .map((r, globalIdx) => ({ roll: r, globalIdx }))
+            .filter(({ roll }) => roll.category === cat);
 
       const optConfig = options.allowBuy ? getRollChoiceOptions(cat) : null;
 
