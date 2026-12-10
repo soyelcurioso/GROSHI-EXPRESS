@@ -1251,3 +1251,97 @@ h1, h2, h3, .promo-title, .accordion-header {
 .cart-extras-toggle:hover {
   background: rgba(232, 196, 136, 0.18);
 }
+
+/* ==========================================
+   CHAROLAS CON SELECCIÓN DE ROLLOS E IMÁGENES
+   ========================================== */
+.item-card-featured {
+  border-color: rgba(232, 196, 136, 0.55);
+  background: linear-gradient(145deg, #261316 0%, #1c0f11 100%);
+}
+
+.item-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.item-title-row .item-title {
+  margin-bottom: 0;
+}
+
+.item-highlight-badge {
+  background: rgba(232, 196, 136, 0.18);
+  border: 1px solid var(--gold-soft);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.item-thumb {
+  width: 68px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.charola-picker-box {
+  margin-top: 10px;
+  background: #160b0d;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.charola-picker-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  margin-bottom: 8px;
+}
+
+.charola-slots-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.charola-roll-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.charola-slot-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 56px;
+}
+
+.charola-roll-select {
+  flex: 1;
+  min-width: 190px;
+  max-width: 100%;
+  padding: 6px 9px;
+  font-size: 0.82rem;
+}
+
+.charola-protein-inline {
+  display: inline-flex;
+}
+
+.charola-protein-select {
+  width: auto;
+  min-width: 105px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  border-color: var(--gold-soft);
+}

@@ -81,6 +81,20 @@ const EXTRAS_ITEMS = [
   { name: "Wasabi", price: 20 }
 ];
 
+const CLASSIC_ROLLS_NAMES = [
+  "California Roll",
+  "California Especial",
+  "Filadelfia Roll",
+  "Filadelfia Especial",
+  "Tampico Roll",
+  "Tampico Especial",
+  "Crunchy Roll",
+  "Pepito Roll",
+  "Express Roll",
+  "Plátano Roll",
+  "Mexican Roll"
+];
+
 const MENU_CATEGORIES = [
   {
     id: "entradas",
@@ -171,17 +185,86 @@ const MENU_CATEGORIES = [
     title: "Charolas",
     note: "Combos para compartir · precios por charola",
     items: [
-      { name: "Charola 1-A", price: 265, desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Rollos clásicos de su elección" },
-      { name: "Charola 1-B", price: 265, desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola 2-A", price: 275, desc: "California Roll, Filadelfia Especial, Rollos clásicos de su elección" },
-      { name: "Charola 2-B", price: 275, desc: "California Roll, Filadelfia Especial, Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola 3-A", price: 295, desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Rollos clásicos de su elección" },
-      { name: "Charola 3-B", price: 295, desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola 4-A", price: 295, desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Rollos clásicos de su elección" },
-      { name: "Charola 4-B", price: 295, desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola 5-A", price: 295, desc: "Apanadito Roll, Yakimeshi, Rollos clásicos de su elección" },
-      { name: "Charola 5-B", price: 295, desc: "Apanadito Roll, Yakimeshi, Kushiagues de camarón (4 pzas.)" },
-      { name: "Charola Fiestera", price: 425, desc: "California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll" }
+      {
+        name: "Charola Fiestera",
+        price: 425,
+        badge: "⭐ Principal",
+        desc: "California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll"
+      },
+      {
+        name: "Charola Especial",
+        price: 510,
+        badge: "🔥 6 Rollos a elegir",
+        rollPickerCount: 6,
+        rollPickerPool: "all",
+        rollPickerLabel: "Elige tus 6 rollos para la Charola Especial:",
+        desc: "6 rollos completos a tu elección de todo nuestro menú de rollos"
+      },
+      {
+        name: "Charola 1-A",
+        price: 265,
+        rollPickerCount: 1,
+        rollPickerPool: "classic",
+        rollPickerLabel: "Elige tu rollo clásico:",
+        desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Rollo clásico a tu elección"
+      },
+      {
+        name: "Charola 1-B",
+        price: 265,
+        desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Kushiagues de camarón (4 pzas.)"
+      },
+      {
+        name: "Charola 2-A",
+        price: 275,
+        rollPickerCount: 1,
+        rollPickerPool: "classic",
+        rollPickerLabel: "Elige tu rollo clásico:",
+        desc: "California Roll, Filadelfia Especial, Rollo clásico a tu elección"
+      },
+      {
+        name: "Charola 2-B",
+        price: 275,
+        desc: "California Roll, Filadelfia Especial, Kushiagues de camarón (4 pzas.)"
+      },
+      {
+        name: "Charola 3-A",
+        price: 295,
+        rollPickerCount: 1,
+        rollPickerPool: "classic",
+        rollPickerLabel: "Elige tu rollo clásico:",
+        desc: "Yakimeshi, Media pechuga (con guarnición de ensalada), Rollo clásico a tu elección"
+      },
+      {
+        name: "Charola 3-B",
+        price: 295,
+        desc: "Yakimeshi, Media pechuga (con guarnición de ensalada), Kushiagues de camarón (4 pzas.)"
+      },
+      {
+        name: "Charola 4-A",
+        price: 295,
+        rollPickerCount: 1,
+        rollPickerPool: "classic",
+        rollPickerLabel: "Elige tu rollo clásico:",
+        desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Rollo clásico a tu elección"
+      },
+      {
+        name: "Charola 4-B",
+        price: 295,
+        desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Kushiagues de camarón (4 pzas.)"
+      },
+      {
+        name: "Charola 5-A",
+        price: 295,
+        rollPickerCount: 1,
+        rollPickerPool: "classic",
+        rollPickerLabel: "Elige tu rollo clásico:",
+        desc: "Apanadito Roll, Yakimeshi, Rollo clásico a tu elección"
+      },
+      {
+        name: "Charola 5-B",
+        price: 295,
+        desc: "Apanadito Roll, Yakimeshi, Kushiagues de camarón (4 pzas.)"
+      }
     ]
   },
   {
@@ -382,6 +465,64 @@ function addDrinkWithFlavorToCart(selectId, baseName, price, categoryTitle) {
 }
 
 // ==========================================
+// CHAROLAS CON ELECCIÓN DE ROLLOS
+// ==========================================
+function syncCharolaSlotChoice(selectId, choiceBoxId, choiceSelectId) {
+  const sel = document.getElementById(selectId);
+  const box = document.getElementById(choiceBoxId);
+  const choiceSel = document.getElementById(choiceSelectId);
+  if (!sel || !box || !choiceSel) return;
+
+  const rollObj = findRollByName(sel.value);
+  const optConfig = rollObj ? getRollChoiceOptions(rollObj.category) : null;
+
+  if (optConfig) {
+    choiceSel.innerHTML = optConfig.choices
+      .map(c => `<option value="${c}">${c}</option>`)
+      .join("");
+    box.style.display = "inline-flex";
+  } else {
+    choiceSel.innerHTML = "";
+    box.style.display = "none";
+  }
+}
+
+function initAllCharolaSlotChoices() {
+  const charolasCat = MENU_CATEGORIES.find(c => c.id === "charolas");
+  if (!charolasCat) return;
+  charolasCat.items.forEach((item, idx) => {
+    if (typeof item.rollPickerCount === "number" && item.rollPickerCount > 0) {
+      for (let s = 1; s <= item.rollPickerCount; s++) {
+        syncCharolaSlotChoice(
+          `charola-roll-charolas-${idx}-${s}`,
+          `charola-choice-box-charolas-${idx}-${s}`,
+          `charola-choice-charolas-${idx}-${s}`
+        );
+      }
+    }
+  });
+}
+
+function addCharolaWithRollsToCart(catId, itemIdx, baseName, price, slotCount, categoryTitle) {
+  const chosenRolls = [];
+  for (let s = 1; s <= slotCount; s++) {
+    const sel = document.getElementById(`charola-roll-${catId}-${itemIdx}-${s}`);
+    const choiceSel = document.getElementById(`charola-choice-${catId}-${itemIdx}-${s}`);
+    if (sel) {
+      const rName = sel.value;
+      const opt = choiceSel && choiceSel.value ? choiceSel.value : "";
+      chosenRolls.push(opt ? `${rName} (${opt})` : rName);
+    }
+  }
+  const rollsSummary = chosenRolls.join(", ");
+  const displayName = slotCount === 1
+    ? `${baseName} (${rollsSummary})`
+    : `${baseName} (6 rollos)`;
+  const detailText = `${categoryTitle} · Rollos elegidos: ${rollsSummary}`;
+  addToCart(displayName, price, detailText, 1, "ala-carta");
+}
+
+// ==========================================
 // RENDERIZADO DE ACORDEONES DEL MENÚ
 // ==========================================
 function renderMenuAccordions() {
@@ -414,6 +555,7 @@ function renderMenuAccordions() {
         const initialPieces = pieceSelections[key] || 1;
         const hasFlavors = Array.isArray(item.flavors) && item.flavors.length > 0;
         const flavorSelectId = `flavor-select-${cat.id}-${idx}`;
+        const hasRollPicker = typeof item.rollPickerCount === "number" && item.rollPickerCount > 0;
 
         let flavorHTML = "";
         if (hasFlavors) {
@@ -424,6 +566,44 @@ function renderMenuAccordions() {
             <div class="drink-flavor-row">
               <label for="${flavorSelectId}">${item.flavorLabel || "Elige el sabor:"}</label>
               <select id="${flavorSelectId}" class="styled-select">${optionsHTML}</select>
+            </div>
+          `;
+        }
+
+        let rollPickerHTML = "";
+        if (hasRollPicker) {
+          const poolRolls = item.rollPickerPool === "classic"
+            ? ROLLS_DATA.filter(r => CLASSIC_ROLLS_NAMES.includes(r.name))
+            : ROLLS_DATA;
+          const rollOptsHTML = poolRolls
+            .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
+            .join("");
+
+          let slotsHTML = "";
+          for (let s = 1; s <= item.rollPickerCount; s++) {
+            const selId = `charola-roll-${cat.id}-${idx}-${s}`;
+            const choiceBoxId = `charola-choice-box-${cat.id}-${idx}-${s}`;
+            const choiceSelId = `charola-choice-${cat.id}-${idx}-${s}`;
+            const slotLabel = item.rollPickerCount > 1 ? `Rollo ${s}:` : "";
+            slotsHTML += `
+              <div class="charola-roll-slot">
+                ${slotLabel ? `<span class="charola-slot-num">${slotLabel}</span>` : ""}
+                <select id="${selId}" class="styled-select charola-roll-select" onchange="syncCharolaSlotChoice('${selId}', '${choiceBoxId}', '${choiceSelId}')">
+                  ${rollOptsHTML}
+                </select>
+                <div id="${choiceBoxId}" class="charola-protein-inline" style="display:none;">
+                  <select id="${choiceSelId}" class="styled-select charola-protein-select"></select>
+                </div>
+              </div>
+            `;
+          }
+
+          rollPickerHTML = `
+            <div class="charola-picker-box">
+              <div class="charola-picker-label">${item.rollPickerLabel || "Elige tus rollos:"}</div>
+              <div class="charola-slots-grid ${item.rollPickerCount > 1 ? "multi-slot" : ""}">
+                ${slotsHTML}
+              </div>
             </div>
           `;
         }
@@ -444,16 +624,29 @@ function renderMenuAccordions() {
           `;
         }
 
-        const addBtnHTML = hasFlavors
-          ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
-          : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`;
+        let addBtnHTML = "";
+        if (hasFlavors) {
+          addBtnHTML = `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`;
+        } else if (hasRollPicker) {
+          addBtnHTML = `<button type="button" class="btn-add" onclick="addCharolaWithRollsToCart('${cat.id}', ${idx}, '${safeName}', ${item.price}, ${item.rollPickerCount}, '${cat.title}')">+ Agregar</button>`;
+        } else {
+          addBtnHTML = `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`;
+        }
+
+        const badgeHTML = item.badge ? `<span class="item-highlight-badge">${item.badge}</span>` : "";
+        const imgHTML = item.image ? `<img src="${item.image}" alt="${item.name}" class="item-thumb" loading="lazy" />` : "";
 
         bodyHTML += `
-          <div class="item-card">
+          <div class="item-card ${item.badge ? "item-card-featured" : ""}">
+            ${imgHTML}
             <div class="item-info">
-              <div class="item-title">${item.name}</div>
+              <div class="item-title-row">
+                <span class="item-title">${item.name}</span>
+                ${badgeHTML}
+              </div>
               ${item.desc ? `<div class="item-meta">${item.desc}</div>` : ""}
               ${flavorHTML}
+              ${rollPickerHTML}
               ${pieceHTML}
             </div>
             <div class="item-actions">
@@ -634,7 +827,8 @@ function sendOrderWhatsApp() {
     const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
     const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
     const isCustomRoll = item.detail && (item.detail.includes("Cocina:") || item.detail.includes("Extra"));
-    const extraInfo = (isPromo2x170 || isCustomRoll) ? ` (${item.detail})` : "";
+    const isCharolaCustom = item.detail && item.detail.includes("Rollos elegidos:");
+    const extraInfo = (isPromo2x170 || isCustomRoll || isCharolaCustom) ? ` (${item.detail})` : "";
     message += unitLabel === "x"
       ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`
       : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
@@ -1010,6 +1204,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true });
   renderMenuAccordions();
+  initAllCharolaSlotChoices();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
   renderCart();
