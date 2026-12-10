@@ -3,51 +3,51 @@
 // ==========================================
 const ROLLS_DATA = [
   // Camarón
-  { name: "California Roll", price: 105, category: "Camarón", outside: "Ajonjolí", inside: "Aguacate, pepino y camarón" },
-  { name: "Leyenda Roll", price: 125, category: "Camarón", outside: "Plátano frito", inside: "Aguacate, camarón y queso crema" },
-  { name: "Chilly Roll", price: 125, category: "Camarón", outside: "Aguacate", inside: "Queso manchego, chiles toreados y camarón" },
-  { name: "California Especial", price: 115, category: "Camarón", outside: "Masago y ajonjolí", inside: "Aguacate, pepino y camarón" },
-  { name: "Pinta Roll", price: 120, category: "Camarón", outside: "Queso crema y tampico", inside: "Aguacate y camarón empanizado" },
+  { name: "California Roll", img: "images/01-california-roll.png", price: 105, category: "Camarón", outside: "Ajonjolí", inside: "Aguacate, pepino y camarón" },
+  { name: "Leyenda Roll", img: "images/02-leyenda-roll.png", price: 125, category: "Camarón", outside: "Plátano frito", inside: "Aguacate, camarón y queso crema" },
+  { name: "Chilly Roll", img: "images/03-chilly-roll.png", price: 125, category: "Camarón", outside: "Aguacate", inside: "Queso manchego, chiles toreados y camarón" },
+  { name: "California Especial", img: "images/04-california-especial.png", price: 115, category: "Camarón", outside: "Masago y ajonjolí", inside: "Aguacate, pepino y camarón" },
+  { name: "Pinta Roll", img: "images/05-pinta-roll.png", price: 120, category: "Camarón", outside: "Queso crema y tampico", inside: "Aguacate y camarón empanizado" },
 
   // Surimi
-  { name: "Crunchy Roll", price: 120, category: "Surimi", outside: "Ajonjolí y aguacate", inside: "Surimi, queso crema, pepino y zanahoria" },
-  { name: "Tampico Roll", price: 115, category: "Surimi", outside: "Alga", inside: "Tampico" },
-  { name: "Tampico Especial", price: 115, category: "Surimi", outside: "Alga", inside: "Tampico, surimi y masago" },
+  { name: "Crunchy Roll", img: "images/06-crunchy-roll.png", price: 120, category: "Surimi", outside: "Ajonjolí y aguacate", inside: "Surimi, queso crema, pepino y zanahoria" },
+  { name: "Tampico Roll", img: "images/07-tampico-roll.png", price: 115, category: "Surimi", outside: "Alga", inside: "Tampico" },
+  { name: "Tampico Especial", img: "images/08-tampico-especial.png", price: 115, category: "Surimi", outside: "Alga", inside: "Tampico, surimi y masago" },
 
   // Vegetales
-  { name: "Pepino Roll", price: 115, category: "Vegetales", outside: "Pepino", inside: "Queso crema, aguacate, pepino y zanahoria" },
-  { name: "Futo Maki", price: 115, category: "Vegetales", outside: "Alga, salsa de anguila y ajonjolí", inside: "Queso crema, pepino y zanahoria" },
+  { name: "Pepino Roll", img: "images/09-pepino-roll.png", price: 115, category: "Vegetales", outside: "Pepino", inside: "Queso crema, aguacate, pepino y zanahoria" },
+  { name: "Futo Maki", img: "images/10-futo-maki.png", price: 115, category: "Vegetales", outside: "Alga, salsa de anguila y ajonjolí", inside: "Queso crema, pepino y zanahoria" },
 
   // Frutas
-  { name: "Plátano Roll", price: 115, category: "Frutas", outside: "Plátano frito, salsa de anguila y ajonjolí", inside: "Queso crema, aguacate y zanahoria dulce" },
-  { name: "Fresita Roll", price: 115, category: "Frutas", outside: "Fresa, queso crema y chile miguelito", inside: "Plátano, zanahoria dulce, aguacate y queso crema" },
-  { name: "Kiwi Roll", price: 115, category: "Frutas", outside: "Kiwi y queso crema", inside: "Fresa, aguacate, zanahoria dulce y queso crema" },
-  { name: "Mango Roll", price: 120, category: "Frutas", outside: "Mango", inside: "Aguacate, queso crema y zanahoria dulce (Por temporada)" },
+  { name: "Plátano Roll", img: "images/11-platano-roll.png", price: 115, category: "Frutas", outside: "Plátano frito, salsa de anguila y ajonjolí", inside: "Queso crema, aguacate y zanahoria dulce" },
+  { name: "Fresita Roll", img: "images/12-fresita-roll.png", price: 115, category: "Frutas", outside: "Fresa, queso crema y chile miguelito", inside: "Plátano, zanahoria dulce, aguacate y queso crema" },
+  { name: "Kiwi Roll", img: "images/13-kiwi-roll.png", price: 115, category: "Frutas", outside: "Kiwi y queso crema", inside: "Fresa, aguacate, zanahoria dulce y queso crema" },
+  { name: "Mango Roll", img: "images/14-mango-roll.png", price: 120, category: "Frutas", outside: "Mango", inside: "Aguacate, queso crema y zanahoria dulce (Por temporada)" },
 
   // Combinados
-  { name: "Express Roll", price: 115, category: "Combinados", outside: "Surimi", inside: "Aguacate, camarón y queso crema" },
-  { name: "Express Roll Especial", price: 125, category: "Combinados", outside: "Surimi", inside: "Aguacate, camarón, salmón ahumado y queso crema" },
-  { name: "Miles Roll", price: 125, category: "Combinados", outside: "Queso crema", inside: "Surimi, camarón, aguacate y pepino" },
-  { name: "Bomba Roll", price: 125, category: "Combinados", outside: "Queso crema y masago", inside: "Camarón, aguacate, pepino y salmón ahumado" },
-  { name: "Yeye Roll", price: 135, category: "Combinados", outside: "Aguacate, surimi, ajonjolí y tampico", inside: "Camarón, queso crema y salmón ahumado" },
+  { name: "Express Roll", img: "images/15-express-roll.png", price: 115, category: "Combinados", outside: "Surimi", inside: "Aguacate, camarón y queso crema" },
+  { name: "Express Roll Especial", img: "images/16-express-roll-especial.png", price: 125, category: "Combinados", outside: "Surimi", inside: "Aguacate, camarón, salmón ahumado y queso crema" },
+  { name: "Miles Roll", img: "images/17-miles-roll.png", price: 125, category: "Combinados", outside: "Queso crema", inside: "Surimi, camarón, aguacate y pepino" },
+  { name: "Bomba Roll", img: "images/18-bomba-roll.png", price: 125, category: "Combinados", outside: "Queso crema y masago", inside: "Camarón, aguacate, pepino y salmón ahumado" },
+  { name: "Yeye Roll", img: "images/19-yeye-roll.png", price: 135, category: "Combinados", outside: "Aguacate, surimi, ajonjolí y tampico", inside: "Camarón, queso crema y salmón ahumado" },
 
   // Res o Pollo
-  { name: "Pepito Roll", price: 120, category: "Res o Pollo", outside: "Alga", inside: "Filete de res y aguacate" },
-  { name: "Kid Roll", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete marinado y aguacate" },
+  { name: "Pepito Roll", img: "images/20-pepito-roll.png", price: 120, category: "Res o Pollo", outside: "Alga", inside: "Filete de res y aguacate" },
+  { name: "Kid Roll", img: "images/21-kid-roll.png", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete marinado y aguacate" },
 
   // Salmón o Atún
-  { name: "Filadelfia Roll", price: 100, category: "Salmón o Atún", outside: "Ajonjolí", inside: "Queso crema y salmón ahumado" },
-  { name: "Filadelfia Especial", price: 120, category: "Salmón o Atún", outside: "Masago y ajonjolí", inside: "Queso crema y salmón ahumado" },
-  { name: "Paitilla Roll", price: 120, category: "Salmón o Atún", outside: "Ajonjolí y tampico", inside: "Queso crema y salmón ahumado" },
+  { name: "Filadelfia Roll", img: "images/22-filadelfia-roll.png", price: 100, category: "Salmón o Atún", outside: "Ajonjolí", inside: "Queso crema y salmón ahumado" },
+  { name: "Filadelfia Especial", img: "images/23-filadelfia-especial.png", price: 120, category: "Salmón o Atún", outside: "Masago y ajonjolí", inside: "Queso crema y salmón ahumado" },
+  { name: "Paitilla Roll", img: "images/24-paitilla-roll.png", price: 120, category: "Salmón o Atún", outside: "Ajonjolí y tampico", inside: "Queso crema y salmón ahumado" },
 
   // Empanizados
-  { name: "Mexican Roll", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Queso manchego y aguacate" },
-  { name: "Apanadito Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, camarón empanizado y aguacate" },
-  { name: "KFC", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Pollo, queso manchego y aguacate" },
-  { name: "Dulcecito Roll", price: 125, category: "Empanizados", outside: "Empanizado, salsa de anguila y coco", inside: "Zanahoria dulce, queso crema y aguacate" },
-  { name: "Tuna Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, atún empanizado y aguacate" },
-  { name: "Surimi Roll", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, surimi empanizado y aguacate" },
-  { name: "Mexican Chicken Roll", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Pollo, queso manchego y aguacate" }
+  { name: "Mexican Roll", img: "images/25-mexican-roll.png", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Queso manchego y aguacate" },
+  { name: "Apanadito Roll", img: "images/26-apanadito-roll.png", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, camarón empanizado y aguacate" },
+  { name: "KFC", img: "images/27-kfc.png", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Pollo, queso manchego y aguacate" },
+  { name: "Dulcecito Roll", img: "images/28-dulcecito-roll.png", price: 125, category: "Empanizados", outside: "Empanizado, salsa de anguila y coco", inside: "Zanahoria dulce, queso crema y aguacate" },
+  { name: "Tuna Roll", img: "images/29-tuna-roll.png", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, atún empanizado y aguacate" },
+  { name: "Surimi Roll", img: "images/30-surimi-roll.png", price: 125, category: "Empanizados", outside: "Empanizado y tampico", inside: "Queso crema, surimi empanizado y aguacate" },
+  { name: "Mexican Chicken Roll", img: "images/31-mexican-chicken-roll.png", price: 125, category: "Empanizados", outside: "Empanizado y salsa chipotle", inside: "Pollo, queso manchego y aguacate" }
 ];
 
 const ROLL_CATEGORIES = [
@@ -71,65 +71,66 @@ const FUZE_TEA_FLAVORS = [
 ];
 
 const EXTRAS_ITEMS = [
-  { name: "Kushiague", price: 20 },
-  { name: "Soya", price: 20 },
-  { name: "Anguila", price: 20 },
-  { name: "Chipotle", price: 20 },
-  { name: "Chiles toreados", price: 20 },
-  { name: "Salsa Tampico", price: 20 },
-  { name: "Jengibre", price: 20 },
-  { name: "Wasabi", price: 20 }
+  { name: "Kushiague", img: "images/32-kushiague.png", price: 20 },
+  { name: "Soya", img: "images/33-soya.png", price: 20 },
+  { name: "Anguila", img: "images/34-anguila.png", price: 20 },
+  { name: "Chipotle", img: "images/35-chipotle.png", price: 20 },
+  { name: "Chiles toreados", img: "images/36-chiles-toreados.png", price: 20 },
+  { name: "Salsa Tampico", img: "images/37-salsa-tampico.png", price: 20 },
+  { name: "Jengibre", img: "images/38-jengibre.png", price: 20 },
+  { name: "Wasabi", img: "images/39-wasabi.png", price: 20 }
 ];
 
 const MENU_CATEGORIES = [
   {
     id: "entradas",
     title: "Entradas",
+    note: "Elige si deseas orden completa (4 pzas) o por pieza.",
     items: [
-      { name: "Rollito primavera", price: 120, piecePrice: 30, packQty: 4, desc: "4 piezas · $30.00 pza" },
-      { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, packQty: 4, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
-      { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, packQty: 4, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
-      { name: "Kushiagues de plátano", price: 112, piecePrice: 30, packQty: 4, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
-      { name: "Kushiagues de plátano con queso gouda", price: 140, piecePrice: 35, packQty: 4, desc: "Brochetas empanizadas de plátano con queso gouda · 4 piezas · $35.00 pza" },
-      { name: "Kushiagues de Pollo", price: 140, piecePrice: 35, packQty: 4, desc: "Brochetas empanizadas de pollo · 4 piezas · $35.00 pza" },
-      { name: "Yakitori de Pollo", price: 50, piecePrice: 50, packQty: 1, desc: "Brocheta asada de pollo al estilo japonés · por pieza" },
-      { name: "Yakitori de Filete de res", price: 57, piecePrice: 57, packQty: 1, desc: "Brocheta asada de filete de res al estilo japonés · por pieza" }
+      { name: "Rollito primavera", img: "images/40-rollito-primavera.png", price: 120, piecePrice: 30, packQty: 4, desc: "Rollo primavera crujiente" },
+      { name: "Kushiagues de Queso Gouda", img: "images/41-kushiagues-de-queso-gouda.png", price: 120, piecePrice: 30, packQty: 4, desc: "Brocheta empanizada de queso gouda" },
+      { name: "Kushiagues de camarón con queso crema", img: "images/42-kushiagues-de-camaron-con-queso-crema.png", price: 152, piecePrice: 38, packQty: 4, desc: "Brocheta empanizada de camarón y queso crema" },
+      { name: "Kushiagues de plátano", img: "images/43-kushiagues-de-platano.png", price: 112, piecePrice: 28, packQty: 4, desc: "Brocheta empanizada de plátano" },
+      { name: "Kushiagues de plátano con queso gouda", img: "images/44-kushiagues-de-platano-con-queso-gouda.png", price: 140, piecePrice: 35, packQty: 4, desc: "Brocheta empanizada de plátano con queso gouda" },
+      { name: "Kushiagues de Pollo", img: "images/45-kushiagues-de-pollo.png", price: 140, piecePrice: 35, packQty: 4, desc: "Brocheta empanizada de pollo" },
+      { name: "Yakitori de Pollo", img: "images/46-yakitori-de-pollo.png", price: 50, piecePrice: 50, packQty: 1, desc: "Brocheta asada de pollo al estilo japonés" },
+      { name: "Yakitori de Filete de res", img: "images/47-yakitori-de-filete-de-res.png", price: 57, piecePrice: 57, packQty: 1, desc: "Brocheta asada de filete de res al estilo japonés" }
     ]
   },
   {
     id: "niguiris",
     title: "Niguiris",
     items: [
-      { name: "Niguiris de cangrejo", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
-      { name: "Niguiris de camarón", price: 60, piecePrice: 60, desc: "Porción de arroz avinagrado coronado con camarón · por pieza" },
-      { name: "Niguiris de Salmón Ahumado", price: 67, piecePrice: 67, desc: "Porción de arroz avinagrado coronado con salmón ahumado · por pieza" }
+      { name: "Niguiris de cangrejo", img: "images/48-niguiris-de-cangrejo.png", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
+      { name: "Niguiris de camarón", img: "images/49-niguiris-de-camaron.png", price: 60, piecePrice: 60, desc: "Porción de arroz avinagrado coronado con camarón · por pieza" },
+      { name: "Niguiris de Salmón Ahumado", img: "images/50-niguiris-de-salmon-ahumado.png", price: 67, piecePrice: 67, desc: "Porción de arroz avinagrado coronado con salmón ahumado · por pieza" }
     ]
   },
   {
     id: "arroz",
     title: "Arroz",
     items: [
-      { name: "Gohan", price: 70, desc: "Arroz al vapor" },
-      { name: "Gohan Teriyaki", price: 120, desc: "Arroz al vapor acompañado de pollo bañado en salsa teriyaki y ajonjolí" },
-      { name: "Yakimeshi de Verduras", price: 87, desc: "Arroz frito con verduras sazonado con soya" },
-      { name: "Yakimeshi de Pollo", price: 104, desc: "Arroz frito con verduras y pollo sazonado con soya" },
-      { name: "Yakimeshi de Res", price: 108, desc: "Arroz frito con verduras y res sazonado con soya" },
-      { name: "Yakimeshi de Camarón", price: 114, desc: "Arroz frito con verduras y camarón sazonado con soya" },
-      { name: "Yakimeshi de Mixto", price: 116, desc: "Arroz frito con verduras sazonado con soya · Pollo y filete" },
-      { name: "Yakimeshi Especial", price: 115, desc: "Arroz frito con verduras sazonado con soya · Filete y camarón" },
-      { name: "Yakimeshi Super", price: 120, desc: "Arroz frito con verduras sazonado con soya · Pollo, filete y camarón" }
+      { name: "Gohan", img: "images/51-gohan.png", price: 70, desc: "Arroz al vapor" },
+      { name: "Gohan Teriyaki", img: "images/52-gohan-teriyaki.png", price: 120, desc: "Arroz al vapor acompañado de pollo bañado en salsa teriyaki y ajonjolí" },
+      { name: "Yakimeshi de Verduras", img: "images/53-yakimeshi-de-verduras.png", price: 87, desc: "Arroz frito con verduras sazonado con soya" },
+      { name: "Yakimeshi de Pollo", img: "images/54-yakimeshi-de-pollo.png", price: 104, desc: "Arroz frito con verduras y pollo sazonado con soya" },
+      { name: "Yakimeshi de Res", img: "images/55-yakimeshi-de-res.png", price: 108, desc: "Arroz frito con verduras y res sazonado con soya" },
+      { name: "Yakimeshi de Camarón", img: "images/56-yakimeshi-de-camaron.png", price: 114, desc: "Arroz frito con verduras y camarón sazonado con soya" },
+      { name: "Yakimeshi de Mixto", img: "images/57-yakimeshi-de-mixto.png", price: 116, desc: "Arroz frito con verduras sazonado con soya · Pollo y filete" },
+      { name: "Yakimeshi Especial", img: "images/58-yakimeshi-especial.png", price: 115, desc: "Arroz frito con verduras sazonado con soya · Filete y camarón" },
+      { name: "Yakimeshi Super", img: "images/59-yakimeshi-super.png", price: 120, desc: "Arroz frito con verduras sazonado con soya · Pollo, filete y camarón" }
     ]
   },
   {
     id: "teppanyaki",
     title: "Teppanyaki",
     items: [
-      { name: "Teppanyaki de verduras", price: 125, desc: "Verduras salteadas al wok, con un toque de salsa de soya" },
-      { name: "Teppanyaki de pollo", price: 160, desc: "Verduras y pollo salteados al wok con un toque de salsa de soya" },
-      { name: "Teppanyaki de Filete", price: 175, desc: "Verduras y filete de res salteados al wok con un toque de salsa de soya" },
-      { name: "Teppanyaki de Camarón", price: 195, desc: "Verduras y camarón salteados al wok con un toque de salsa de soya" },
-      { name: "Teppanyaki Mixto", price: 175, desc: "Verduras salteadas al wok con salsa de soya · Pollo y filete" },
-      { name: "Teppanyaki Especial", price: 200, desc: "Verduras salteadas al wok con salsa de soya · Pollo, filete y camarón" }
+      { name: "Teppanyaki de verduras", img: "images/60-teppanyaki-de-verduras.png", price: 125, desc: "Verduras salteadas al wok, con un toque de salsa de soya" },
+      { name: "Teppanyaki de pollo", img: "images/61-teppanyaki-de-pollo.png", price: 160, desc: "Verduras y pollo salteados al wok con un toque de salsa de soya" },
+      { name: "Teppanyaki de Filete", img: "images/62-teppanyaki-de-filete.png", price: 175, desc: "Verduras y filete de res salteados al wok con un toque de salsa de soya" },
+      { name: "Teppanyaki de Camarón", img: "images/63-teppanyaki-de-camaron.png", price: 195, desc: "Verduras y camarón salteados al wok con un toque de salsa de soya" },
+      { name: "Teppanyaki Mixto", img: "images/64-teppanyaki-mixto.png", price: 175, desc: "Verduras salteadas al wok con salsa de soya · Pollo y filete" },
+      { name: "Teppanyaki Especial", img: "images/65-teppanyaki-especial.png", price: 200, desc: "Verduras salteadas al wok con salsa de soya · Pollo, filete y camarón" }
     ]
   },
   {
@@ -137,19 +138,19 @@ const MENU_CATEGORIES = [
     title: "Especialidades",
     note: "Todas nuestras especialidades son preparadas al momento; el tiempo de espera puede variar de 20 a 30 min.",
     items: [
-      { name: "Pechuga Express", price: 240, desc: "Rollo de pechuga de pollo empanizado relleno de queso manchego, salsa tampico y brócoli, guarnición de yakimeshi y ensalada express · 680g" },
-      { name: "1/2 Pechuga Express", price: 150, desc: "Media porción de Pechuga Express (rollo de pechuga de pollo empanizado relleno de queso manchego, salsa tampico y brócoli, con guarnición) · 340g" },
+      { name: "Pechuga Express", img: "images/66-pechuga-express.png", price: 240, desc: "Rollo de pechuga de pollo empanizado relleno de queso manchego, salsa tampico y brócoli, guarnición de yakimeshi y ensalada express · 680g" },
+      { name: "1/2 Pechuga Express", img: "images/67-1-2-pechuga-express.png", price: 150, desc: "Media porción de Pechuga Express (rollo de pechuga de pollo empanizado relleno de queso manchego, salsa tampico y brócoli, con guarnición) · 340g" },
       {
-        name: "Camarones Empanizados (Orden completa · 10 pzs)",
+        name: "Camarones Empanizados (Orden completa · 10 pzs)", img: "images/68-camarones-empanizados-orden-completa-10-pzs.png",
         price: 180,
         desc: "Orden completa de 10 pzs de camarones empanizados con guarnición de yakimeshi y ensalada express"
       },
       {
-        name: "1/2 orden de Camarones Empanizados (5 pzs)",
+        name: "1/2 orden de Camarones Empanizados (5 pzs)", img: "images/69-1-2-orden-de-camarones-empanizados-5-pzs.png",
         price: 132,
         desc: "Media orden de 5 pzs de camarones empanizados con guarnición de yakimeshi y ensalada express"
       },
-      { name: "Tay Kay", price: 190, desc: "Arroz salteado con verduras, con un toque de soya preparada, sazonada con jengibre, acompañado de filete de res, pollo y camarón · 780g" }
+      { name: "Tay Kay", img: "images/70-tay-kay.png", price: 190, desc: "Arroz salteado con verduras, con un toque de soya preparada, sazonada con jengibre, acompañado de filete de res, pollo y camarón · 780g" }
     ]
   },
   {
@@ -162,8 +163,8 @@ const MENU_CATEGORIES = [
     title: "Paquetes Charolas",
     note: "Charolas para tus eventos",
     items: [
-      { name: "Paquete 1", price: 3300, desc: "Aprox. 20–25 personas · 200 piezas de sushi (20 rollos, hasta 10 variedades a elegir), 10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso" },
-      { name: "Paquete 2", price: 1600, desc: "100 piezas de sushi (10 rollos, hasta 5 variedades a elegir), 5 órdenes de yakimeshi de verduras y pollo, 10 piezas kushiague de queso" }
+      { name: "Paquete 1", img: "images/71-paquete-1.png", price: 3300, desc: "Aprox. 20–25 personas · 200 piezas de sushi (20 rollos, hasta 10 variedades a elegir), 10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso" },
+      { name: "Paquete 2", img: "images/72-paquete-2.png", price: 1600, desc: "100 piezas de sushi (10 rollos, hasta 5 variedades a elegir), 5 órdenes de yakimeshi de verduras y pollo, 10 piezas kushiague de queso" }
     ]
   },
   {
@@ -173,14 +174,14 @@ const MENU_CATEGORIES = [
     isCharolasCategory: true,
     items: [
       {
-        name: "Charola Fiestera",
+        name: "Charola Fiestera", img: "images/73-charola-fiestera.png",
         price: 425,
         featured: true,
         badgeText: "⭐ Destacada · Principal",
         desc: "California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll"
       },
       {
-        name: "Charola Especial",
+        name: "Charola Especial", img: "images/74-charola-especial.png",
         price: 510,
         featured: true,
         badgeText: "🔥 Especial · 6 rollos a elegir",
@@ -189,62 +190,62 @@ const MENU_CATEGORIES = [
         desc: "6 rollos de sushi a tu elección de toda nuestra carta"
       },
       {
-        name: "Charola 1-A",
+        name: "Charola 1-A", img: "images/75-charola-1-a.png",
         price: 265,
         choiceCount: 1,
         choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
         desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Rollos a su elección"
       },
       {
-        name: "Charola 1-B",
+        name: "Charola 1-B", img: "images/76-charola-1-b.png",
         price: 265,
         desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Kushiagues de camarón (4 pzas.)"
       },
       {
-        name: "Charola 2-A",
+        name: "Charola 2-A", img: "images/77-charola-2-a.png",
         price: 275,
         choiceCount: 1,
         choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
         desc: "California Roll, Filadelfia Especial, Rollos a su elección"
       },
       {
-        name: "Charola 2-B",
+        name: "Charola 2-B", img: "images/78-charola-2-b.png",
         price: 275,
         desc: "California Roll, Filadelfia Especial, Kushiagues de camarón (4 pzas.)"
       },
       {
-        name: "Charola 3-A",
+        name: "Charola 3-A", img: "images/79-charola-3-a.png",
         price: 295,
         choiceCount: 1,
         choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
         desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Rollos a su elección"
       },
       {
-        name: "Charola 3-B",
+        name: "Charola 3-B", img: "images/80-charola-3-b.png",
         price: 295,
         desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Kushiagues de camarón (4 pzas.)"
       },
       {
-        name: "Charola 4-A",
+        name: "Charola 4-A", img: "images/81-charola-4-a.png",
         price: 295,
         choiceCount: 1,
         choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
         desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Rollos a su elección"
       },
       {
-        name: "Charola 4-B",
+        name: "Charola 4-B", img: "images/82-charola-4-b.png",
         price: 295,
         desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Kushiagues de camarón (4 pzas.)"
       },
       {
-        name: "Charola 5-A",
+        name: "Charola 5-A", img: "images/83-charola-5-a.png",
         price: 295,
         choiceCount: 1,
         choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
         desc: "Apanadito Roll, Yakimeshi, Rollos a su elección"
       },
       {
-        name: "Charola 5-B",
+        name: "Charola 5-B", img: "images/84-charola-5-b.png",
         price: 295,
         desc: "Apanadito Roll, Yakimeshi, Kushiagues de camarón (4 pzas.)"
       }
@@ -262,26 +263,26 @@ const MENU_CATEGORIES = [
     note: "Refrescos en lata 355ml familia Coca-Cola, además de Fuze Tea, Ciel Mineralizada y Agua 600ml.",
     items: [
       {
-        name: "Refresco Lata 355ml (Familia Coca-Cola)",
+        name: "Refresco Lata 355ml (Familia Coca-Cola)", img: "images/85-refresco-lata-355ml-familia-coca-cola.png",
         price: 39,
         flavors: COCA_FAMILY_FLAVORS,
         flavorLabel: "Elige el sabor (355ml):",
         desc: "Lata 355ml familia Coca-Cola · Elige tu sabor"
       },
       {
-        name: "Ciel Mineralizada",
+        name: "Ciel Mineralizada", img: "images/86-ciel-mineralizada.png",
         price: 39,
         desc: "Agua mineralizada · 355ml"
       },
       {
-        name: "Fuze Tea",
+        name: "Fuze Tea", img: "images/87-fuze-tea.png",
         price: 39,
         flavors: FUZE_TEA_FLAVORS,
         flavorLabel: "Elige el sabor:",
         desc: "Té listo para beber · Elige tu sabor"
       },
       {
-        name: "Agua 600ml",
+        name: "Agua 600ml", img: "images/88-agua-600ml.png",
         price: 25,
         desc: "Botella de agua 600ml"
       }
@@ -404,6 +405,7 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
           : "";
 
         card.innerHTML = `
+          <img class="dish-thumb" src="${roll.img || 'images/01-california-roll.png'}" alt="${roll.name}" loading="lazy" />
           <div class="item-info">
             <div class="item-title">${roll.name}</div>
             <div class="item-meta">
@@ -576,32 +578,38 @@ function renderMenuAccordions() {
         if (hasPiecePrice) {
           const packQty = typeof item.packQty === "number" && item.packQty > 1 ? item.packQty : 1;
           const packTotal = packQty > 1 ? (typeof item.price === "number" ? item.price : packQty * item.piecePrice) : item.piecePrice;
-          const quickButtonsHTML = packQty > 1
+          const formatOptionHTML = packQty > 1
             ? `
-              <div class="quick-pack-row">
-                <span class="piece-label">Atajo rápido:</span>
-                <button type="button" class="btn-quick-pack primary-pack" onclick="addExactPiecesToCart(${packQty}, '${safeName}', ${item.piecePrice}, '${cat.title}')">+ Orden (${packQty} pzs) · $${packTotal.toFixed(2)}</button>
-                <button type="button" class="btn-quick-pack" onclick="addExactPiecesToCart(1, '${safeName}', ${item.piecePrice}, '${cat.title}')">+ 1 pza · $${item.piecePrice.toFixed(2)}</button>
+              <div class="format-choice-row">
+                <button type="button" class="btn-format-option primary-pack" onclick="addExactPiecesToCart(${packQty}, '${safeName}', ${item.piecePrice}, '${cat.title}')">
+                  <span>Orden (${packQty} pzs)</span>
+                  <strong>$${packTotal.toFixed(0)}</strong>
+                </button>
+                <button type="button" class="btn-format-option" onclick="addExactPiecesToCart(1, '${safeName}', ${item.piecePrice}, '${cat.title}')">
+                  <span>1 pieza</span>
+                  <strong>$${item.piecePrice.toFixed(0)}</strong>
+                </button>
               </div>
             `
             : `
-              <div class="quick-pack-row">
-                <span class="piece-label">Atajo rápido:</span>
-                <button type="button" class="btn-quick-pack primary-pack" onclick="addExactPiecesToCart(1, '${safeName}', ${item.piecePrice}, '${cat.title}')">+ 1 pza · $${item.piecePrice.toFixed(2)}</button>
+              <div class="format-choice-row">
+                <button type="button" class="btn-format-option primary-pack" onclick="addExactPiecesToCart(1, '${safeName}', ${item.piecePrice}, '${cat.title}')">
+                  <span>Por pieza</span>
+                  <strong>$${item.piecePrice.toFixed(0)}</strong>
+                </button>
               </div>
             `;
 
           pieceHTML = `
-            ${quickButtonsHTML}
+            ${formatOptionHTML}
             <div class="piece-controls">
-              <span class="piece-label">Otra cantidad ($${item.piecePrice.toFixed(2)} c/u):</span>
+              <span class="piece-label">Varias piezas:</span>
               <div class="piece-qty-box">
                 <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', -1, ${item.piecePrice})">-</button>
                 <span class="piece-val" id="piece-val-${key}">${initialPieces}</span>
                 <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', 1, ${item.piecePrice})">+</button>
               </div>
-              <span class="piece-subtotal" id="piece-sub-${key}">Subtotal: $${(initialPieces * item.piecePrice).toFixed(2)}</span>
-              <button type="button" class="btn-add" onclick="addPiecesToCart('${key}', '${safeName}', ${item.piecePrice}, '${cat.title}')">+ Agregar piezas</button>
+              <button type="button" class="btn-entrada-add" onclick="addPiecesToCart('${key}', '${safeName}', ${item.piecePrice}, '${cat.title}')">Agregar</button>
             </div>
           `;
         }
@@ -637,11 +645,13 @@ function renderMenuAccordions() {
           `;
         }
 
-        const addBtnHTML = hasRollChoices
-          ? `<button type="button" class="btn-add" onclick="addCharolaToCart(${idx})">+ Agregar</button>`
-          : (hasFlavors
-            ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
-            : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`);
+        const addBtnHTML = hasPiecePrice
+          ? ""
+          : (hasRollChoices
+            ? `<button type="button" class="btn-add" onclick="addCharolaToCart(${idx})">Agregar</button>`
+            : (hasFlavors
+              ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">Agregar</button>`
+              : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">Agregar</button>`));
 
         const featuredClass = item.featured ? " item-card-featured" : "";
         const featuredBadgeHTML = item.badgeText
@@ -650,6 +660,7 @@ function renderMenuAccordions() {
 
         bodyHTML += `
           <div class="item-card${featuredClass}">
+            <img class="dish-thumb" src="${item.img || 'images/01-california-roll.png'}" alt="${item.name}" loading="lazy" />
             <div class="item-info">
               <div class="item-title-row">
                 <span class="item-title">${item.name}</span>
@@ -661,7 +672,7 @@ function renderMenuAccordions() {
               ${pieceHTML}
             </div>
             <div class="item-actions">
-              <span class="item-price">$${item.price.toFixed(2)}</span>
+              <span class="item-price">${hasPiecePrice && item.packQty > 1 ? `Orden $${item.price.toFixed(0)} · Pza $${item.piecePrice.toFixed(0)}` : `$${item.price.toFixed(0)}`}</span>
               ${addBtnHTML}
             </div>
           </div>
@@ -1317,48 +1328,27 @@ function openExtrasUpsellFromToast() {
 const BUFFET_PROMOS_DATA = [
   {
     id: "lunes-brochetas-banderillas",
-    tag: "🍢 Lunes · Brochetas y Banderillas",
+    tag: "Lunes",
     title: "Lunes de Brochetas y Banderillas Coreanas",
     days: "Lunes",
-    desc: "Disfruta de Brochetas y Banderillas Coreanas como promoción especial dentro del buffet en días lunes. (Espacio listo para agregar imagen).",
-    highlight: "Especial de los Lunes · Brochetas y Banderillas Coreanas",
-    hasMediaPlaceholder: true
+    desc: "Brochetas y Banderillas Coreanas dentro del buffet.",
+    highlight: "Disponible los lunes"
   },
   {
     id: "martes-estudiantes",
-    tag: "🎓 Martes · Estudiantes $219",
-    title: "Martes de Estudiantes en $219",
+    tag: "Martes · $219",
+    title: "Estudiantes en $219",
     days: "Martes",
-    desc: "Buffet especial para estudiantes a $219. Presenta tu credencial vigente en caja para aplicar el descuento o avísale a tu mesero durante tu visita.",
-    highlight: "$219 para estudiantes · Presenta credencial en caja o indícalo al mesero",
-    hasMediaPlaceholder: true
+    desc: "Presenta tu credencial en caja o avísale a tu mesero.",
+    highlight: "Tarifa especial $219"
   },
   {
     id: "ramen-miercoles-jueves",
-    tag: "🎁 Sorpresa Miércoles y Jueves",
-    title: "¡Sopa Ramen incluida en el Buffet!",
+    tag: "Mié y Jue · Ramen",
+    title: "Sopa Ramen incluida en el Buffet",
     days: "Miércoles y Jueves",
-    desc: "Como promoción sorpresa dentro del buffet en días seleccionados, disfruta de Sopa Ramen caliente incluida en tu buffet. (Espacio listo para foto promocional).",
-    highlight: "Incluida sin costo adicional en tu buffet los Miércoles y Jueves",
-    hasMediaPlaceholder: true
-  },
-  {
-    id: "repeticion-libre",
-    tag: "♻️ Dinámica del Buffet",
-    title: "Pide de nuevo lo que más te guste",
-    days: "Lunes a Domingo · 1:00 pm – 7:00 pm",
-    desc: "Puedes volver a ordenar completa o por pieza lo que más te haya agradado de la entrada principal o de nuestros rollos de sushi, pidiendo solo lo que vayas a consumir.",
-    highlight: "Completa o por pieza · Ordena con conciencia para evitar cargos extra",
-    hasMediaPlaceholder: false
-  },
-  {
-    id: "proximas-promos",
-    tag: "🆕 Espacio para futuras promos",
-    title: "Más promociones de buffet próximamente",
-    days: "Por anunciar",
-    desc: "Este apartado está preparado para sumar nuevas dinámicas o promos especiales de temporada dentro del buffet en cuanto quieras activarlas.",
-    highlight: "Listo para agregar nuevas promociones cuando lo decidas",
-    hasMediaPlaceholder: false
+    desc: "Incluye Sopa Ramen dentro del buffet sin costo extra.",
+    highlight: "Sorpresa Miércoles y Jueves"
   }
 ];
 
@@ -1397,10 +1387,6 @@ function renderBuffetPromos() {
   }).join("");
 
   const current = BUFFET_PROMOS_DATA.find(p => p.id === activeBuffetPromoId) || BUFFET_PROMOS_DATA[0];
-  const mediaHTML = current.hasMediaPlaceholder
-    ? `<div class="buffet-media-slot compact"><span>🖼️ Espacio reservado para imagen promocional (se agregará después)</span></div>`
-    : "";
-
   detailEl.innerHTML = `
     <div class="buffet-promo-detail-head">
       <h4>${current.title}</h4>
@@ -1408,7 +1394,6 @@ function renderBuffetPromos() {
     </div>
     <p class="buffet-promo-detail-desc">${current.desc}</p>
     <div class="buffet-promo-highlight">${current.highlight}</div>
-    ${mediaHTML}
   `;
 }
 

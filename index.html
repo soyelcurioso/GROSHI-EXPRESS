@@ -30,10 +30,9 @@
       </div>
 
       <nav class="main-nav" id="mainNav">
-        <button class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
-        <button class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
-        <button class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
-        <button type="button" class="nav-btn guide-nav-btn" onclick="openGuideModal()">❓ ¿Cómo ordenar?</button>
+        <button type="button" class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
+        <button type="button" class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
+        <button type="button" class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
       </nav>
     </div>
   </header>
@@ -46,10 +45,10 @@
         <h2>BIENVENIDO A GROSHI EXPRESS</h2>
         <p class="subtitle">Disfruta de nuestro Buffet de Sushi y cocina caliente, o pide tus rollos y charolas favoritos a domicilio.</p>
         <div class="home-actions">
-          <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
-          <button class="btn-outline" onclick="switchSection('menu')">Explorar Menú</button>
-          <button class="btn-outline" onclick="switchSection('promos')">Promociones</button>
-          <button type="button" class="btn-outline guide-cta-btn" onclick="openGuideModal()">❓ ¿Cómo ordenar?</button>
+          <button type="button" class="btn-primary" onclick="switchSection('menu')">Explorar Menú</button>
+          <button type="button" class="btn-outline" onclick="switchSection('buffet')">Buffet</button>
+          <button type="button" class="btn-outline" onclick="switchSection('promos')">Promociones</button>
+          <button type="button" class="btn-outline guide-cta-btn" onclick="openGuideModal()">¿Cómo ordenar?</button>
         </div>
       </div>
 
@@ -82,44 +81,36 @@
       <div class="buffet-starter-card">
         <div class="buffet-starter-header">
           <div>
-            <span class="buffet-tag">🍽️ ENTRADA PRINCIPAL INCLUIDA EN EL BUFFET</span>
-            <h3>¿Qué incluye tu entrada principal?</h3>
+            <span class="buffet-tag">ENTRADA PRINCIPAL DEL BUFFET</span>
+            <h3>Incluida al iniciar</h3>
           </div>
-          <span class="buffet-reorder-pill">♻️ Repite completa o por pieza</span>
+          <span class="buffet-reorder-pill">Repite completa o por pieza</span>
         </div>
-
-        <p class="buffet-starter-intro">
-          Al iniciar tu buffet disfrutas de esta entrada base; lo que más te guste puedes volver a pedirlo <strong>completo o por pieza</strong>, al igual que nuestros rollos de sushi:
-        </p>
 
         <ul class="buffet-starter-checklist">
-          <li><strong>Pza de Kushiagues de Queso Gouda</strong></li>
-          <li><strong>Pza de Kushiagues de Plátano</strong></li>
-          <li><strong>Pza de Rollo Primavera</strong></li>
-          <li><strong>Arroz Yakimeshi — VERDURAS</strong></li>
-          <li><strong>Guiso del día</strong></li>
-          <li><strong>Agua Refill del Día</strong></li>
+          <li>Kushiague de Queso Gouda</li>
+          <li>Kushiague de Plátano</li>
+          <li>Rollo Primavera</li>
+          <li>Yakimeshi de Verduras</li>
+          <li>Guiso del día</li>
+          <li>Agua Refill del Día</li>
         </ul>
-
-        <div class="buffet-media-slot" aria-label="Espacio reservado para imagen de entrada principal">
-          <span>🖼️ Espacio reservado para foto de la Entrada Principal del Buffet (se agregará después)</span>
-        </div>
       </div>
 
       <div class="buffet-promos-box">
         <div class="buffet-promos-top">
           <div>
-            <span class="buffet-surprise-badge">🎁 SORPRESA Y PROMOS DENTRO DEL BUFFET</span>
-            <h3>Promociones especiales por día</h3>
+            <span class="buffet-surprise-badge">PROMOS POR DÍA</span>
+            <h3>Dinámicas del buffet</h3>
           </div>
           <button type="button" class="btn-surprise-reveal" id="btnRevealBuffetSurprise" onclick="toggleBuffetSurprise()">
-            ✨ Ver sorpresa del día
+            Ver sorpresa Mié y Jue
           </button>
         </div>
 
-        <div class="buffet-surprise-banner" id="buffetSurpriseBanner">
-          <div class="buffet-surprise-title">🍜 ¡Sorpresa de temporada! Miércoles y Jueves incluyen <span>Sopa Ramen</span> dentro del Buffet</div>
-          <p>Además: <strong>Lunes</strong> de Brochetas y Banderillas Coreanas · <strong>Martes</strong> Estudiantes a <strong>$219</strong> (muestra credencial en caja o avisa al mesero) · <strong>Miércoles y Jueves</strong> con Sopa Ramen dentro del buffet.</p>
+        <div class="buffet-surprise-banner collapsed" id="buffetSurpriseBanner">
+          <div class="buffet-surprise-title">Miércoles y Jueves: <span>Sopa Ramen</span> incluida en el buffet</div>
+          <p>Lunes: Brochetas y Banderillas Coreanas · Martes: Estudiantes $219 (credencial o mesero).</p>
         </div>
 
         <div class="buffet-promo-tabs" id="buffetPromoTabs"></div>
@@ -127,8 +118,7 @@
       </div>
 
       <div class="notice-card">
-        <p><strong>🎉 #20AniversarioGroshi:</strong> Válido abril 2026 (no aplica con otras promociones).</p>
-        <p><strong>⚠️ Nota importante:</strong> Para conservar precio y calidad, ordena únicamente lo que vas a consumir; si se deja producto, se cobra extra. Los productos marcados como "ahumado" (salmón o atún) no están totalmente cocidos y su consumo es bajo responsabilidad del cliente.</p>
+        <p><strong>Reglas del buffet:</strong> Pide solo lo que vayas a consumir (si sobra producto, se cobra extra). Productos "ahumados" no están totalmente cocidos.</p>
       </div>
 
       <div class="rolls-section">
