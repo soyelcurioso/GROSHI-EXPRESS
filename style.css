@@ -2358,3 +2358,31 @@ h1, h2, h3, .promo-title, .accordion-header {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* ==========================================
+   V23: PAGO/CAMBIO, REFERENCIA, VALIDACIÓN EN LÍNEA Y ORDEN POS
+   ========================================== */
+.promo-badge-inline {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(232, 196, 136, 0.16);
+  border: 1px solid rgba(232, 196, 136, 0.55);
+  color: var(--gold-soft);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 99px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.order-validation-msg {
+  background: rgba(200, 30, 50, 0.22);
+  border: 1px solid var(--accent-red);
+  color: #ffd1d6;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}

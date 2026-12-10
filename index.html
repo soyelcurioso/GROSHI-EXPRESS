@@ -282,19 +282,33 @@
 
     <div class="cart-footer">
       <div class="order-options">
-        <label>Tipo de entrega:</label>
-        <select id="deliveryType" onchange="toggleAddressField()">
+        <label for="deliveryType">Tipo de entrega:</label>
+        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
           <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
           <option value="Servicio a domicilio">Servicio a domicilio</option>
         </select>
 
-        <input type="text" id="customerName" placeholder="Tu nombre" />
-        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" />
+        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
+        <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
+
+        <label for="paymentMethod">Forma de pago:</label>
+        <select id="paymentMethod" onchange="toggleCashChangeField()">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta">Tarjeta</option>
+          <option value="Transferencia">Transferencia</option>
+        </select>
+
+        <div id="cashChangeBox">
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
+        </div>
 
         <div id="alaCartaNoteBox" style="display:none;">
           <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
           <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
         </div>
+
+        <div id="orderValidationMsg" class="order-validation-msg" style="display:none;"></div>
       </div>
 
       <div class="cart-extras-suggest">
@@ -305,6 +319,10 @@
 
       <div class="cart-summary">
         <div class="summary-breakdown" id="cartBreakdownBox">
+          <div class="breakdown-row">
+            <span>Conceptos / unidades:</span>
+            <span id="cartConceptsSummary">0 renglones · 0 pzs/uds</span>
+          </div>
           <div class="breakdown-row">
             <span>Platillos y promos:</span>
             <span id="cartSubtotalItems">$0.00</span>

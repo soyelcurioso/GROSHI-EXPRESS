@@ -930,6 +930,7 @@ function syncAlaCartaNoteVisibility() {
 
 function saveCart() {
   localStorage.setItem("groshi_cart", JSON.stringify(cart));
+  toggleCashChangeField();
   syncAlaCartaNoteVisibility();
   renderCart();
 }
@@ -1012,8 +1013,40 @@ function toggleCart(open) {
 
 function toggleAddressField() {
   const type = document.getElementById("deliveryType").value;
-  document.getElementById("customerAddress").style.display =
-    type === "Servicio a domicilio" ? "block" : "none";
+  const isDelivery = type === "Servicio a domicilio";
+  const addrInput = document.getElementById("customerAddress");
+  const refInput = document.getElementById("customerReference");
+  if (addrInput) addrInput.style.display = isDelivery ? "block" : "none";
+  if (refInput) refInput.style.display = isDelivery ? "block" : "none";
+}
+
+function toggleCashChangeField() {
+  const pmEl = document.getElementById("paymentMethod");
+  const cashBox = document.getElementById("cashChangeBox");
+  const cashInp = document.getElementById("cashWithAmount");
+  if (!pmEl || !cashBox) return;
+  const isCash = pmEl.value === "Efectivo";
+  cashBox.style.display = isCash ? "block" : "none";
+  if (!isCash && cashInp) cashInp.value = "";
+}
+
+function showOrderValidationError(msg, focusEl) {
+  const el = document.getElementById("orderValidationMsg");
+  if (el) {
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+  if (focusEl && typeof focusEl.focus === "function") {
+    focusEl.focus();
+  }
+}
+
+function clearOrderValidationError() {
+  const el = document.getElementById("orderValidationMsg");
+  if (el) {
+    el.textContent = "";
+    el.style.display = "none";
+  }
 }
 
 function getCartTotalsBreakdown() {
@@ -1042,10 +1075,15 @@ function renderCart() {
   const subExtrasEl = document.getElementById("cartSubtotalExtras");
 
   const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
+  const totalLines = cart.length;
   const { mainSubtotal, extrasSubtotal, grandTotal } = getCartTotalsBreakdown();
+  const conceptsEl = document.getElementById("cartConceptsSummary");
 
   countEl.textContent = totalItems;
   totalEl.textContent = `$${grandTotal.toFixed(2)}`;
+  if (conceptsEl) {
+    conceptsEl.textContent = `${totalLines} ${totalLines === 1 ? "renglón" : "renglones"} · ${totalItems} ${totalItems === 1 ? "ud" : "uds"}`;
+  }
   if (subItemsEl) subItemsEl.textContent = `$${mainSubtotal.toFixed(2)}`;
   if (subExtrasEl) subExtrasEl.textContent = `$${extrasSubtotal.toFixed(2)}`;
 
@@ -1061,9 +1099,12 @@ function renderCart() {
     .map(
       (item, idx) => {
         const isExtra = item.source === "extra";
+        const isPromo = item.source === "promo";
         const tagBadge = isExtra
           ? `<span class="extra-badge-inline">+ Extra $20</span>`
-          : `<span class="added-badge-inline">✓ En pedido</span>`;
+          : (isPromo
+            ? `<span class="promo-badge-inline">🎁 Promo</span>`
+            : `<span class="added-badge-inline">🍣 A la carta</span>`);
         return `
         <div class="cart-item ${isExtra ? "cart-item-extra" : ""}">
           <div>
@@ -1082,53 +1123,87 @@ function renderCart() {
     .join("");
 }
 
+function formatOrderLineForPOS(item) {
+  const subtotal = item.price * item.qty;
+  const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
+  const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
+  const isCustomRoll = item.detail && (item.detail.includes("Cocina:") || item.detail.includes("Extra"));
+  const extraInfo = (isPromo2x170 || isCustomRoll) ? ` (${item.detail})` : "";
+  return unitLabel === "x"
+    ? `• ${item.qty}x ${item.name}${extraInfo} — $${subtotal.toFixed(2)}\n`
+    : `• ${item.qty} pza(s) ${item.name}${extraInfo} — $${subtotal.toFixed(2)}\n`;
+}
+
 function buildFormattedOrderMessage(requireCustomerFields = true) {
+  clearOrderValidationError();
   if (cart.length === 0) {
-    alert("Tu carrito está vacío. Agrega al menos un platillo.");
+    showOrderValidationError("Tu carrito está vacío. Agrega al menos un platillo antes de continuar.");
     return null;
   }
 
   const nameInput = document.getElementById("customerName");
   const addressInput = document.getElementById("customerAddress");
+  const refInput = document.getElementById("customerReference");
+  const paymentEl = document.getElementById("paymentMethod");
+  const cashInput = document.getElementById("cashWithAmount");
+
   const name = nameInput ? nameInput.value.trim() : "";
   const delivery = document.getElementById("deliveryType").value;
   const address = addressInput ? addressInput.value.trim() : "";
+  const reference = refInput ? refInput.value.trim() : "";
+  const paymentMethod = paymentEl ? paymentEl.value : "Efectivo";
+  const cashWith = cashInput ? cashInput.value.trim() : "";
   const allowNote = hasAlaCartaItems();
   const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
   if (requireCustomerFields) {
     if (!name) {
-      alert("Por favor escribe tu nombre completo antes de enviar tu pedido.");
-      if (nameInput) nameInput.focus();
+      showOrderValidationError("Escribe tu nombre completo para identificar tu orden.", nameInput);
       return null;
     }
     if (delivery === "Servicio a domicilio" && !address) {
-      alert("Por favor escribe tu dirección completa (calle, número, colonia) para el envío a domicilio.");
-      if (addressInput) addressInput.focus();
+      showOrderValidationError("Escribe tu dirección completa (calle, número, colonia) para el envío.", addressInput);
       return null;
     }
   }
 
+  const now = new Date();
+  const timeStamp = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+  const totalUnits = cart.reduce((acc, item) => acc + item.qty, 0);
   const { mainSubtotal, extrasSubtotal, grandTotal } = getCartTotalsBreakdown();
-  let message = `🍣 *NUEVO PEDIDO — GROSHI EXPRESS*\n`;
+
+  const alaCartaItems = cart.filter(i => i.source === "ala-carta");
+  const promoItems = cart.filter(i => i.source === "promo");
+  const extraItems = cart.filter(i => i.source === "extra");
+
+  let message = `🍣 *PEDIDO GROSHI EXPRESS (POS)*\n`;
+  message += `🕒 *Hora solicitud:* ${timeStamp}\n`;
   if (name) message += `👤 *Cliente:* ${name}\n`;
   message += `🛵 *Entrega:* ${delivery}\n`;
-  if (delivery === "Servicio a domicilio" && address) {
-    message += `📍 *Dirección:* ${address}\n`;
+  if (delivery === "Servicio a domicilio") {
+    if (address) message += `📍 *Dirección:* ${address}\n`;
+    if (reference) message += `🧭 *Referencia:* ${reference}\n`;
   }
-  message += `\n*Detalle del pedido:*\n`;
+  message += `💳 *Pago:* ${paymentMethod}`;
+  if (paymentMethod === "Efectivo" && cashWith) {
+    message += ` (Paga con: ${cashWith})`;
+  }
+  message += `\n`;
 
-  cart.forEach(item => {
-    const subtotal = item.price * item.qty;
-    const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
-    const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
-    const isCustomRoll = item.detail && (item.detail.includes("Cocina:") || item.detail.includes("Extra"));
-    const extraInfo = (isPromo2x170 || isCustomRoll) ? ` (${item.detail})` : "";
-    message += unitLabel === "x"
-      ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`
-      : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
-  });
+  if (alaCartaItems.length > 0) {
+    message += `\n*📋 A LA CARTA:*\n`;
+    alaCartaItems.forEach(item => { message += formatOrderLineForPOS(item); });
+  }
+  if (promoItems.length > 0) {
+    message += `\n*🎁 PROMOCIONES:*\n`;
+    promoItems.forEach(item => { message += formatOrderLineForPOS(item); });
+  }
+  if (extraItems.length > 0) {
+    message += `\n*🥢 EXTRAS ($20):*\n`;
+    extraItems.forEach(item => { message += formatOrderLineForPOS(item); });
+  }
 
+  message += `\n📦 *Conceptos:* ${cart.length} renglón(es) · ${totalUnits} ud(s)`;
   if (extrasSubtotal > 0) {
     message += `\n🍱 *Subtotal platillos/promos:* $${mainSubtotal.toFixed(2)}`;
     message += `\n🥢 *Subtotal extras ($20):* $${extrasSubtotal.toFixed(2)}`;
