@@ -732,6 +732,22 @@ function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta",
     setTimeout(() => (fab.style.transform = "scale(1)"), 180);
   }
 
+  if (typeof event !== "undefined" && event && event.currentTarget) {
+    const btn = event.currentTarget;
+    if (btn && btn.classList && (btn.classList.contains("btn-add") || btn.classList.contains("btn-quick-pack") || btn.classList.contains("btn-primary"))) {
+      if (!btn.dataset.origText) {
+        btn.dataset.origText = btn.innerHTML;
+      }
+      if (btn._feedbackTimer) clearTimeout(btn._feedbackTimer);
+      btn.classList.add("btn-added-feedback");
+      btn.innerHTML = "¡Agregado ✓!";
+      btn._feedbackTimer = setTimeout(() => {
+        btn.classList.remove("btn-added-feedback");
+        if (btn.dataset.origText) btn.innerHTML = btn.dataset.origText;
+      }, 900);
+    }
+  }
+
   if (!skipUpsellToast && source !== "extra") {
     showUpsellToast(name);
   }
