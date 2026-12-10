@@ -933,8 +933,8 @@ function saveCart() {
   syncDeliveryPaymentAndPickupUI();
   toggleCashChangeField();
   syncAlaCartaNoteVisibility();
+  updateOrderCompletionProgress();
   renderCart();
-  updateCheckoutProgressBar();
 }
 
 function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta", skipUpsellToast = false) {
@@ -1013,355 +1013,6 @@ function toggleCart(open) {
   }
 }
 
-// ==========================================
-// V26: BARRA DE PROGRESO, GEOLOCALIZACIÓN Y ENVÍO ESCALONADO + CLIMA
-// ==========================================
-// Coordenadas de referencia: Plaza Lecaroz, Av. Constituyentes 7, Querétaro
-const GROSHI_STORE_COORDS = { lat: 20.5798, lng: -100.3894 };
-
-// "dry" (normal/seco) | "rain" (lluvia / piso mojado -> +$10 MXN)
-let weatherConditionMode = "dry";
-
-let deliveryEstimateState = {
-  distanceKm: null,
-  billingKm: null,
-  baseFee: 0,
-  rainSurcharge: 0,
-  fee: 0,
-  gpsUsed: false,
-  note: ""
-};
-
-function haversineDistanceKm(lat1, lon1, lat2, lon2) {
-  const toRad = (deg) => (deg * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-    Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  // Factor urbano 1.25x para aproximar ruta en calles sobre distancia en línea recta
-  return Number((R * c * 1.25).toFixed(1));
-}
-
-/**
- * Regla de tarifas:
- * - Hasta 5.0 km (1 a 5 km): $60 MXN base
- * - Si pasa de 5.0 km (ej. 5.1 km -> 6 km, 6.1 km -> 7 km, etc.):
- *   billingKm = Math.ceil(km), y cada km adicional después de 5 km suma $5 MXN
- *   (6 km = $65, 7 km = $70, 8 km = $75, 9 km = $80, 10 km = $85...)
- * - Si está lloviendo o piso mojado ("rain"): +$10 MXN adicionales
- */
-function calculateDeliveryTariff(km, isRain) {
-  if (typeof km !== "number" || Number.isNaN(km) || km <= 0) {
-    return { billingKm: null, baseFee: 0, rainSurcharge: 0, totalFee: 0 };
-  }
-  const billingKm = km <= 5.0 ? 5 : Math.ceil(km);
-  const extraKm = billingKm <= 5 ? 0 : (billingKm - 5);
-  const baseFee = 60 + extraKm * 5;
-  const rainSurcharge = isRain ? 10 : 0;
-  return {
-    billingKm,
-    baseFee,
-    rainSurcharge,
-    totalFee: baseFee + rainSurcharge
-  };
-}
-
-function recomputeDeliveryEstimate() {
-  if (deliveryEstimateState.distanceKm === null) {
-    deliveryEstimateState.billingKm = null;
-    deliveryEstimateState.baseFee = 0;
-    deliveryEstimateState.rainSurcharge = 0;
-    deliveryEstimateState.fee = 0;
-    return;
-  }
-  const isRain = weatherConditionMode === "rain";
-  const calc = calculateDeliveryTariff(deliveryEstimateState.distanceKm, isRain);
-  deliveryEstimateState.billingKm = calc.billingKm;
-  deliveryEstimateState.baseFee = calc.baseFee;
-  deliveryEstimateState.rainSurcharge = calc.rainSurcharge;
-  deliveryEstimateState.fee = calc.totalFee;
-}
-
-function setWeatherConditionMode(mode) {
-  weatherConditionMode = mode === "rain" ? "rain" : "dry";
-  const dryBtn = document.getElementById("btnWeatherDry");
-  const rainBtn = document.getElementById("btnWeatherRain");
-  if (dryBtn) dryBtn.classList.toggle("active", weatherConditionMode === "dry");
-  if (rainBtn) rainBtn.classList.toggle("active", weatherConditionMode === "rain");
-
-  recomputeDeliveryEstimate();
-  renderDeliveryFeeUI();
-  renderCart();
-}
-
-function estimateDeliveryFromAddressText(addressText) {
-  const clean = (addressText || "").trim().toLowerCase();
-  if (!clean) {
-    deliveryEstimateState = {
-      distanceKm: null,
-      billingKm: null,
-      baseFee: 0,
-      rainSurcharge: 0,
-      fee: 0,
-      gpsUsed: false,
-      note: ""
-    };
-    return;
-  }
-  if (deliveryEstimateState.gpsUsed && deliveryEstimateState.distanceKm !== null) {
-    recomputeDeliveryEstimate();
-    return;
-  }
-  // Estimación de referencia cuando se escribe dirección sin activar GPS
-  let approxKm = 4.2;
-  if (clean.includes("lecaroz") || clean.includes("constituyentes") || clean.includes("centro")) {
-    approxKm = 2.5;
-  } else if (clean.length > 52) {
-    approxKm = 8.4;
-  } else if (clean.length > 36) {
-    approxKm = 6.2;
-  } else if (clean.length > 22) {
-    approxKm = 5.3;
-  }
-  const isRain = weatherConditionMode === "rain";
-  const calc = calculateDeliveryTariff(approxKm, isRain);
-  deliveryEstimateState = {
-    distanceKm: approxKm,
-    billingKm: calc.billingKm,
-    baseFee: calc.baseFee,
-    rainSurcharge: calc.rainSurcharge,
-    fee: calc.totalFee,
-    gpsUsed: false,
-    note: "Estimación por texto (referencia)"
-  };
-}
-
-function renderDeliveryFeeUI() {
-  const deliveryEl = document.getElementById("deliveryType");
-  const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
-  const geoBox = document.getElementById("deliveryGeoBox");
-  const badgeEl = document.getElementById("deliveryDistanceBadge");
-  const feeLabelEl = document.getElementById("deliveryFeeBreakdownLabel");
-  const feeValEl = document.getElementById("deliveryFeeValue");
-  const feeRowEl = document.getElementById("cartDeliveryFeeRow");
-  const feeDispEl = document.getElementById("cartDeliveryFeeDisplay");
-
-  if (geoBox) {
-    geoBox.style.display = isDelivery ? "flex" : "none";
-  }
-
-  if (!isDelivery) {
-    if (feeRowEl) feeRowEl.style.display = "none";
-    return;
-  }
-
-  const addrVal = document.getElementById("customerAddress")?.value || "";
-  if (addrVal.trim() || deliveryEstimateState.gpsUsed) {
-    estimateDeliveryFromAddressText(addrVal);
-  } else {
-    deliveryEstimateState = {
-      distanceKm: null,
-      billingKm: null,
-      baseFee: 0,
-      rainSurcharge: 0,
-      fee: 0,
-      gpsUsed: false,
-      note: ""
-    };
-  }
-
-  const hasFee = deliveryEstimateState.distanceKm !== null && deliveryEstimateState.billingKm !== null;
-  if (badgeEl) {
-    badgeEl.textContent = hasFee
-      ? `${deliveryEstimateState.distanceKm} km · Tramo ${deliveryEstimateState.billingKm} km`
-      : "Sin calcular";
-  }
-  if (feeLabelEl) {
-    if (!hasFee) {
-      feeLabelEl.textContent = "Envío estimado (referencia):";
-    } else if (deliveryEstimateState.rainSurcharge > 0) {
-      feeLabelEl.textContent = `Envío (${deliveryEstimateState.billingKm} km $${deliveryEstimateState.baseFee} + lluvia $${deliveryEstimateState.rainSurcharge}):`;
-    } else {
-      feeLabelEl.textContent = `Envío (${deliveryEstimateState.billingKm} km · clima normal):`;
-    }
-  }
-  if (feeValEl) {
-    feeValEl.textContent = hasFee ? `$${deliveryEstimateState.fee.toFixed(2)}` : "Por calcular";
-  }
-  if (feeRowEl) {
-    feeRowEl.style.display = hasFee ? "flex" : "none";
-  }
-  if (feeDispEl && hasFee) {
-    feeDispEl.textContent = `$${deliveryEstimateState.fee.toFixed(2)}`;
-  }
-}
-
-async function useCurrentLocationForDelivery() {
-  const statusEl = document.getElementById("deliveryGeoStatus");
-  const addrInp = document.getElementById("customerAddress");
-  const btn = document.getElementById("btnUseMyLocation");
-
-  if (!navigator.geolocation) {
-    if (statusEl) statusEl.textContent = "Tu navegador no soporta ubicación automática; escribe tu dirección manualmente.";
-    return;
-  }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "⏳ Detectando ubicación...";
-  }
-  if (statusEl) statusEl.textContent = "Solicitando permiso de ubicación...";
-
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      const { latitude, longitude } = pos.coords;
-      const distKm = haversineDistanceKm(
-        GROSHI_STORE_COORDS.lat,
-        GROSHI_STORE_COORDS.lng,
-        latitude,
-        longitude
-      );
-      const isRain = weatherConditionMode === "rain";
-      const calc = calculateDeliveryTariff(distKm, isRain);
-      deliveryEstimateState = {
-        distanceKm: distKm,
-        billingKm: calc.billingKm,
-        baseFee: calc.baseFee,
-        rainSurcharge: calc.rainSurcharge,
-        fee: calc.totalFee,
-        gpsUsed: true,
-        note: `GPS ~${distKm} km (tramo ${calc.billingKm} km)`
-      };
-
-      let resolvedAddress = "";
-      try {
-        const resp = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1`,
-          { headers: { "Accept-Language": "es" } }
-        );
-        if (resp.ok) {
-          const data = await resp.json();
-          const a = data.address || {};
-          const road = a.road || a.pedestrian || a.residential || "";
-          const houseNum = a.house_number ? `#${a.house_number}` : "";
-          const suburb = a.neighbourhood || a.suburb || a.city_district || "";
-          const parts = [`${road} ${houseNum}`.trim(), suburb].filter(Boolean);
-          resolvedAddress = parts.join(", ");
-        }
-      } catch (_) {
-        // Si falla la geocodificación inversa, mantenemos coordenadas como respaldo
-      }
-
-      if (addrInp) {
-        if (resolvedAddress) {
-          addrInp.value = resolvedAddress;
-        } else if (!addrInp.value.trim()) {
-          addrInp.value = `Ubicación GPS (${latitude.toFixed(5)}, ${longitude.toFixed(5)})`;
-        }
-      }
-
-      const weatherTxt = isRain ? " · Lluvia/piso mojado (+$10)" : " · Clima normal";
-      if (statusEl) {
-        statusEl.textContent = resolvedAddress
-          ? `📍 ~${distKm} km (tramo ${calc.billingKm} km)${weatherTxt}. Verifica número exterior y colonia.`
-          : `📍 Coordenadas ~${distKm} km (tramo ${calc.billingKm} km)${weatherTxt}. Completa tu calle y número.`;
-      }
-
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "📍 Actualizar ubicación";
-      }
-
-      renderDeliveryFeeUI();
-      renderCart();
-      updateCheckoutProgressBar();
-      clearOrderValidationError();
-    },
-    (err) => {
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "📍 Usar mi ubicación actual";
-      }
-      if (statusEl) {
-        statusEl.textContent = err && err.code === 1
-          ? "Permiso de ubicación denegado. Escribe tu dirección completa abajo."
-          : "No se pudo obtener la ubicación. Escribe tu dirección completa abajo.";
-      }
-    },
-    { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
-  );
-}
-
-function updateCheckoutProgressBar() {
-  const titleEl = document.getElementById("checkoutProgressTitle");
-  const hintEl = document.getElementById("checkoutProgressHint");
-  const trackEl = document.getElementById("checkoutProgressTrack");
-  const fillEl = document.getElementById("checkoutProgressFill");
-  const pillsEl = document.getElementById("checkoutChecklistPills");
-  if (!fillEl || !titleEl) return;
-
-  const isDelivery = document.getElementById("deliveryType")?.value === "Servicio a domicilio";
-  const nameVal = (document.getElementById("customerName")?.value || "").trim();
-  const addrVal = (document.getElementById("customerAddress")?.value || "").trim();
-  const specificTimeVal = (document.getElementById("pickupSpecificTime")?.value || "").trim();
-  const pmVal = document.getElementById("paymentMethod")?.value || "Efectivo";
-  const cashVal = (document.getElementById("cashWithAmount")?.value || "").trim();
-
-  const steps = [
-    { label: "Carrito", ok: cart.length > 0 },
-    { label: "Nombre", ok: nameVal.length > 0 }
-  ];
-
-  if (isDelivery) {
-    steps.push({ label: "Dirección", ok: addrVal.length > 0 });
-  } else {
-    steps.push({
-      label: "Hora recogida",
-      ok: pickupTimingMode === "asap" || specificTimeVal.length > 0
-    });
-  }
-
-  steps.push({
-    label: pmVal === "Efectivo" ? "Pago / Billete" : "Forma de pago",
-    ok: pmVal !== "Efectivo" ? Boolean(pmVal) : cashVal.length > 0
-  });
-
-  const doneCount = steps.filter(s => s.ok).length;
-  const pct = Math.round((doneCount / steps.length) * 100);
-
-  fillEl.style.width = `${pct}%`;
-  fillEl.classList.toggle("complete", pct === 100);
-  if (trackEl) trackEl.setAttribute("aria-valuenow", String(pct));
-
-  titleEl.textContent = pct === 100
-    ? `✅ Datos completos (${pct}%)`
-    : `📋 Progreso de datos: ${pct}% (${doneCount}/${steps.length})`;
-
-  if (hintEl) {
-    const missing = steps.filter(s => !s.ok).map(s => s.label);
-    hintEl.textContent = missing.length === 0
-      ? "Listo para enviar"
-      : `Falta: ${missing.slice(0, 2).join(", ")}`;
-  }
-
-  if (pillsEl) {
-    pillsEl.innerHTML = steps
-      .map(s => `<span class="progress-step-pill ${s.ok ? "done" : ""}">${s.ok ? "✓" : "•"} ${s.label}</span>`)
-      .join("");
-  }
-}
-
-function onCheckoutFieldInput() {
-  clearOrderValidationError();
-  renderDeliveryFeeUI();
-  renderCart();
-  updateCheckoutProgressBar();
-}
-
 let pickupTimingMode = "asap"; // "asap" | "scheduled"
 
 function setPickupTimingMode(mode) {
@@ -1385,17 +1036,256 @@ function setPickupTimingMode(mode) {
   clearOrderValidationError();
 }
 
+// Coordenadas de referencia: Plaza Lecaroz, Av. Constituyentes 7, Querétaro
+const STORE_ORIGIN = { lat: 20.5835, lon: -100.3985 };
+let estimatedShippingFee = 25;
+let estimatedDistanceKm = null;
+let detectedCoords = null;
+
+function haversineDistanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const toRad = deg => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function computeReferentialShipping(addressText = "", distanceKm = null) {
+  const baseFee = 25;
+  const perKmRate = 5;
+  if (typeof distanceKm === "number" && !Number.isNaN(distanceKm)) {
+    const roundedKm = Math.max(0.2, Math.round(distanceKm * 10) / 10);
+    const fee = Math.round((baseFee + roundedKm * perKmRate) / 5) * 5;
+    return {
+      fee,
+      distanceKm: roundedKm,
+      label: `~${roundedKm.toFixed(1)} km · $${fee.toFixed(2)} est.`
+    };
+  }
+  const clean = (addressText || "").trim().toLowerCase();
+  if (!clean) {
+    return {
+      fee: baseFee,
+      distanceKm: null,
+      label: "$25.00 est."
+    };
+  }
+  // Estimación referencial por longitud/zonas si aún no hay GPS
+  let extraZone = 0;
+  if (clean.length > 45) extraZone += 10;
+  else if (clean.length > 25) extraZone += 5;
+  if (/centro|constituyentes|lecaroz|alameda|carretas|jardines/i.test(clean)) {
+    extraZone = Math.min(extraZone, 5);
+  } else if (/juriquilla|corregidora|candiles|mileneo|zakia|santa rosa|peña/i.test(clean)) {
+    extraZone = Math.max(extraZone, 20);
+  }
+  const fee = baseFee + extraZone;
+  return {
+    fee,
+    distanceKm: null,
+    label: `$${fee.toFixed(2)} est.`
+  };
+}
+
+function refreshShippingEstimateUI() {
+  const deliveryEl = document.getElementById("deliveryType");
+  const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
+  const addrInp = document.getElementById("customerAddress");
+  const feeEl = document.getElementById("shippingEstimateFee");
+  const detailEl = document.getElementById("shippingEstimateDetail");
+  const shipRow = document.getElementById("cartShippingRow");
+  const shipSubEl = document.getElementById("cartSubtotalShipping");
+
+  if (!isDelivery) {
+    estimatedShippingFee = 0;
+    if (shipRow) shipRow.style.display = "none";
+    return;
+  }
+
+  const addrVal = addrInp ? addrInp.value : "";
+  const calc = computeReferentialShipping(addrVal, estimatedDistanceKm);
+  estimatedShippingFee = calc.fee;
+
+  if (feeEl) feeEl.textContent = calc.label;
+  if (detailEl) {
+    if (calc.distanceKm !== null) {
+      detailEl.textContent = `Distancia aprox. ${calc.distanceKm.toFixed(1)} km desde sucursal · Tarifa referencial $${calc.fee.toFixed(2)} (sujeta a confirmación).`;
+    } else if (addrVal.trim()) {
+      detailEl.textContent = `Cálculo referencial por dirección ($25 base + zona/distancia). Monto exacto se confirma en WhatsApp.`;
+    } else {
+      detailEl.textContent = `Tarifa estimada desde Plaza Lecaroz: $25 base + zona/km · Usa tu ubicación o escribe tu calle.`;
+    }
+  }
+  if (shipRow) shipRow.style.display = "flex";
+  if (shipSubEl) shipSubEl.textContent = `~$${calc.fee.toFixed(2)}`;
+}
+
+async function useCurrentLocationForDelivery() {
+  const statusEl = document.getElementById("geoLocationStatus");
+  const btnEl = document.getElementById("btnUseLocation");
+  const addrInp = document.getElementById("customerAddress");
+  const refInp = document.getElementById("customerReference");
+
+  if (!navigator.geolocation) {
+    if (statusEl) statusEl.textContent = "Tu navegador no soporta ubicación automática.";
+    return;
+  }
+
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "📡 Obteniendo ubicación...";
+  }
+  if (statusEl) statusEl.textContent = "Solicitando permiso de ubicación...";
+
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const { latitude, longitude } = pos.coords;
+      detectedCoords = { lat: latitude, lon: longitude };
+      estimatedDistanceKm = haversineDistanceKm(STORE_ORIGIN.lat, STORE_ORIGIN.lon, latitude, longitude);
+
+      let resolvedAddress = "";
+      try {
+        const resp = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&zoom=18&addressdetails=1`,
+          { headers: { "Accept": "application/json" } }
+        );
+        if (resp.ok) {
+          const data = await resp.json();
+          const a = data.address || {};
+          const road = a.road || a.pedestrian || a.residential || "";
+          const houseNum = a.house_number ? ` #${a.house_number}` : "";
+          const suburb = a.suburb || a.neighbourhood || a.city_district || "";
+          const city = a.city || a.town || a.village || "";
+          const parts = [road ? `${road}${houseNum}` : "", suburb, city].filter(Boolean);
+          resolvedAddress = parts.length > 0 ? parts.join(", ") : (data.display_name ? data.display_name.split(",").slice(0, 3).join(",") : "");
+        }
+      } catch (_) {
+        // Si falla la geocodificación inversa, mantenemos coordenadas para calcular distancia
+      }
+
+      if (resolvedAddress && addrInp && !addrInp.value.trim()) {
+        addrInp.value = resolvedAddress;
+      }
+      if (refInp && !refInp.value.trim()) {
+        refInp.value = `GPS (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`;
+      }
+
+      refreshShippingEstimateUI();
+      updateOrderCompletionProgress();
+      renderCartTotalsOnly();
+
+      if (statusEl) {
+        statusEl.textContent = resolvedAddress
+          ? `Ubicación lista (~${estimatedDistanceKm.toFixed(1)} km)`
+          : `Coordenadas listas (~${estimatedDistanceKm.toFixed(1)} km)`;
+      }
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = "📍 Ubicación actualizada";
+      }
+    },
+    (err) => {
+      let msg = "No se pudo obtener ubicación; escribe tu dirección.";
+      if (err && err.code === 1) {
+        msg = "Permiso denegado; escribe tu calle y número.";
+      }
+      if (statusEl) statusEl.textContent = msg;
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = "📍 Usar mi ubicación actual";
+      }
+    },
+    { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+  );
+}
+
+function updateOrderCompletionProgress() {
+  const nameInp = document.getElementById("customerName");
+  const deliveryEl = document.getElementById("deliveryType");
+  const addrInp = document.getElementById("customerAddress");
+  const refInp = document.getElementById("customerReference");
+  const timeInp = document.getElementById("pickupSpecificTime");
+  const cashInp = document.getElementById("cashWithAmount");
+  const pmEl = document.getElementById("paymentMethod");
+
+  const isDelivery = deliveryEl ? deliveryEl.value === "Servicio a domicilio" : false;
+  const hasName = Boolean(nameInp && nameInp.value.trim().length > 0);
+  const hasAddress = Boolean(addrInp && addrInp.value.trim().length > 0);
+  const hasRef = Boolean(refInp && refInp.value.trim().length > 0);
+  const hasTimeOrAsap = isDelivery
+    ? true
+    : (pickupTimingMode === "asap" || Boolean(timeInp && timeInp.value.trim().length > 0));
+  const hasCashOrOther = (pmEl && pmEl.value !== "Efectivo") || Boolean(cashInp && cashInp.value.trim().length > 0);
+
+  let completed = 0;
+  let totalChecks = 3;
+  if (hasName) completed += 1;
+  if (hasTimeOrAsap) completed += 1;
+  if (hasCashOrOther) completed += 1;
+
+  if (isDelivery) {
+    totalChecks += 2;
+    if (hasAddress) completed += 1;
+    if (hasRef) completed += 1;
+  }
+
+  const pct = Math.round((completed / totalChecks) * 100);
+  const labelEl = document.getElementById("orderProgressLabel");
+  const stepsEl = document.getElementById("orderProgressSteps");
+  const fillEl = document.getElementById("orderProgressFill");
+  const trackEl = document.getElementById("orderProgressBarTrack");
+  const hintEl = document.getElementById("orderProgressHint");
+
+  if (labelEl) labelEl.textContent = `Completado de datos: ${pct}%`;
+  if (stepsEl) stepsEl.textContent = `${completed}/${totalChecks} campos`;
+  if (fillEl) {
+    fillEl.style.width = `${pct}%`;
+    fillEl.classList.toggle("complete", pct === 100);
+  }
+  if (trackEl) trackEl.setAttribute("aria-valuenow", String(pct));
+
+  if (hintEl) {
+    if (pct === 100) {
+      hintEl.textContent = "¡Datos completos! Ya puedes enviar tu pedido por WhatsApp.";
+    } else if (!hasName) {
+      hintEl.textContent = "Escribe tu nombre completo para continuar.";
+    } else if (isDelivery && !hasAddress) {
+      hintEl.textContent = "Usa tu ubicación o escribe tu dirección completa de entrega.";
+    } else if (!isDelivery && pickupTimingMode === "scheduled" && !hasTimeOrAsap) {
+      hintEl.textContent = "Elige la hora en que pasarás a recoger tu pedido.";
+    } else {
+      hintEl.textContent = "Revisa forma de pago o referencia para completar el 100%.";
+    }
+  }
+}
+
+function onOrderFormFieldInput() {
+  clearOrderValidationError();
+  refreshShippingEstimateUI();
+  updateOrderCompletionProgress();
+  renderCartTotalsOnly();
+}
+
 function syncDeliveryPaymentAndPickupUI() {
   const deliveryEl = document.getElementById("deliveryType");
   const pmEl = document.getElementById("paymentMethod");
   const cardOpt = pmEl ? pmEl.querySelector('option[value="Tarjeta"]') : null;
   const hintEl = document.getElementById("paymentRuleHint");
   const pickupBox = document.getElementById("pickupTimingBox");
+  const deliveryBox = document.getElementById("deliveryLocationBox");
   if (!deliveryEl) return;
 
   const isDelivery = deliveryEl.value === "Servicio a domicilio";
   if (pickupBox) {
     pickupBox.style.display = isDelivery ? "none" : "block";
+  }
+  if (deliveryBox) {
+    deliveryBox.style.display = isDelivery ? "flex" : "none";
   }
 
   if (cardOpt) {
@@ -1411,23 +1301,26 @@ function syncDeliveryPaymentAndPickupUI() {
       ? "A domicilio: solo Efectivo o Transferencia (repartidores no llevan terminal)."
       : "En sucursal: Efectivo, Tarjeta (terminal) o Transferencia.";
   }
+
+  refreshShippingEstimateUI();
+  updateOrderCompletionProgress();
 }
 
 function onDeliveryTypeChange() {
   toggleAddressField();
   syncDeliveryPaymentAndPickupUI();
   toggleCashChangeField();
-  renderDeliveryFeeUI();
-  renderCart();
-  updateCheckoutProgressBar();
+  renderCartTotalsOnly();
   clearOrderValidationError();
 }
 
 function toggleAddressField() {
   const type = document.getElementById("deliveryType").value;
   const isDelivery = type === "Servicio a domicilio";
+  const deliveryBox = document.getElementById("deliveryLocationBox");
   const addrInput = document.getElementById("customerAddress");
   const refInput = document.getElementById("customerReference");
+  if (deliveryBox) deliveryBox.style.display = isDelivery ? "flex" : "none";
   if (addrInput) addrInput.style.display = isDelivery ? "block" : "none";
   if (refInput) refInput.style.display = isDelivery ? "block" : "none";
 }
@@ -1441,7 +1334,6 @@ function toggleCashChangeField() {
   const isCash = pmEl.value === "Efectivo";
   cashBox.style.display = isCash ? "block" : "none";
   if (!isCash && cashInp) cashInp.value = "";
-  updateCheckoutProgressBar();
 }
 
 function showOrderValidationError(msg, focusEl) {
@@ -1474,15 +1366,10 @@ function getCartTotalsBreakdown() {
       mainSubtotal += line;
     }
   });
-  const isDelivery = document.getElementById("deliveryType")?.value === "Servicio a domicilio";
-  const deliveryFee = isDelivery && cart.length > 0 && deliveryEstimateState.distanceKm !== null
-    ? deliveryEstimateState.fee
-    : 0;
   return {
     mainSubtotal,
     extrasSubtotal,
-    deliveryFee,
-    grandTotal: mainSubtotal + extrasSubtotal + deliveryFee
+    grandTotal: mainSubtotal + extrasSubtotal
   };
 }
 
@@ -1495,17 +1382,20 @@ function renderCart() {
 
   const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
   const totalLines = cart.length;
-  renderDeliveryFeeUI();
-  const { mainSubtotal, extrasSubtotal, deliveryFee, grandTotal } = getCartTotalsBreakdown();
+  const { mainSubtotal, extrasSubtotal, grandTotal } = getCartTotalsBreakdown();
+  const deliveryEl = document.getElementById("deliveryType");
+  const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
+  refreshShippingEstimateUI();
+  const shippingPart = isDelivery && cart.length > 0 ? estimatedShippingFee : 0;
+  const estimatedGrandTotal = grandTotal + shippingPart;
   const conceptsEl = document.getElementById("cartConceptsSummary");
-  const feeRowEl = document.getElementById("cartDeliveryFeeRow");
-  const feeDispEl = document.getElementById("cartDeliveryFeeDisplay");
+  const totalLabelEl = document.getElementById("cartTotalLabel");
 
   countEl.textContent = totalItems;
-  totalEl.textContent = `$${grandTotal.toFixed(2)}`;
-  if (feeRowEl) feeRowEl.style.display = deliveryFee > 0 ? "flex" : "none";
-  if (feeDispEl) feeDispEl.textContent = `$${deliveryFee.toFixed(2)}`;
-  updateCheckoutProgressBar();
+  totalEl.textContent = shippingPart > 0 ? `~$${estimatedGrandTotal.toFixed(2)}` : `$${grandTotal.toFixed(2)}`;
+  if (totalLabelEl) {
+    totalLabelEl.textContent = shippingPart > 0 ? "Total ref. (c/envío):" : "Total estimado:";
+  }
   if (conceptsEl) {
     conceptsEl.textContent = `${totalLines} ${totalLines === 1 ? "renglón" : "renglones"} · ${totalItems} ${totalItems === 1 ? "ud" : "uds"}`;
   }
@@ -1615,7 +1505,7 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const now = new Date();
   const timeStamp = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
   const totalUnits = cart.reduce((acc, item) => acc + item.qty, 0);
-  const { deliveryFee, grandTotal } = getCartTotalsBreakdown();
+  const { grandTotal } = getCartTotalsBreakdown();
 
   const alaCartaItems = cart.filter(i => i.source === "ala-carta");
   const promoItems = cart.filter(i => i.source === "promo");
@@ -1628,10 +1518,6 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
     if (address) message += `: ${address}`;
     message += `\n`;
     if (reference) message += `🧭 Ref: ${reference}\n`;
-    if (deliveryEstimateState.distanceKm !== null && deliveryEstimateState.billingKm !== null) {
-      const wLabel = weatherConditionMode === "rain" ? "Lluvia/piso mojado (+$10)" : "Clima normal";
-      message += `📏 ~${deliveryEstimateState.distanceKm} km (tramo ${deliveryEstimateState.billingKm} km) · ${wLabel} · Envío ref: $${deliveryFee.toFixed(2)}\n`;
-    }
   } else {
     const pickupText = pickupTimingMode === "scheduled" && specificTime
       ? `🕒 Hora: ${specificTime}`
@@ -1659,7 +1545,14 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   }
 
   message += `\n📦 ${cart.length} renglón(es) · ${totalUnits} ud(s)\n`;
-  message += `💰 *PRECIO FINAL: $${grandTotal.toFixed(2)}*`;
+  if (isDelivery) {
+    const shipCalc = computeReferentialShipping(address, estimatedDistanceKm);
+    const totalWithShip = grandTotal + shipCalc.fee;
+    message += `🛵 Envío ref: ~$${shipCalc.fee.toFixed(2)}${shipCalc.distanceKm !== null ? ` (~${shipCalc.distanceKm.toFixed(1)} km)` : ""}\n`;
+    message += `💰 *SUBTOTAL: $${grandTotal.toFixed(2)} · REF C/ENVÍO: ~$${totalWithShip.toFixed(2)}*`;
+  } else {
+    message += `💰 *PRECIO FINAL: $${grandTotal.toFixed(2)}*`;
+  }
   if (notes) {
     message += `\n📝 Nota: ${notes}`;
   }

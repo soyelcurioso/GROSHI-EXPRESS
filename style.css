@@ -2478,15 +2478,15 @@ h1, h2, h3, .promo-title, .accordion-header {
 /* ==========================================
    V25: BARRA DE PROGRESO, UBICACIÓN Y ENVÍO REFERENCIAL
    ========================================== */
-.checkout-progress-box {
+.order-progress-card {
   background: var(--bg-card);
-  border: 1px solid rgba(232, 196, 136, 0.35);
+  border: 1px solid rgba(232, 196, 136, 0.45);
   border-radius: 10px;
-  padding: 8px 10px;
+  padding: 9px 11px;
   margin-bottom: 10px;
 }
 
-.checkout-progress-header {
+.order-progress-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -2494,88 +2494,74 @@ h1, h2, h3, .promo-title, .accordion-header {
   margin-bottom: 6px;
 }
 
-.checkout-progress-title {
-  font-size: 0.78rem;
+.order-progress-title {
+  font-size: 0.8rem;
   font-weight: 800;
   color: var(--gold-soft);
 }
 
-.checkout-progress-hint {
+.order-progress-steps {
   font-size: 0.72rem;
+  font-weight: 700;
   color: var(--text-muted);
 }
 
-.checkout-progress-track {
+.order-progress-track {
   width: 100%;
-  height: 7px;
+  height: 8px;
   background: #14090b;
   border-radius: 99px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
-  margin-bottom: 6px;
 }
 
-.checkout-progress-fill {
+.order-progress-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--accent-red) 0%, var(--gold-soft) 100%);
   border-radius: 99px;
-  transition: width 0.25s ease;
+  transition: width 0.25s ease, background 0.25s ease;
 }
 
-.checkout-progress-fill.complete {
+.order-progress-fill.complete {
   background: linear-gradient(90deg, #1f7a3e 0%, var(--green-fresh) 100%);
 }
 
-.checkout-checklist-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.progress-step-pill {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 99px;
-  background: #160b0d;
-  border: 1px solid var(--border-subtle);
+.order-progress-hint {
+  font-size: 0.72rem;
   color: var(--text-muted);
+  margin-top: 6px;
+  line-height: 1.3;
 }
 
-.progress-step-pill.done {
-  background: rgba(140, 224, 155, 0.14);
-  border-color: rgba(140, 224, 155, 0.5);
-  color: var(--green-fresh);
-}
-
-.delivery-geo-box {
-  background: var(--bg-card);
-  border: 1px dashed rgba(232, 196, 136, 0.5);
-  border-radius: 10px;
-  padding: 9px 10px;
+.delivery-location-box {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 9px;
 }
 
-.delivery-geo-top {
+.geo-action-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .btn-geo-locate {
   background: rgba(232, 196, 136, 0.14);
   color: var(--gold-soft);
-  border: 1px solid var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.55);
   border-radius: 8px;
   padding: 6px 10px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
   min-height: 34px;
-  transition: all 0.15s ease;
+  transition: all 0.16s ease;
 }
 
 .btn-geo-locate:hover:not(:disabled) {
@@ -2583,90 +2569,46 @@ h1, h2, h3, .promo-title, .accordion-header {
   color: #150b0c;
 }
 
-.delivery-geo-badge {
-  font-size: 0.74rem;
-  font-weight: 800;
-  color: var(--green-fresh);
-  background: rgba(140, 224, 155, 0.12);
-  border: 1px solid rgba(140, 224, 155, 0.35);
-  padding: 2px 8px;
-  border-radius: 99px;
-  white-space: nowrap;
+.btn-geo-locate:disabled {
+  opacity: 0.7;
+  cursor: wait;
 }
 
-.delivery-geo-status {
-  font-size: 0.73rem;
+.geo-status-text {
+  font-size: 0.7rem;
   color: var(--text-muted);
-  line-height: 1.35;
+  flex: 1;
+  min-width: 120px;
 }
 
-.delivery-fee-preview {
+.shipping-estimate-card {
+  background: #160b0d;
+  border: 1px dashed rgba(232, 196, 136, 0.45);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+
+.shipping-est-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.78rem;
-  color: var(--gold-soft);
-  padding-top: 4px;
-  border-top: 1px solid var(--border-subtle);
+  gap: 6px;
+  margin-bottom: 2px;
 }
 
-.delivery-fee-summary-row {
-  font-size: 0.92rem !important;
-  margin-bottom: 6px !important;
-  color: var(--text-muted);
-}
-
-.delivery-fee-summary-row strong {
-  font-size: 1rem !important;
-  color: var(--gold-soft) !important;
-}
-
-/* ==========================================
-   V26: SELECTOR DE CLIMA / PISO MOJADO (+$10 MXN)
-   ========================================== */
-.weather-condition-box {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding-top: 2px;
-}
-
-.weather-condition-label {
+.shipping-est-badge {
   font-size: 0.74rem;
   font-weight: 700;
   color: var(--gold-soft);
 }
 
-.weather-toggle-bar {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+.shipping-est-top strong {
+  font-size: 0.82rem;
+  color: var(--green-fresh);
 }
 
-.weather-mode-btn {
-  min-height: 36px;
-  background: #160b0d;
+.shipping-estimate-card p {
+  font-size: 0.7rem;
   color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 5px 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  transition: all 0.16s ease;
-}
-
-.weather-mode-btn:hover {
-  border-color: var(--gold-soft);
-  color: #fff;
-}
-
-.weather-mode-btn.active {
-  background: linear-gradient(135deg, var(--accent-red) 0%, #8f1221 100%);
-  border-color: var(--gold-soft);
-  color: #fff;
+  line-height: 1.3;
 }
