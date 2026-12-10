@@ -86,14 +86,14 @@ const MENU_CATEGORIES = [
     id: "entradas",
     title: "Entradas",
     items: [
-      { name: "Rollito primavera", price: 120, piecePrice: 30, desc: "4 piezas · $30.00 pza" },
-      { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
-      { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
-      { name: "Kushiagues de plátano", price: 112, piecePrice: 30, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
-      { name: "Kushiagues de plátano con queso gouda", price: 140, piecePrice: 35, desc: "Brochetas empanizadas de plátano con queso gouda · 4 piezas · $35.00 pza" },
-      { name: "Kushiagues de Pollo", price: 140, piecePrice: 35, desc: "Brochetas empanizadas de pollo · 4 piezas · $35.00 pza" },
-      { name: "Yakitori de Pollo", price: 50, piecePrice: 50, desc: "Brocheta asada de pollo al estilo japonés · por pieza" },
-      { name: "Yakitori de Filete de res", price: 57, piecePrice: 57, desc: "Brocheta asada de filete de res al estilo japonés · por pieza" }
+      { name: "Rollito primavera", price: 120, piecePrice: 30, packQty: 4, desc: "4 piezas · $30.00 pza" },
+      { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, packQty: 4, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
+      { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, packQty: 4, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
+      { name: "Kushiagues de plátano", price: 112, piecePrice: 30, packQty: 4, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
+      { name: "Kushiagues de plátano con queso gouda", price: 140, piecePrice: 35, packQty: 4, desc: "Brochetas empanizadas de plátano con queso gouda · 4 piezas · $35.00 pza" },
+      { name: "Kushiagues de Pollo", price: 140, piecePrice: 35, packQty: 4, desc: "Brochetas empanizadas de pollo · 4 piezas · $35.00 pza" },
+      { name: "Yakitori de Pollo", price: 50, piecePrice: 50, packQty: 1, desc: "Brocheta asada de pollo al estilo japonés · por pieza" },
+      { name: "Yakitori de Filete de res", price: 57, piecePrice: 57, packQty: 1, desc: "Brocheta asada de filete de res al estilo japonés · por pieza" }
     ]
   },
   {
@@ -445,9 +445,14 @@ function adjustPieceQty(key, delta, piecePrice) {
   }
 }
 
+function addExactPiecesToCart(qtyToAdd, name, piecePrice, categoryTitle) {
+  const qty = Math.max(1, Number(qtyToAdd) || 1);
+  addToCart(name, piecePrice, `${categoryTitle} · Por pieza ($${piecePrice.toFixed(2)} c/u)`, qty, "ala-carta");
+}
+
 function addPiecesToCart(key, name, piecePrice, categoryTitle) {
   const qty = pieceSelections[key] || 1;
-  addToCart(name, piecePrice, `${categoryTitle} · Por pieza ($${piecePrice.toFixed(2)} c/u)`, qty, "ala-carta");
+  addExactPiecesToCart(qty, name, piecePrice, categoryTitle);
 }
 
 // ==========================================
@@ -569,9 +574,27 @@ function renderMenuAccordions() {
 
         let pieceHTML = "";
         if (hasPiecePrice) {
+          const packQty = typeof item.packQty === "number" && item.packQty > 1 ? item.packQty : 1;
+          const packTotal = packQty > 1 ? (typeof item.price === "number" ? item.price : packQty * item.piecePrice) : item.piecePrice;
+          const quickButtonsHTML = packQty > 1
+            ? `
+              <div class="quick-pack-row">
+                <span class="piece-label">Atajo rápido:</span>
+                <button type="button" class="btn-quick-pack primary-pack" onclick="addExactPiecesToCart(${packQty}, '${safeName}', ${item.piecePrice}, '${cat.title}')">+ Orden (${packQty} pzs) · $${packTotal.toFixed(2)}</button>
+                <button type="button" class="btn-quick-pack" onclick="addExactPiecesToCart(1, '${safeName}', ${item.piecePrice}, '${cat.title}')">+ 1 pza · $${item.piecePrice.toFixed(2)}</button>
+              </div>
+            `
+            : `
+              <div class="quick-pack-row">
+                <span class="piece-label">Atajo rápido:</span>
+                <button type="button" class="btn-quick-pack primary-pack" onclick="addExactPiecesToCart(1, '${safeName}', ${item.piecePrice}, '${cat.title}')">+ 1 pza · $${item.piecePrice.toFixed(2)}</button>
+              </div>
+            `;
+
           pieceHTML = `
+            ${quickButtonsHTML}
             <div class="piece-controls">
-              <span class="piece-label">Ordenar por pieza ($${item.piecePrice.toFixed(2)} c/u):</span>
+              <span class="piece-label">Otra cantidad ($${item.piecePrice.toFixed(2)} c/u):</span>
               <div class="piece-qty-box">
                 <button type="button" class="piece-btn" onclick="adjustPieceQty('${key}', -1, ${item.piecePrice})">-</button>
                 <span class="piece-val" id="piece-val-${key}">${initialPieces}</span>

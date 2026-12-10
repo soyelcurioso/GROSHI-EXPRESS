@@ -1487,3 +1487,40 @@ h1, h2, h3, .promo-title, .accordion-header {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* BOTONES DINÁMICOS DE ORDEN RÁPIDA EN ENTRADAS */
+.quick-pack-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-quick-pack {
+  background: var(--bg-card);
+  color: var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.55);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.btn-quick-pack:hover {
+  background: rgba(232, 196, 136, 0.16);
+  border-color: var(--gold-soft);
+  color: #fff;
+}
+
+.btn-quick-pack.primary-pack {
+  background: rgba(200, 30, 50, 0.22);
+  border-color: var(--accent-red);
+  color: #fff;
+}
+
+.btn-quick-pack.primary-pack:hover {
+  background: var(--accent-red);
+}
