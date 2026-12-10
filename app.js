@@ -863,6 +863,106 @@ function updateMenuInCartBadges() {
   });
 }
 
+
+function normalizeSearchText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function clearMenuSearch() {
+  const inp = document.getElementById("menuSearchInput");
+  if (inp) {
+    inp.value = "";
+    inp.focus();
+  }
+  filterMenuItems("");
+}
+
+function filterMenuItems(rawQuery) {
+  const q = normalizeSearchText(rawQuery);
+  const clearBtn = document.getElementById("btnClearMenuSearch");
+  const statusEl = document.getElementById("menuSearchStatus");
+  const container = document.getElementById("menu-accordions");
+  if (!container) return;
+
+  if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
+
+  const accordions = Array.from(container.querySelectorAll(".accordion-item"));
+  if (!q) {
+    accordions.forEach((acc, idx) => {
+      acc.style.display = "";
+      const isFirst = acc.id === "acc-entradas" || idx === 0;
+      acc.classList.toggle("open", isFirst);
+      const arrow = acc.querySelector(".arrow");
+      if (arrow) arrow.textContent = isFirst ? "▲" : "▼";
+      acc.querySelectorAll(".item-card").forEach(card => { card.style.display = ""; });
+      acc.querySelectorAll(".category-badge").forEach(b => { b.style.display = ""; });
+    });
+    if (statusEl) {
+      statusEl.style.display = "none";
+      statusEl.textContent = "";
+    }
+    return;
+  }
+
+  let totalMatches = 0;
+
+  accordions.forEach(acc => {
+    const headerTitle = normalizeSearchText(acc.querySelector(".accordion-header span")?.textContent || "");
+    const headerMatches = headerTitle.includes(q);
+    const cards = Array.from(acc.querySelectorAll(".item-card"));
+    let sectionMatches = 0;
+
+    cards.forEach(card => {
+      const cardText = normalizeSearchText(card.textContent);
+      const match = headerMatches || cardText.includes(q);
+      card.style.display = match ? "" : "none";
+      if (match) {
+        sectionMatches++;
+        totalMatches++;
+      }
+    });
+
+    if (acc.id === "acc-rollos") {
+      const listEl = document.getElementById("menu-rolls-list");
+      if (listEl) {
+        let currentBadge = null;
+        let badgeVisibleCount = 0;
+        Array.from(listEl.children).forEach(child => {
+          if (child.classList.contains("category-badge")) {
+            if (currentBadge) {
+              currentBadge.style.display = badgeVisibleCount > 0 ? "" : "none";
+            }
+            currentBadge = child;
+            badgeVisibleCount = 0;
+          } else if (child.classList.contains("item-card") && child.style.display !== "none") {
+            badgeVisibleCount++;
+          }
+        });
+        if (currentBadge) {
+          currentBadge.style.display = badgeVisibleCount > 0 ? "" : "none";
+        }
+      }
+    }
+
+    const hasMatches = sectionMatches > 0;
+    acc.style.display = hasMatches ? "" : "none";
+    acc.classList.toggle("open", hasMatches);
+    const arrow = acc.querySelector(".arrow");
+    if (arrow) arrow.textContent = hasMatches ? "▲" : "▼";
+  });
+
+  if (statusEl) {
+    statusEl.style.display = "block";
+    statusEl.textContent = totalMatches > 0
+      ? `Mostrando ${totalMatches} ${totalMatches === 1 ? "coincidencia" : "coincidencias"} para "${rawQuery.trim()}"`
+      : `Sin resultados para "${rawQuery.trim()}". Prueba con otro platillo o ingrediente.`;
+  }
+}
+
 function collapseAllAccordions(containerId) {
   const root = document.getElementById(containerId);
   if (!root) return;
@@ -1119,6 +1219,69 @@ function toggleAddressField() {
   updateEstimatedTimeUI();
 }
 
+
+function computeCashChangeInfo(rawCashStr, grandTotal) {
+  const cleaned = String(rawCashStr || "").trim();
+  if (!cleaned) return null;
+  if (/exact/i.test(cleaned)) {
+    return { type: "exact", label: "Pago exacto ($0.00 de cambio)", posTag: "pago exacto" };
+  }
+  const numMatch = cleaned.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+  if (!numMatch) return null;
+  const tendered = parseFloat(numMatch[1]);
+  if (isNaN(tendered) || tendered <= 0) return null;
+
+  if (tendered < grandTotal) {
+    const missing = grandTotal - tendered;
+    return {
+      type: "short",
+      tendered,
+      diff: missing,
+      label: `⚠️ El monto ($${tendered.toFixed(2)}) es menor al total (faltan $${missing.toFixed(2)})`,
+      posTag: `billete: $${tendered.toFixed(2)}`
+    };
+  }
+  const change = tendered - grandTotal;
+  return {
+    type: "ok",
+    tendered,
+    diff: change,
+    label: `💵 Cambio a entregar: $${change.toFixed(2)}`,
+    posTag: `billete: $${tendered.toFixed(2)} · cambio: $${change.toFixed(2)}`
+  };
+}
+
+function updateCashChangePreview() {
+  const previewEl = document.getElementById("cashChangePreview");
+  const cashInp = document.getElementById("cashWithAmount");
+  const pmEl = document.getElementById("paymentMethod");
+  if (!previewEl || !cashInp || !pmEl) return;
+
+  if (pmEl.value !== "Efectivo") {
+    previewEl.style.display = "none";
+    previewEl.textContent = "";
+    return;
+  }
+
+  const { grandTotal } = getCartTotalsBreakdown();
+  if (grandTotal <= 0) {
+    previewEl.style.display = "none";
+    previewEl.textContent = "";
+    return;
+  }
+
+  const info = computeCashChangeInfo(cashInp.value, grandTotal);
+  if (!info) {
+    previewEl.style.display = "none";
+    previewEl.textContent = "";
+    return;
+  }
+
+  previewEl.style.display = "block";
+  previewEl.className = `cash-change-preview ${info.type === "short" ? "is-short" : "is-ok"}`;
+  previewEl.textContent = info.label;
+}
+
 function toggleCashChangeField() {
   syncPaymentMethodForDelivery();
   const pmEl = document.getElementById("paymentMethod");
@@ -1128,6 +1291,7 @@ function toggleCashChangeField() {
   const isCash = pmEl.value === "Efectivo";
   cashBox.style.display = isCash ? "block" : "none";
   if (!isCash && cashInp) cashInp.value = "";
+  updateCashChangePreview();
 }
 
 function showOrderValidationError(msg, focusEl) {
@@ -1187,6 +1351,7 @@ function renderCart() {
   if (subItemsEl) subItemsEl.textContent = `$${mainSubtotal.toFixed(2)}`;
   if (subExtrasEl) subExtrasEl.textContent = `$${extrasSubtotal.toFixed(2)}`;
   updateEstimatedTimeUI();
+  updateCashChangePreview();
 
   updateMenuInCartBadges();
 
@@ -1380,6 +1545,17 @@ function testPickupVibrationAlert() {
   );
 }
 
+function extendPickupReadyTime(extraMinutes = 5) {
+  if (!activePickupOrder || activePickupOrder.status === "delivered") return;
+  const baseTs = Math.max(Date.now(), activePickupOrder.targetReadyAt || Date.now());
+  activePickupOrder.targetReadyAt = baseTs + extraMinutes * 60 * 1000;
+  activePickupOrder.status = "preparing";
+  activePickupOrder.readyNotified = false;
+  saveActivePickupState();
+  ensurePickupCountdownLoop();
+  renderActivePickupTracker();
+}
+
 function markPickupOrderReadyNow() {
   if (!activePickupOrder || activePickupOrder.status === "delivered") return;
   activePickupOrder.status = "ready";
@@ -1507,11 +1683,33 @@ function renderActivePickupTracker() {
   let statusPillHTML = "";
   let bodyContentHTML = "";
 
+  const isStep2Active = ord.status === "preparing";
+  const isStep3Done = ord.status === "ready" || ord.status === "delivered";
+  const stepperHTML = `
+    <div class="beeper-stepper" aria-label="Progreso del pedido">
+      <div class="beeper-step done">
+        <span class="step-dot">✓</span>
+        <span class="step-lbl">Enviado</span>
+      </div>
+      <div class="beeper-step-line ${isStep2Active || isStep3Done ? "filled" : ""}"></div>
+      <div class="beeper-step ${isStep3Done ? "done" : "current"}">
+        <span class="step-dot">${isStep3Done ? "✓" : "2"}</span>
+        <span class="step-lbl">Preparando</span>
+      </div>
+      <div class="beeper-step-line ${isStep3Done ? "filled" : ""}"></div>
+      <div class="beeper-step ${isStep3Done ? "done" : ""}">
+        <span class="step-dot">${isStep3Done ? "✓" : "3"}</span>
+        <span class="step-lbl">Listo</span>
+      </div>
+    </div>
+  `;
+
   if (ord.status === "delivered") {
     statusPillHTML = `<span class="beeper-status-pill delivered">✅ Pedido entregado</span>`;
     bodyContentHTML = `
+      ${stepperHTML}
       <p class="beeper-desc">
-        Orden <strong>${ord.folio}</strong> a nombre de <strong>${ord.customerName || "Cliente"}</strong> marcada como <strong>entregada</strong>${ord.deliveredAt ? ` a las ${ord.deliveredAt}` : ""}. ¡Gracias por tu preferencia!
+        Orden <strong>${ord.folio}</strong> a nombre de <strong>${ord.customerName || "Cliente"}</strong> marcada como <strong>entregada</strong>${ord.deliveredAt ? ` a las ${ord.deliveredAt}` : ""}. ¡Buen provecho y gracias por tu preferencia!
       </p>
       <div class="beeper-actions-row">
         <button type="button" class="btn-beeper-dismiss" onclick="dismissDeliveredTracker()">Cerrar aviso</button>
@@ -1520,16 +1718,18 @@ function renderActivePickupTracker() {
   } else if (ord.status === "ready") {
     statusPillHTML = `<span class="beeper-status-pill ready">🔔 ¡Listo para recoger!</span>`;
     bodyContentHTML = `
+      ${stepperHTML}
       <p class="beeper-desc">
-        <strong>${ord.customerName || "Tu orden"}</strong> (${ord.folio} · $${Number(ord.totalAmount || 0).toFixed(2)}) ya debe estar listo en sucursal Plaza Lecaroz.
+        <strong>${ord.customerName || "Tu orden"}</strong> (${ord.folio} · $${Number(ord.totalAmount || 0).toFixed(2)}) ya está lista en sucursal Plaza Lecaroz.
       </p>
       <div class="beeper-actions-row">
         <button type="button" class="btn-beeper-vibrate" onclick="testPickupVibrationAlert()">📳 Vibrar aviso</button>
+        <button type="button" class="btn-beeper-ready-sim" onclick="extendPickupReadyTime(5)">+5 min</button>
         <button type="button" class="btn-beeper-delivered" onclick="markPickupOrderDelivered()">✅ Pedido entregado</button>
       </div>
     `;
   } else {
-    statusPillHTML = `<span class="beeper-status-pill preparing">⏳ En preparación · ${formatRemainingCountdown(remainingMs)}</span>`;
+    statusPillHTML = `<span class="beeper-status-pill preparing">⏳ Preparando · ${formatRemainingCountdown(remainingMs)}</span>`;
 
     let notifyControlHTML = "";
     if (ord.notifyEnabled) {
@@ -1550,11 +1750,13 @@ function renderActivePickupTracker() {
     }
 
     bodyContentHTML = `
+      ${stepperHTML}
       <p class="beeper-desc">
         <strong>${ord.customerName || "Cliente"}</strong> · ${ord.timingLabel} · Total <strong>$${Number(ord.totalAmount || 0).toFixed(2)}</strong>
       </p>
       <div class="beeper-notify-bar">${notifyControlHTML}</div>
       <div class="beeper-actions-row">
+        <button type="button" class="btn-beeper-ready-sim" onclick="extendPickupReadyTime(5)">+5 min</button>
         <button type="button" class="btn-beeper-ready-sim" onclick="markPickupOrderReadyNow()">🍣 Ya está listo</button>
         <button type="button" class="btn-beeper-delivered" onclick="markPickupOrderDelivered()">✅ Pedido entregado</button>
       </div>
@@ -1657,7 +1859,11 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
     message += `🏪 Recoger · ${timingText}\n`;
   }
 
-  message += `💳 ${paymentMethod}${paymentMethod === "Efectivo" && cashWith ? ` (billete: ${cashWith})` : ""}\n`;
+  const cashInfo = paymentMethod === "Efectivo" ? computeCashChangeInfo(cashWith, grandTotal) : null;
+  const cashSuffix = paymentMethod === "Efectivo" && cashWith
+    ? ` (${cashInfo ? cashInfo.posTag : `billete: ${cashWith}`})`
+    : "";
+  message += `💳 ${paymentMethod}${cashSuffix}\n`;
 
   if (alaCartaItems.length > 0) {
     message += `\n*Carta:*\n`;

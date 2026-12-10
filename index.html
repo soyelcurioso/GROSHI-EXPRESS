@@ -157,6 +157,21 @@
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
       <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
+      <div class="menu-search-bar-wrap">
+        <div class="menu-search-input-box">
+          <span class="menu-search-icon" aria-hidden="true">🔍</span>
+          <input
+            type="search"
+            id="menuSearchInput"
+            class="menu-search-input"
+            placeholder="Buscar platillo o ingrediente (ej. camarón, salmón, yakimeshi, charola...)"
+            oninput="filterMenuItems(this.value)"
+            autocomplete="off"
+          />
+          <button type="button" id="btnClearMenuSearch" class="btn-clear-search" style="display:none;" onclick="clearMenuSearch()" aria-label="Limpiar búsqueda">✕</button>
+        </div>
+        <div id="menuSearchStatus" class="menu-search-status" style="display:none;"></div>
+      </div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>
 
@@ -327,7 +342,8 @@
         </div>
 
         <div id="cashChangeBox">
-          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" oninput="updateCashChangePreview()" />
+          <div id="cashChangePreview" class="cash-change-preview" style="display:none;"></div>
         </div>
 
         <div id="alaCartaNoteBox" style="display:none;">
