@@ -61,7 +61,7 @@ const COCA_FAMILY_FLAVORS = [
   "Fanta",
   "Sprite",
   "Mundet",
-  "Agua Ciel Mineralizada"
+  "Delaware Punch"
 ];
 
 const FUZE_TEA_FLAVORS = [
@@ -259,7 +259,7 @@ const MENU_CATEGORIES = [
   {
     id: "bebidas",
     title: "Bebidas",
-    note: "Todo en lata 355ml familia Coca-Cola, excepto Agua 600ml y Fuze Tea.",
+    note: "Refrescos en lata 355ml familia Coca-Cola, además de Fuze Tea, Ciel Mineralizada y Agua 600ml.",
     items: [
       {
         name: "Refresco Lata 355ml (Familia Coca-Cola)",
@@ -267,6 +267,11 @@ const MENU_CATEGORIES = [
         flavors: COCA_FAMILY_FLAVORS,
         flavorLabel: "Elige el sabor (355ml):",
         desc: "Lata 355ml familia Coca-Cola · Elige tu sabor"
+      },
+      {
+        name: "Ciel Mineralizada",
+        price: 39,
+        desc: "Agua mineralizada · 355ml"
       },
       {
         name: "Fuze Tea",
@@ -321,10 +326,18 @@ function addRollFromWidget(widgetPrefix, rollIndex, price, category, source = "a
     const sel = document.getElementById(`roll-choice-${widgetPrefix}-${rollIndex}`);
     preselectedProtein = sel ? sel.value : optConfig.choices[0];
   }
+  if (source === "promo") {
+    const displayName = preselectedProtein ? `${roll.name} (${preselectedProtein})` : roll.name;
+    const isBreaded = category === "Empanizados";
+    const toppingNote = isBreaded ? " · Incluye topping aparte sin costo" : "";
+    addToCart(displayName, price, `Rollo en promoción · ${category}${toppingNote}`, 1, "promo");
+    return;
+  }
   openRollCustomModal(rollIndex, preselectedProtein, source);
 }
 
-function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBuy: true }) {
+function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBuy: true, source: "ala-carta" }) {
+  const widgetSource = options.source || "ala-carta";
   const pillsContainer = document.getElementById(pillsContainerId);
   const listContainer = document.getElementById(listContainerId);
   let selectedCat = "Todas";
@@ -385,7 +398,7 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
           ? `
             <div class="item-actions">
               <span class="item-price">$${roll.price}</span>
-              <button type="button" class="btn-add" onclick="addRollFromWidget('${listContainerId}', ${globalIdx}, ${roll.price}, '${roll.category.replace(/'/g, "\'")}', 'ala-carta')">+ Agregar</button>
+              <button type="button" class="btn-add" onclick="addRollFromWidget('${listContainerId}', ${globalIdx}, ${roll.price}, '${roll.category.replace(/'/g, "\'")}', '${widgetSource}')">+ Agregar</button>
             </div>
           `
           : "";
@@ -870,6 +883,67 @@ function populateMixPackageRolls() {
   syncMixPackageChoice();
 }
 
+function populateInlinePromo2x170Rolls() {
+  const sel1 = document.getElementById("inlinePromoRoll1");
+  const sel2 = document.getElementById("inlinePromoRoll2");
+  if (!sel1 || !sel2) return;
+  const options = ROLLS_DATA
+    .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
+    .join("");
+  sel1.innerHTML = options;
+  sel2.innerHTML = options;
+  if (ROLLS_DATA.length > 1) {
+    sel2.selectedIndex = 1;
+  }
+  syncInlinePromo2x170Choices();
+}
+
+function syncInlinePromo2x170Choices() {
+  const sel1 = document.getElementById("inlinePromoRoll1");
+  const sel2 = document.getElementById("inlinePromoRoll2");
+  if (sel1) {
+    syncSingleRollChoiceUI(
+      sel1.value,
+      "inlinePromoRoll1ChoiceBox",
+      "inlinePromoRoll1ChoiceLabel",
+      "inlinePromoRoll1Choice",
+      "Proteína Rollo 1"
+    );
+  }
+  if (sel2) {
+    syncSingleRollChoiceUI(
+      sel2.value,
+      "inlinePromoRoll2ChoiceBox",
+      "inlinePromoRoll2ChoiceLabel",
+      "inlinePromoRoll2Choice",
+      "Proteína Rollo 2"
+    );
+  }
+}
+
+function addInlinePromo2x170ToCart() {
+  const rawR1 = document.getElementById("inlinePromoRoll1").value;
+  const rawR2 = document.getElementById("inlinePromoRoll2").value;
+  const opt1 = document.getElementById("inlinePromoRoll1Choice").value || "";
+  const opt2 = document.getElementById("inlinePromoRoll2Choice").value || "";
+
+  const r1 = formatRollNameWithOption(rawR1, opt1);
+  const r2 = formatRollNameWithOption(rawR2, opt2);
+
+  addToCart(
+    "Promo Rollos 2×$170",
+    170,
+    `${r1} + ${r2} · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados`,
+    1,
+    "promo",
+    true
+  );
+  openExtrasUpsellModal(
+    `Promo 2×$170 (${r1} + ${r2}) agregada`,
+    "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados (y topping aparte si elegiste rollo empanizado)."
+  );
+}
+
 function addPaqueteMixToCart() {
   const sel = document.getElementById("paqueteMixRoll");
   const choiceSel = document.getElementById("paqueteMixChoice");
@@ -880,12 +954,15 @@ function addPaqueteMixToCart() {
   addToCart(
     `Paquete Mix (${chosenRoll})`,
     204,
-    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso y agua 500ml`,
+    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso, agua 500ml · Incluye: 1 Salsa Soya, 1 Chiles toreados y 1 Salsa Kushiague`,
     1,
     "promo",
     true
   );
-  openExtrasUpsellModal(`Paquete Mix (${chosenRoll}) agregado`);
+  openExtrasUpsellModal(
+    `Paquete Mix (${chosenRoll}) agregado`,
+    "🥢 Ya incluye: 1 Salsa Soya, 1 de Chiles toreados y 1 de Salsa Kushiague (y topping aparte si elegiste rollo empanizado)."
+  );
 }
 
 function syncPromo2x170Choices() {
@@ -936,9 +1013,19 @@ function confirmPromo2x170() {
   const r1 = formatRollNameWithOption(rawR1, opt1);
   const r2 = formatRollNameWithOption(rawR2, opt2);
 
-  addToCart("Promo Rollos 2×$170", 170, `${r1} + ${r2}`, 1, "promo", true);
+  addToCart(
+    "Promo Rollos 2×$170",
+    170,
+    `${r1} + ${r2} · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados`,
+    1,
+    "promo",
+    true
+  );
   closePromoModal();
-  openExtrasUpsellModal(`Promo 2×$170 (${r1} + ${r2}) agregada`);
+  openExtrasUpsellModal(
+    `Promo 2×$170 (${r1} + ${r2}) agregada`,
+    "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados (y topping aparte si elegiste rollo empanizado)."
+  );
 }
 
 // ==========================================
@@ -1116,10 +1203,20 @@ function adjustStandaloneQuickExtra(idx, delta) {
   renderQuickExtrasList("standaloneQuickExtrasList", standaloneQuickExtrasQtys, "adjustStandaloneQuickExtra");
 }
 
-function openExtrasUpsellModal(summaryText = "¡Agregado a tu pedido!") {
+function openExtrasUpsellModal(summaryText = "¡Agregado a tu pedido!", includedNote = "") {
   standaloneQuickExtrasQtys = {};
   const sub = document.getElementById("upsellAddedSummary");
   if (sub) sub.textContent = summaryText;
+  const banner = document.getElementById("upsellIncludedBanner");
+  if (banner) {
+    if (includedNote) {
+      banner.textContent = includedNote;
+      banner.style.display = "block";
+    } else {
+      banner.textContent = "";
+      banner.style.display = "none";
+    }
+  }
   renderQuickExtrasList("standaloneQuickExtrasList", standaloneQuickExtrasQtys, "adjustStandaloneQuickExtra");
   document.getElementById("extrasUpsellModal").classList.add("open");
 }
@@ -1175,9 +1272,10 @@ function openExtrasUpsellFromToast() {
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
-  setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true });
+  setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo" });
   renderMenuAccordions();
   initAllCharolaSlots();
+  populateInlinePromo2x170Rolls();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
   renderCart();

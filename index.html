@@ -107,15 +107,43 @@
       <button class="back-btn" onclick="switchSection('home')">← Volver</button>
       <div class="section-header">
         <h2>PROMOCIONES</h2>
-        <p class="section-sub">Paquetes y ofertas</p>
+        <p class="section-sub">Paquetes y ofertas · En promociones no aplican anotaciones para cocina</p>
       </div>
 
-      <!-- BANNER 2x170 -->
-      <div class="promo-banner-card">
+      <!-- BANNER 2x170 CON SELECTORES VISIBLES DIRECTAMENTE -->
+      <div class="promo-banner-card promo-featured-box">
         <div class="promo-title">ROLLOS <span class="highlight">2×$170</span></div>
-        <div class="promo-pill">Lleva 2 rollos por $170</div>
-        <p class="promo-helper">Selecciona 2 rollos en promoción o arma tu combo directamente aquí:</p>
-        <button class="btn-add-promo" onclick="openPromo2x170Modal()">+ Armar Promo 2 Rollos × $170</button>
+        <div class="promo-pill">Lleva 2 rollos por $170.00</div>
+        <p class="promo-helper">👇 <strong>Elige aquí tus 2 rollos</strong> para armar tu promoción:</p>
+
+        <div class="promo-inline-builder">
+          <div class="promo-slot-card">
+            <label for="inlinePromoRoll1">🍣 Rollo 1:</label>
+            <select id="inlinePromoRoll1" class="styled-select promo-select" onchange="syncInlinePromo2x170Choices()"></select>
+            <div id="inlinePromoRoll1ChoiceBox" class="package-choice-box" style="display:none;">
+              <label id="inlinePromoRoll1ChoiceLabel" for="inlinePromoRoll1Choice">Elige proteína:</label>
+              <select id="inlinePromoRoll1Choice" class="styled-select promo-select"></select>
+            </div>
+          </div>
+
+          <div class="promo-slot-card">
+            <label for="inlinePromoRoll2">🍣 Rollo 2:</label>
+            <select id="inlinePromoRoll2" class="styled-select promo-select" onchange="syncInlinePromo2x170Choices()"></select>
+            <div id="inlinePromoRoll2ChoiceBox" class="package-choice-box" style="display:none;">
+              <label id="inlinePromoRoll2ChoiceLabel" for="inlinePromoRoll2Choice">Elige proteína:</label>
+              <select id="inlinePromoRoll2Choice" class="styled-select promo-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="promo-included-note">
+          <strong>🥢 Salsas que incluye:</strong> 2 Ord. Salsa Soya y 2 Ord. Chiles toreados.
+          <span class="promo-topping-hint">Si eliges rollos empanizados con topping (ej. chipotle o tampico), ya va incluido aparte sin costo extra.</span>
+        </div>
+
+        <button class="btn-primary promo-main-cta" onclick="addInlinePromo2x170ToCart()">
+          + Agregar Promo 2 Rollos × $170 al carrito
+        </button>
       </div>
 
       <!-- PAQUETE MIX (ANTES DE ROLLOS, CON ESTILO DE PROMOCIÓN) -->
@@ -132,14 +160,20 @@
           <li><em>Incluye agua del día (500 ml)</em></li>
         </ul>
         <div class="package-select-row">
-          <label for="paqueteMixRoll">Elige tu rollo de sushi (10 pzas.):</label>
+          <label for="paqueteMixRoll">👇 Elige tu rollo de sushi (10 pzas.):</label>
           <select id="paqueteMixRoll" class="styled-select promo-select" onchange="syncMixPackageChoice()"></select>
           <div id="paqueteMixChoiceBox" class="package-choice-box" style="display:none;">
             <label id="paqueteMixChoiceLabel" for="paqueteMixChoice">Elige proteína:</label>
             <select id="paqueteMixChoice" class="styled-select promo-select"></select>
           </div>
         </div>
-        <button class="btn-add-promo promo-cta-btn" onclick="addPaqueteMixToCart()">
+
+        <div class="promo-included-note">
+          <strong>🥢 Salsas que incluye:</strong> 1 Salsa Soya, 1 de Chiles toreados y 1 de Salsa Kushiague.
+          <span class="promo-topping-hint">Si eliges un rollo empanizado con topping (ej. chipotle o tampico), ya va incluido aparte sin costo extra.</span>
+        </div>
+
+        <button class="btn-primary promo-main-cta" onclick="addPaqueteMixToCart()">
           + Agregar Paquete Mix al carrito · $204.00
         </button>
       </div>
@@ -147,10 +181,11 @@
       <!-- ACORDEÓN DE ROLLOS EN PROMOCIÓN -->
       <div class="accordion-item open" id="promo-rolls-accordion">
         <button class="accordion-header" onclick="toggleAccordion('promo-rolls-accordion')">
-          <span>ROLLOS</span>
+          <span>ROLLOS EN PROMOCIÓN (CATÁLOGO)</span>
           <span class="arrow">▲</span>
         </button>
         <div class="accordion-body">
+          <p class="category-note">Consulta los ingredientes de cada rollo o agrégalo directo en promoción (sin anotaciones para cocina).</p>
           <div class="category-filter-header">
             <span class="filter-label">CATEGORÍA</span>
             <span class="filter-hint">(la elegida se muestra primero)</span>
@@ -341,7 +376,8 @@
         <button onclick="closeExtrasUpsellModal()">✕</button>
       </div>
       <div class="modal-body modal-scroll-body">
-        <p class="rc-section-hint">Complementa tu orden con salsas o kushiagues extra ($20.00 c/u) sin perder tu lugar:</p>
+        <div id="upsellIncludedBanner" class="promo-included-note" style="display:none; margin-bottom:10px;"></div>
+        <p class="rc-section-hint">Si deseas porciones adicionales ($20.00 c/u), agrégalas aquí sin perder tu lugar:</p>
         <div id="standaloneQuickExtrasList" class="rc-quick-extras-list"></div>
       </div>
       <div class="modal-footer upsell-footer-actions">
