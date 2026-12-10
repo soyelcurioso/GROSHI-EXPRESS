@@ -1524,3 +1524,258 @@ h1, h2, h3, .promo-title, .accordion-header {
 .btn-quick-pack.primary-pack:hover {
   background: var(--accent-red);
 }
+
+/* ==========================================
+   ENTRADA PRINCIPAL Y PROMOS SORPRESA EN BUFFET
+   ========================================== */
+.buffet-starter-card {
+  background: linear-gradient(150deg, #2b1417 0%, #190c0e 100%);
+  border: 1px solid rgba(232, 196, 136, 0.55);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.buffet-starter-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.buffet-tag {
+  display: inline-block;
+  background: rgba(200, 30, 50, 0.25);
+  border: 1px solid var(--accent-red);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 6px;
+}
+
+.buffet-starter-header h3 {
+  font-size: 1.45rem;
+  color: #fff;
+}
+
+.buffet-reorder-pill {
+  background: rgba(140, 224, 155, 0.14);
+  border: 1px solid rgba(140, 224, 155, 0.45);
+  color: var(--green-fresh);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 99px;
+}
+
+.buffet-starter-intro {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.buffet-starter-intro strong {
+  color: #fff;
+}
+
+.buffet-starter-checklist {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.buffet-starter-checklist li {
+  background: rgba(21, 11, 12, 0.78);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.buffet-starter-checklist li::before {
+  content: "✓";
+  color: var(--gold-soft);
+  font-weight: 800;
+}
+
+.buffet-media-slot {
+  border: 1px dashed rgba(232, 196, 136, 0.45);
+  background: rgba(232, 196, 136, 0.05);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--gold-soft);
+}
+
+.buffet-media-slot.compact {
+  margin-top: 10px;
+  padding: 9px;
+  font-size: 0.76rem;
+}
+
+/* PROMOS SORPRESA INTERACTIVAS EN BUFFET */
+.buffet-promos-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 18px;
+}
+
+.buffet-promos-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.buffet-surprise-badge {
+  display: inline-block;
+  background: rgba(232, 196, 136, 0.16);
+  border: 1px solid var(--gold-soft);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+}
+
+.buffet-promos-top h3 {
+  font-size: 1.35rem;
+}
+
+.btn-surprise-reveal {
+  background: linear-gradient(135deg, var(--accent-red) 0%, #8f1221 100%);
+  color: #fff;
+  border: 1px solid rgba(232, 196, 136, 0.5);
+  padding: 7px 14px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.btn-surprise-reveal:hover {
+  transform: scale(1.03);
+}
+
+.buffet-surprise-banner {
+  background: linear-gradient(135deg, rgba(200, 30, 50, 0.24) 0%, rgba(232, 196, 136, 0.12) 100%);
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  transition: all 0.25s ease;
+}
+
+.buffet-surprise-banner.collapsed {
+  display: none;
+}
+
+.buffet-surprise-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.buffet-surprise-title span {
+  color: var(--gold-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.buffet-surprise-banner p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.buffet-promo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.buffet-promo-tab {
+  background: #170c0e;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.buffet-promo-tab:hover {
+  border-color: var(--gold-soft);
+  color: #fff;
+}
+
+.buffet-promo-tab.active {
+  background: var(--gold-soft);
+  border-color: var(--gold-soft);
+  color: #150b0c;
+}
+
+.buffet-promo-detail {
+  background: #170c0e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.buffet-promo-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.buffet-promo-detail-head h4 {
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.buffet-days-chip {
+  background: rgba(200, 30, 50, 0.22);
+  border: 1px solid var(--accent-red);
+  color: #ff9aa6;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.buffet-promo-detail-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.buffet-promo-highlight {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+}

@@ -1294,7 +1294,115 @@ function openExtrasUpsellFromToast() {
 // ==========================================
 // INICIALIZACIÓN Y REGISTRO PWA
 // ==========================================
+// ==========================================
+// PROMOCIONES INTERACTIVAS DENTRO DEL BUFFET
+// (Fácil de ampliar agregando objetos a BUFFET_PROMOS_DATA)
+// ==========================================
+const BUFFET_PROMOS_DATA = [
+  {
+    id: "lunes-brochetas-banderillas",
+    tag: "🍢 Lunes · Brochetas y Banderillas",
+    title: "Lunes de Brochetas y Banderillas Coreanas",
+    days: "Lunes",
+    desc: "Disfruta de Brochetas y Banderillas Coreanas como promoción especial dentro del buffet en días lunes. (Espacio listo para agregar imagen).",
+    highlight: "Especial de los Lunes · Brochetas y Banderillas Coreanas",
+    hasMediaPlaceholder: true
+  },
+  {
+    id: "martes-estudiantes",
+    tag: "🎓 Martes · Estudiantes $219",
+    title: "Martes de Estudiantes en $219",
+    days: "Martes",
+    desc: "Buffet especial para estudiantes a $219. Presenta tu credencial vigente en caja para aplicar el descuento o avísale a tu mesero durante tu visita.",
+    highlight: "$219 para estudiantes · Presenta credencial en caja o indícalo al mesero",
+    hasMediaPlaceholder: true
+  },
+  {
+    id: "ramen-miercoles-jueves",
+    tag: "🎁 Sorpresa Miércoles y Jueves",
+    title: "¡Sopa Ramen incluida en el Buffet!",
+    days: "Miércoles y Jueves",
+    desc: "Como promoción sorpresa dentro del buffet en días seleccionados, disfruta de Sopa Ramen caliente incluida en tu buffet. (Espacio listo para foto promocional).",
+    highlight: "Incluida sin costo adicional en tu buffet los Miércoles y Jueves",
+    hasMediaPlaceholder: true
+  },
+  {
+    id: "repeticion-libre",
+    tag: "♻️ Dinámica del Buffet",
+    title: "Pide de nuevo lo que más te guste",
+    days: "Lunes a Domingo · 1:00 pm – 7:00 pm",
+    desc: "Puedes volver a ordenar completa o por pieza lo que más te haya agradado de la entrada principal o de nuestros rollos de sushi, pidiendo solo lo que vayas a consumir.",
+    highlight: "Completa o por pieza · Ordena con conciencia para evitar cargos extra",
+    hasMediaPlaceholder: false
+  },
+  {
+    id: "proximas-promos",
+    tag: "🆕 Espacio para futuras promos",
+    title: "Más promociones de buffet próximamente",
+    days: "Por anunciar",
+    desc: "Este apartado está preparado para sumar nuevas dinámicas o promos especiales de temporada dentro del buffet en cuanto quieras activarlas.",
+    highlight: "Listo para agregar nuevas promociones cuando lo decidas",
+    hasMediaPlaceholder: false
+  }
+];
+
+let activeBuffetPromoId = BUFFET_PROMOS_DATA[0].id;
+let buffetSurpriseExpanded = true;
+
+function toggleBuffetSurprise() {
+  buffetSurpriseExpanded = !buffetSurpriseExpanded;
+  const banner = document.getElementById("buffetSurpriseBanner");
+  const btn = document.getElementById("btnRevealBuffetSurprise");
+  if (banner) {
+    banner.classList.toggle("collapsed", !buffetSurpriseExpanded);
+  }
+  if (btn) {
+    btn.textContent = buffetSurpriseExpanded ? "🙈 Ocultar sorpresa" : "✨ ¡Ver sorpresa de Miércoles y Jueves!";
+  }
+}
+
+function renderBuffetPromos() {
+  const tabsEl = document.getElementById("buffetPromoTabs");
+  const detailEl = document.getElementById("buffetPromoDetail");
+  const bannerEl = document.getElementById("buffetSurpriseBanner");
+  const btnEl = document.getElementById("btnRevealBuffetSurprise");
+  if (!tabsEl || !detailEl) return;
+
+  if (bannerEl) bannerEl.classList.toggle("collapsed", !buffetSurpriseExpanded);
+  if (btnEl) btnEl.textContent = buffetSurpriseExpanded ? "🙈 Ocultar sorpresa" : "✨ ¡Ver sorpresa de Miércoles y Jueves!";
+
+  tabsEl.innerHTML = BUFFET_PROMOS_DATA.map(promo => {
+    const isActive = promo.id === activeBuffetPromoId;
+    return `
+      <button type="button" class="buffet-promo-tab ${isActive ? "active" : ""}" onclick="selectBuffetPromo('${promo.id}')">
+        ${promo.tag}
+      </button>
+    `;
+  }).join("");
+
+  const current = BUFFET_PROMOS_DATA.find(p => p.id === activeBuffetPromoId) || BUFFET_PROMOS_DATA[0];
+  const mediaHTML = current.hasMediaPlaceholder
+    ? `<div class="buffet-media-slot compact"><span>🖼️ Espacio reservado para imagen promocional (se agregará después)</span></div>`
+    : "";
+
+  detailEl.innerHTML = `
+    <div class="buffet-promo-detail-head">
+      <h4>${current.title}</h4>
+      <span class="buffet-days-chip">${current.days}</span>
+    </div>
+    <p class="buffet-promo-detail-desc">${current.desc}</p>
+    <div class="buffet-promo-highlight">${current.highlight}</div>
+    ${mediaHTML}
+  `;
+}
+
+function selectBuffetPromo(promoId) {
+  activeBuffetPromoId = promoId;
+  renderBuffetPromos();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  renderBuffetPromos();
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo" });
   renderMenuAccordions();
