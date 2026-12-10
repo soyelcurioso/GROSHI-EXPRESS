@@ -281,16 +281,71 @@
     </div>
 
     <div class="cart-footer">
+      <div class="checkout-progress-box" id="checkoutProgressBox">
+        <div class="checkout-progress-header">
+          <span class="checkout-progress-title" id="checkoutProgressTitle">📋 Progreso de datos: 0%</span>
+          <span class="checkout-progress-hint" id="checkoutProgressHint">Completa tus datos para enviar</span>
+        </div>
+        <div class="checkout-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checkoutProgressTrack">
+          <div class="checkout-progress-fill" id="checkoutProgressFill" style="width: 0%;"></div>
+        </div>
+        <div class="checkout-checklist-pills" id="checkoutChecklistPills"></div>
+      </div>
+
       <div class="order-options">
         <label for="deliveryType">Tipo de entrega:</label>
-        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
+        <select id="deliveryType" onchange="onDeliveryTypeChange()">
           <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
           <option value="Servicio a domicilio">Servicio a domicilio</option>
         </select>
 
-        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
-        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
-        <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
+        <div id="pickupTimingBox" class="pickup-timing-box">
+          <span class="pickup-timing-label">¿Cuándo pasas a recoger?</span>
+          <div class="pickup-timing-bar" role="group" aria-label="Hora de recolección">
+            <button type="button" id="btnPickupAsap" class="pickup-mode-btn active" onclick="setPickupTimingMode('asap')">
+              ⚡ Lo más pronto posible
+            </button>
+            <button type="button" id="btnPickupScheduled" class="pickup-mode-btn" onclick="setPickupTimingMode('scheduled')">
+              🕒 Hora específica
+            </button>
+          </div>
+          <div id="pickupSpecificTimeRow" class="pickup-time-input-row" style="display:none;">
+            <label for="pickupSpecificTime">Hora para recoger:</label>
+            <input type="time" id="pickupSpecificTime" class="styled-time-input" oninput="clearOrderValidationError()" />
+          </div>
+        </div>
+
+        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="onCheckoutFieldInput()" />
+
+        <div id="deliveryGeoBox" class="delivery-geo-box" style="display:none;">
+          <div class="delivery-geo-top">
+            <button type="button" id="btnUseMyLocation" class="btn-geo-locate" onclick="useCurrentLocationForDelivery()">
+              📍 Usar mi ubicación actual
+            </button>
+            <span class="delivery-geo-badge" id="deliveryDistanceBadge">Sin calcular</span>
+          </div>
+
+          <div class="weather-condition-box">
+            <span class="weather-condition-label">Condición de clima / piso (afecta envío):</span>
+            <div class="weather-toggle-bar" role="group" aria-label="Condición climática para envío">
+              <button type="button" id="btnWeatherDry" class="weather-mode-btn active" onclick="setWeatherConditionMode('dry')">
+                ☀️ Normal / Seco
+              </button>
+              <button type="button" id="btnWeatherRain" class="weather-mode-btn" onclick="setWeatherConditionMode('rain')">
+                🌧️ Lluvia / Piso mojado (+$10)
+              </button>
+            </div>
+          </div>
+
+          <p class="delivery-geo-status" id="deliveryGeoStatus">Opcional: detecta tu ubicación aproximada y calcula distancia, tramo de km y envío de referencia desde Plaza Lecaroz.</p>
+          <div class="delivery-fee-preview" id="deliveryFeePreview">
+            <span id="deliveryFeeBreakdownLabel">Envío estimado (referencia):</span>
+            <strong id="deliveryFeeValue">$0.00</strong>
+          </div>
+        </div>
+
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="onCheckoutFieldInput()" />
+        <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="onCheckoutFieldInput()" />
 
         <label for="paymentMethod">Forma de pago:</label>
         <select id="paymentMethod" onchange="toggleCashChangeField()">
@@ -298,6 +353,7 @@
           <option value="Tarjeta">Tarjeta</option>
           <option value="Transferencia">Transferencia</option>
         </select>
+        <p class="payment-rule-hint" id="paymentRuleHint">En domicilio el pago es en efectivo o transferencia (terminal solo en sucursal).</p>
 
         <div id="cashChangeBox">
           <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
@@ -331,6 +387,10 @@
             <span>Extras ($20 c/u):</span>
             <span id="cartSubtotalExtras">$0.00</span>
           </div>
+        </div>
+        <div class="summary-row delivery-fee-summary-row" id="cartDeliveryFeeRow" style="display:none;">
+          <span>Envío estimado (ref.):</span>
+          <strong id="cartDeliveryFeeDisplay">$0.00</strong>
         </div>
         <div class="summary-row">
           <span>Total estimado:</span>

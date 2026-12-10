@@ -2386,3 +2386,287 @@ h1, h2, h3, .promo-title, .accordion-header {
   font-weight: 600;
   line-height: 1.35;
 }
+
+/* ==========================================
+   V24: REGLA DE PAGO A DOMICILIO Y RECOLECCIÓN RÁPIDA / HORA
+   ========================================== */
+.pickup-timing-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(232, 196, 136, 0.4);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pickup-timing-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-soft) !important;
+}
+
+.pickup-timing-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.pickup-mode-btn {
+  min-height: 38px;
+  background: #160b0d;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.16s ease;
+}
+
+.pickup-mode-btn:hover {
+  border-color: var(--gold-soft);
+  color: #fff;
+}
+
+.pickup-mode-btn.active {
+  background: linear-gradient(135deg, var(--accent-red) 0%, #8f1221 100%);
+  border-color: var(--gold-soft);
+  color: #fff;
+  box-shadow: 0 3px 10px rgba(200, 30, 50, 0.35);
+}
+
+.pickup-time-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.pickup-time-input-row label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.styled-time-input {
+  background: #160b0d;
+  border: 1px solid var(--gold-soft);
+  color: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  min-height: 36px;
+  width: auto;
+  max-width: 150px;
+}
+
+.payment-rule-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: -2px;
+}
+
+/* ==========================================
+   V25: BARRA DE PROGRESO, UBICACIÓN Y ENVÍO REFERENCIAL
+   ========================================== */
+.checkout-progress-box {
+  background: var(--bg-card);
+  border: 1px solid rgba(232, 196, 136, 0.35);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.checkout-progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.checkout-progress-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--gold-soft);
+}
+
+.checkout-progress-hint {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.checkout-progress-track {
+  width: 100%;
+  height: 7px;
+  background: #14090b;
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 6px;
+}
+
+.checkout-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-red) 0%, var(--gold-soft) 100%);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+
+.checkout-progress-fill.complete {
+  background: linear-gradient(90deg, #1f7a3e 0%, var(--green-fresh) 100%);
+}
+
+.checkout-checklist-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.progress-step-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #160b0d;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.progress-step-pill.done {
+  background: rgba(140, 224, 155, 0.14);
+  border-color: rgba(140, 224, 155, 0.5);
+  color: var(--green-fresh);
+}
+
+.delivery-geo-box {
+  background: var(--bg-card);
+  border: 1px dashed rgba(232, 196, 136, 0.5);
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.delivery-geo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-geo-locate {
+  background: rgba(232, 196, 136, 0.14);
+  color: var(--gold-soft);
+  border: 1px solid var(--gold-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 34px;
+  transition: all 0.15s ease;
+}
+
+.btn-geo-locate:hover:not(:disabled) {
+  background: var(--gold-soft);
+  color: #150b0c;
+}
+
+.delivery-geo-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--green-fresh);
+  background: rgba(140, 224, 155, 0.12);
+  border: 1px solid rgba(140, 224, 155, 0.35);
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.delivery-geo-status {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.delivery-fee-preview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--gold-soft);
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.delivery-fee-summary-row {
+  font-size: 0.92rem !important;
+  margin-bottom: 6px !important;
+  color: var(--text-muted);
+}
+
+.delivery-fee-summary-row strong {
+  font-size: 1rem !important;
+  color: var(--gold-soft) !important;
+}
+
+/* ==========================================
+   V26: SELECTOR DE CLIMA / PISO MOJADO (+$10 MXN)
+   ========================================== */
+.weather-condition-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.weather-condition-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.weather-toggle-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.weather-mode-btn {
+  min-height: 36px;
+  background: #160b0d;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 5px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.16s ease;
+}
+
+.weather-mode-btn:hover {
+  border-color: var(--gold-soft);
+  color: #fff;
+}
+
+.weather-mode-btn.active {
+  background: linear-gradient(135deg, var(--accent-red) 0%, #8f1221 100%);
+  border-color: var(--gold-soft);
+  color: #fff;
+}
