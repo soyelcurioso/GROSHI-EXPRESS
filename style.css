@@ -950,3 +950,304 @@ h1, h2, h3, .promo-title, .accordion-header {
   width: 100%;
   margin-top: 6px;
 }
+
+/* ==========================================
+   PERSONALIZADOR DE ROLLO Y SUGERENCIA EXTRAS
+   ========================================== */
+.modal-box-lg {
+  max-width: 480px;
+}
+
+.modal-subtitle {
+  font-size: 0.82rem;
+  color: var(--gold-soft);
+  margin-top: 2px;
+}
+
+.modal-scroll-body {
+  max-height: 62vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.full-select {
+  max-width: 100%;
+}
+
+.rc-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.rc-section-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rc-section-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.rc-tag-free {
+  background: rgba(140, 224, 155, 0.15);
+  color: var(--green-fresh);
+  border: 1px solid rgba(140, 224, 155, 0.4);
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.rc-tag-paid {
+  background: rgba(232, 196, 136, 0.15);
+  color: var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.4);
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.rc-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #170c0e;
+  border: 1px solid var(--border-subtle);
+  padding: 5px 10px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s;
+}
+
+.rc-chip:has(input:checked) {
+  background: rgba(200, 30, 50, 0.22);
+  border-color: var(--accent-red);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rc-chip input {
+  accent-color: var(--accent-red);
+}
+
+.rc-text-input {
+  background: #170c0e;
+  border: 1px solid var(--border-subtle);
+  color: #fff;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  width: 100%;
+}
+
+.rc-upgrade-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #170c0e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.rc-upgrade-row:has(input:checked) {
+  border-color: var(--gold-soft);
+  background: rgba(232, 196, 136, 0.1);
+}
+
+.rc-upgrade-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.rc-upgrade-info input {
+  accent-color: var(--accent-red);
+  width: 16px;
+  height: 16px;
+}
+
+.rc-upgrade-price {
+  color: var(--gold-soft);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.rc-sub-select {
+  margin-top: 6px;
+  padding: 8px;
+  background: #170c0e;
+  border-radius: 8px;
+  border: 1px dashed var(--border-subtle);
+}
+
+.rc-sub-select label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--gold-soft);
+  margin-bottom: 4px;
+}
+
+.rc-upsell-section {
+  border-color: rgba(232, 196, 136, 0.35);
+}
+
+.rc-quick-extras-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rc-extra-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #170c0e;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 0.84rem;
+}
+
+.rc-extra-name {
+  font-weight: 600;
+}
+
+.rc-extra-price {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  margin-left: 6px;
+}
+
+.upsell-footer-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+}
+
+.small-btn {
+  padding: 8px 14px;
+  font-size: 0.84rem;
+}
+
+/* BARRA TOAST DE SUGERENCIA DE EXTRAS */
+.upsell-toast {
+  position: fixed;
+  bottom: 78px;
+  right: 20px;
+  left: 20px;
+  max-width: 440px;
+  margin-left: auto;
+  background: #271316;
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75);
+  z-index: 88;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+  transition: all 0.25s ease;
+}
+
+.upsell-toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.upsell-toast-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+}
+
+.upsell-toast-text strong {
+  color: var(--gold-soft);
+  font-size: 0.86rem;
+}
+
+.upsell-toast-text span {
+  color: var(--text-muted);
+}
+
+.upsell-toast-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-toast-extra {
+  background: var(--gold-soft);
+  color: #150b0c;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-toast-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* BOTÓN DE EXTRAS DENTRO DEL CARRITO */
+.cart-extras-suggest {
+  margin-bottom: 10px;
+}
+
+.cart-extras-toggle {
+  width: 100%;
+  background: rgba(232, 196, 136, 0.1);
+  border: 1px dashed var(--gold-soft);
+  color: var(--gold-soft);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.cart-extras-toggle:hover {
+  background: rgba(232, 196, 136, 0.18);
+}

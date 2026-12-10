@@ -32,8 +32,8 @@ const ROLLS_DATA = [
   { name: "Yeye Roll", price: 135, category: "Combinados", outside: "Aguacate, surimi, ajonjolí y tampico", inside: "Camarón, queso crema y salmón ahumado" },
 
   // Res o Pollo
-  { name: "Pepito Roll", price: 120, category: "Res o Pollo", outside: "Alga", inside: "Filete de Res y aguacate" },
-  { name: "Kid Roll", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete de Res y aguacate" },
+  { name: "Pepito Roll", price: 120, category: "Res o Pollo", outside: "Alga", inside: "Filete de res y aguacate" },
+  { name: "Kid Roll", price: 120, category: "Res o Pollo", outside: "Queso crema", inside: "Filete marinado y aguacate" },
 
   // Salmón o Atún
   { name: "Filadelfia Roll", price: 100, category: "Salmón o Atún", outside: "Ajonjolí", inside: "Queso crema y salmón ahumado" },
@@ -52,7 +52,7 @@ const ROLLS_DATA = [
 
 const ROLL_CATEGORIES = [
   "Todas", "Camarón", "Surimi", "Vegetales", "Frutas",
-  "Combinados", "Res o Pollo", "Salmón o Atún", "Empanizados" , "ROLLO DEL MES"
+  "Combinados", "Res o Pollo", "Salmón o Atún", "Empanizados"
 ];
 
 const COCA_FAMILY_FLAVORS = [
@@ -61,14 +61,24 @@ const COCA_FAMILY_FLAVORS = [
   "Fanta",
   "Sprite",
   "Mundet",
-  "Delaware Punch",
   "Agua Ciel Mineralizada"
 ];
 
 const FUZE_TEA_FLAVORS = [
-  "Té Durazno",
-  "Té Verde",
-  "Té Negro"
+  "Té durazno",
+  "Té verde",
+  "Té negro"
+];
+
+const EXTRAS_ITEMS = [
+  { name: "Kushiague", price: 20 },
+  { name: "Soya", price: 20 },
+  { name: "Anguila", price: 20 },
+  { name: "Chipotle", price: 20 },
+  { name: "Chiles toreados", price: 20 },
+  { name: "Salsa Tampico", price: 20 },
+  { name: "Jengibre", price: 20 },
+  { name: "Wasabi", price: 20 }
 ];
 
 const MENU_CATEGORIES = [
@@ -76,7 +86,7 @@ const MENU_CATEGORIES = [
     id: "entradas",
     title: "Entradas",
     items: [
-      { name: "Rollito Primavera", price: 120, piecePrice: 30, desc: "1 ORD. · $120.00 orden" },
+      { name: "Rollito primavera", price: 120, piecePrice: 30, desc: "4 piezas · $30.00 pza" },
       { name: "Kushiagues de Queso Gouda", price: 120, piecePrice: 30, desc: "Brochetas empanizadas de queso gouda · 4 piezas · $30.00 pza" },
       { name: "Kushiagues de camarón con queso crema", price: 152, piecePrice: 38, desc: "Brochetas empanizadas de camarón con queso crema · 4 piezas · $38.00 pza" },
       { name: "Kushiagues de plátano", price: 112, piecePrice: 30, desc: "Brochetas empanizadas de plátano · 4 piezas · $30.00 pza" },
@@ -90,7 +100,7 @@ const MENU_CATEGORIES = [
     id: "niguiris",
     title: "Niguiris",
     items: [
-      { name: "Niguiris de cangrejo (1 PZA)", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
+      { name: "Niguiris de cangrejo", price: 54, piecePrice: 54, desc: "Porción de arroz avinagrado coronado con cangrejo · por pieza" },
       { name: "Niguiris de camarón", price: 60, piecePrice: 60, desc: "Porción de arroz avinagrado coronado con camarón · por pieza" },
       { name: "Niguiris de Salmón Ahumado", price: 67, piecePrice: 67, desc: "Porción de arroz avinagrado coronado con salmón ahumado · por pieza" }
     ]
@@ -190,7 +200,7 @@ const MENU_CATEGORIES = [
         price: 39,
         flavors: COCA_FAMILY_FLAVORS,
         flavorLabel: "Elige el sabor (355ml):",
-        desc: "Familia Coca-Cola · Elige tu sabor"
+        desc: "Lata 355ml familia Coca-Cola · Elige tu sabor"
       },
       {
         name: "Fuze Tea",
@@ -204,20 +214,6 @@ const MENU_CATEGORIES = [
         price: 25,
         desc: "Botella de agua 600ml"
       }
-    ]
-  },
-  {
-    id: "extras",
-    title: "Extras",
-    items: [
-      { name: "Kushiague", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Soya", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Anguila", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Chipotle", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Chiles toreados", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Salsa Tampico", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Jengibre", price: 20, piecePrice: 20, desc: "Extra · por pieza" },
-      { name: "Wasabi", price: 20, piecePrice: 20, desc: "Extra · por pieza" }
     ]
   }
 ];
@@ -254,16 +250,12 @@ function addRollFromWidget(widgetPrefix, rollIndex, price, category, source = "a
   const roll = ROLLS_DATA[rollIndex];
   if (!roll) return;
   const optConfig = getRollChoiceOptions(category);
-  let chosenOption = "";
+  let preselectedProtein = "";
   if (optConfig) {
     const sel = document.getElementById(`roll-choice-${widgetPrefix}-${rollIndex}`);
-    chosenOption = sel ? sel.value : optConfig.choices[0];
+    preselectedProtein = sel ? sel.value : optConfig.choices[0];
   }
-  const displayName = chosenOption ? `${roll.name} (${chosenOption})` : roll.name;
-  const detailText = chosenOption
-    ? `Rollo · ${category} · Opción: ${chosenOption}`
-    : `Rollo · ${category}`;
-  addToCart(displayName, price, detailText, 1, source);
+  openRollCustomModal(rollIndex, preselectedProtein, source);
 }
 
 function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBuy: true }) {
@@ -496,7 +488,7 @@ function toggleAccordion(id) {
 }
 
 // ==========================================
-// CARRITO DE COMPRAS 
+// CARRITO DE COMPRAS FUNCIONAL
 // ==========================================
 let cart = JSON.parse(localStorage.getItem("groshi_cart") || "[]");
 
@@ -521,7 +513,7 @@ function saveCart() {
   renderCart();
 }
 
-function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta") {
+function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta", skipUpsellToast = false) {
   const existing = cart.find(item => item.name === name && item.detail === detail && item.source === source);
   if (existing) {
     existing.qty += qtyToAdd;
@@ -531,8 +523,14 @@ function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta")
   saveCart();
 
   const fab = document.getElementById("cartFab");
-  fab.style.transform = "scale(1.08)";
-  setTimeout(() => (fab.style.transform = "scale(1)"), 180);
+  if (fab) {
+    fab.style.transform = "scale(1.08)";
+    setTimeout(() => (fab.style.transform = "scale(1)"), 180);
+  }
+
+  if (!skipUpsellToast && source !== "extra") {
+    showUpsellToast(name);
+  }
 }
 
 function updateQty(index, delta) {
@@ -572,7 +570,7 @@ function renderCart() {
   totalEl.textContent = `$${totalPrice.toFixed(2)}`;
 
   if (cart.length === 0) {
-    container.innerHTML = `<p class="empty-cart">Tu carrito está Vacío. Agrega rollos, entradas o paquetes del Menú.</p>`;
+    container.innerHTML = `<p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>`;
     return;
   }
 
@@ -616,7 +614,7 @@ function sendOrderWhatsApp() {
   }
 
   if (delivery === "Servicio a domicilio" && !address) {
-    alert("Por favor escribe tu dirección completa (calle, número, colonia, REFERENCIA) para el envío a Domicilio.");
+    alert("Por favor escribe tu dirección completa (calle, número, colonia) para el envío a domicilio.");
     if (addressInput) addressInput.focus();
     return;
   }
@@ -635,7 +633,8 @@ function sendOrderWhatsApp() {
     total += subtotal;
     const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
     const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
-    const extraInfo = isPromo2x170 ? ` (${item.detail})` : "";
+    const isCustomRoll = item.detail && (item.detail.includes("Cocina:") || item.detail.includes("Extra"));
+    const extraInfo = (isPromo2x170 || isCustomRoll) ? ` (${item.detail})` : "";
     message += unitLabel === "x"
       ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`
       : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
@@ -714,11 +713,12 @@ function addPaqueteMixToCart() {
   addToCart(
     `Paquete Mix (${chosenRoll})`,
     204,
-    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, Guiso del dia y agua 500ml`,
+    `Rollo: ${chosenRoll} (10 pzas.), 2 kushiagues queso, 2 plátano, 2 rollos primavera, yakimeshi, guiso y agua 500ml`,
     1,
-    "promo"
+    "promo",
+    true
   );
-  toggleCart(true);
+  openExtrasUpsellModal(`Paquete Mix (${chosenRoll}) agregado`);
 }
 
 function syncPromo2x170Choices() {
@@ -769,9 +769,238 @@ function confirmPromo2x170() {
   const r1 = formatRollNameWithOption(rawR1, opt1);
   const r2 = formatRollNameWithOption(rawR2, opt2);
 
-  addToCart("Promo Rollos 2×$170", 170, `${r1} + ${r2}`, 1, "promo");
+  addToCart("Promo Rollos 2×$170", 170, `${r1} + ${r2}`, 1, "promo", true);
   closePromoModal();
+  openExtrasUpsellModal(`Promo 2×$170 (${r1} + ${r2}) agregada`);
+}
+
+// ==========================================
+// PERSONALIZADOR DE ROLLO Y SUGERENCIA DE EXTRAS
+// ==========================================
+let currentCustomRoll = null;
+let currentCustomSource = "ala-carta";
+let rcQuickExtrasQtys = {};
+let standaloneQuickExtrasQtys = {};
+let upsellToastTimer = null;
+
+function renderQuickExtrasList(containerId, qtyMap, onChangeFnName) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = EXTRAS_ITEMS.map((ext, idx) => {
+    const q = qtyMap[idx] || 0;
+    return `
+      <div class="rc-extra-item">
+        <div>
+          <span class="rc-extra-name">${ext.name}</span>
+          <span class="rc-extra-price">$${ext.price.toFixed(2)}</span>
+        </div>
+        <div class="piece-qty-box">
+          <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, -1)">-</button>
+          <span class="piece-val">${q}</span>
+          <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, 1)">+</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function adjustRcQuickExtra(idx, delta) {
+  rcQuickExtrasQtys[idx] = Math.max(0, (rcQuickExtrasQtys[idx] || 0) + delta);
+  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
+  updateRollCustomTotal();
+}
+
+function toggleRcExtraProteinSelect() {
+  const chk = document.getElementById("rcExtraProtein");
+  const box = document.getElementById("rcExtraProteinSelectBox");
+  if (box && chk) {
+    box.style.display = chk.checked ? "block" : "none";
+  }
+  updateRollCustomTotal();
+}
+
+function openRollCustomModal(rollIndex, preselectedProtein = "", source = "ala-carta") {
+  const roll = ROLLS_DATA[rollIndex];
+  if (!roll) return;
+  currentCustomRoll = roll;
+  currentCustomSource = source;
+  rcQuickExtrasQtys = {};
+
+  document.getElementById("rcModalTitle").textContent = roll.name;
+  document.getElementById("rcModalSubtitle").textContent = `Precio base: $${roll.price.toFixed(2)} · ${roll.category}`;
+
+  // Protein choice (Salmón/Atún or Pollo/Res)
+  const optConfig = getRollChoiceOptions(roll.category);
+  const protBox = document.getElementById("rcProteinBox");
+  const protLabel = document.getElementById("rcProteinLabel");
+  const protSel = document.getElementById("rcProteinSelect");
+
+  if (optConfig) {
+    protLabel.textContent = optConfig.label;
+    protSel.innerHTML = optConfig.choices
+      .map(c => `<option value="${c}" ${c === preselectedProtein ? "selected" : ""}>${c}</option>`)
+      .join("");
+    protBox.style.display = "block";
+  } else {
+    protSel.innerHTML = "";
+    protBox.style.display = "none";
+  }
+
+  // Reset kitchen checkboxes & note
+  document.querySelectorAll("#rcKitchenChips input[type='checkbox']").forEach(cb => {
+    cb.checked = false;
+  });
+  document.getElementById("rcCustomNote").value = "";
+
+  // Reset paid upgrades
+  document.getElementById("rcExtraAvocado").checked = false;
+  document.getElementById("rcExtraProtein").checked = false;
+  document.getElementById("rcExtraProteinSelectBox").style.display = "none";
+
+  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
+  updateRollCustomTotal();
+
+  document.getElementById("rollCustomModal").classList.add("open");
+}
+
+function closeRollCustomModal() {
+  document.getElementById("rollCustomModal").classList.remove("open");
+}
+
+function computeRollCustomPricing() {
+  if (!currentCustomRoll) return { rollUnitPrice: 0, extrasTotal: 0, grandTotal: 0 };
+  let rollUnitPrice = currentCustomRoll.price;
+  if (document.getElementById("rcExtraAvocado").checked) rollUnitPrice += 30;
+  if (document.getElementById("rcExtraProtein").checked) rollUnitPrice += 35;
+
+  let extrasTotal = 0;
+  EXTRAS_ITEMS.forEach((ext, idx) => {
+    const q = rcQuickExtrasQtys[idx] || 0;
+    extrasTotal += q * ext.price;
+  });
+
+  return {
+    rollUnitPrice,
+    extrasTotal,
+    grandTotal: rollUnitPrice + extrasTotal
+  };
+}
+
+function updateRollCustomTotal() {
+  const { grandTotal } = computeRollCustomPricing();
+  const btn = document.getElementById("rcConfirmBtn");
+  if (btn) {
+    btn.textContent = `Agregar al carrito · $${grandTotal.toFixed(2)}`;
+  }
+}
+
+function confirmRollCustomModal() {
+  if (!currentCustomRoll) return;
+  const { rollUnitPrice } = computeRollCustomPricing();
+
+  const optConfig = getRollChoiceOptions(currentCustomRoll.category);
+  const chosenProtein = optConfig ? document.getElementById("rcProteinSelect").value : "";
+  const rollTitle = chosenProtein ? `${currentCustomRoll.name} (${chosenProtein})` : currentCustomRoll.name;
+
+  const detailParts = [`Rollo · ${currentCustomRoll.category}`];
+  if (chosenProtein) detailParts.push(`Opción: ${chosenProtein}`);
+
+  const kitchenSelections = [];
+  document.querySelectorAll("#rcKitchenChips input[type='checkbox']:checked").forEach(cb => {
+    kitchenSelections.push(cb.value);
+  });
+  const freeNote = document.getElementById("rcCustomNote").value.trim();
+  if (freeNote) kitchenSelections.push(freeNote);
+
+  if (kitchenSelections.length > 0) {
+    detailParts.push(`Cocina: ${kitchenSelections.join(", ")}`);
+  }
+
+  const paidUpgrades = [];
+  if (document.getElementById("rcExtraAvocado").checked) {
+    paidUpgrades.push("Extra aguacate (+$30)");
+  }
+  if (document.getElementById("rcExtraProtein").checked) {
+    const extraProt = document.getElementById("rcExtraProteinType").value;
+    paidUpgrades.push(`Extra ${extraProt} (+$35)`);
+  }
+  if (paidUpgrades.length > 0) {
+    detailParts.push(paidUpgrades.join(", "));
+  }
+
+  addToCart(rollTitle, rollUnitPrice, detailParts.join(" · "), 1, currentCustomSource, true);
+
+  // Add any selected quick extras ($20 c/u)
+  EXTRAS_ITEMS.forEach((ext, idx) => {
+    const q = rcQuickExtrasQtys[idx] || 0;
+    if (q > 0) {
+      addToCart(`${ext.name} (Extra)`, ext.price, "Extra · Por pieza ($20.00 c/u)", q, "extra", true);
+    }
+  });
+
+  closeRollCustomModal();
+}
+
+// ==========================================
+// MODAL INDEPENDIENTE DE SUGERENCIA DE EXTRAS
+// ==========================================
+function adjustStandaloneQuickExtra(idx, delta) {
+  standaloneQuickExtrasQtys[idx] = Math.max(0, (standaloneQuickExtrasQtys[idx] || 0) + delta);
+  renderQuickExtrasList("standaloneQuickExtrasList", standaloneQuickExtrasQtys, "adjustStandaloneQuickExtra");
+}
+
+function openExtrasUpsellModal(summaryText = "¡Agregado a tu pedido!") {
+  standaloneQuickExtrasQtys = {};
+  const sub = document.getElementById("upsellAddedSummary");
+  if (sub) sub.textContent = summaryText;
+  renderQuickExtrasList("standaloneQuickExtrasList", standaloneQuickExtrasQtys, "adjustStandaloneQuickExtra");
+  document.getElementById("extrasUpsellModal").classList.add("open");
+}
+
+function closeExtrasUpsellModal() {
+  document.getElementById("extrasUpsellModal").classList.remove("open");
+}
+
+function confirmStandaloneExtras() {
+  EXTRAS_ITEMS.forEach((ext, idx) => {
+    const q = standaloneQuickExtrasQtys[idx] || 0;
+    if (q > 0) {
+      addToCart(`${ext.name} (Extra)`, ext.price, "Extra · Por pieza ($20.00 c/u)", q, "extra", true);
+    }
+  });
+  closeExtrasUpsellModal();
   toggleCart(true);
+}
+
+// ==========================================
+// TOAST FLOTANTE DE SUGERENCIA DE EXTRAS
+// ==========================================
+let lastAddedItemName = "";
+
+function showUpsellToast(itemName) {
+  lastAddedItemName = itemName;
+  const toast = document.getElementById("upsellToast");
+  const title = document.getElementById("upsellToastTitle");
+  if (!toast || !title) return;
+
+  title.textContent = `¡${itemName} agregado!`;
+  toast.classList.add("show");
+
+  if (upsellToastTimer) clearTimeout(upsellToastTimer);
+  upsellToastTimer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 5500);
+}
+
+function hideUpsellToast() {
+  const toast = document.getElementById("upsellToast");
+  if (toast) toast.classList.remove("show");
+  if (upsellToastTimer) clearTimeout(upsellToastTimer);
+}
+
+function openExtrasUpsellFromToast() {
+  hideUpsellToast();
+  openExtrasUpsellModal(lastAddedItemName ? `Complementa: ${lastAddedItemName}` : "Complementa tu pedido");
 }
 
 // ==========================================
