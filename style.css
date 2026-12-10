@@ -1398,3 +1398,92 @@ h1, h2, h3, .promo-title, .accordion-header {
   font-size: 0.95rem;
   box-shadow: 0 6px 18px rgba(200, 30, 50, 0.35);
 }
+
+/* ==========================================
+   BOTÓN Y MODAL DE AYUDA "¿CÓMO ORDENAR?"
+   ========================================== */
+.guide-nav-btn {
+  border-color: rgba(232, 196, 136, 0.45);
+  color: var(--gold-soft);
+}
+
+.guide-nav-btn:hover {
+  border-color: var(--gold-soft);
+  background: rgba(232, 196, 136, 0.12);
+}
+
+.guide-cta-btn {
+  border-color: rgba(232, 196, 136, 0.5);
+  color: var(--gold-soft);
+}
+
+.guide-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.guide-step-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.guide-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.guide-step-card strong {
+  font-size: 0.88rem;
+  color: #fff;
+}
+
+.guide-step-card p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.guide-demo-box {
+  background: rgba(232, 196, 136, 0.08);
+  border: 1px dashed rgba(232, 196, 136, 0.45);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.guide-demo-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  margin-bottom: 4px;
+}
+
+.guide-demo-desc {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.guide-demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

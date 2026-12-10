@@ -527,8 +527,9 @@ function renderMenuAccordions() {
   container.innerHTML = "";
 
   MENU_CATEGORIES.forEach(cat => {
+    const isFirstCat = cat.id === "entradas";
     const acc = document.createElement("div");
-    acc.className = "accordion-item";
+    acc.className = isFirstCat ? "accordion-item open" : "accordion-item";
     acc.id = `acc-${cat.id}`;
 
     let bodyHTML = "";
@@ -648,7 +649,7 @@ function renderMenuAccordions() {
     acc.innerHTML = `
       <button class="accordion-header" onclick="toggleAccordion('acc-${cat.id}')">
         <span>${cat.title}</span>
-        <span class="arrow">▼</span>
+        <span class="arrow">${isFirstCat ? "▲" : "▼"}</span>
       </button>
       <div class="accordion-body">${bodyHTML}</div>
     `;
@@ -1288,4 +1289,41 @@ if ("serviceWorker" in navigator) {
       .then(() => console.log("PWA Groshi Express lista"))
       .catch((err) => console.error("Error al registrar Service Worker:", err));
   });
+}
+
+// ==========================================
+// GUÍA INTERACTIVA "¿CÓMO ORDENAR?" + DEMO OPCIONAL
+// ==========================================
+function openGuideModal() {
+  const modal = document.getElementById("guideModal");
+  if (modal) modal.classList.add("open");
+}
+
+function closeGuideModal() {
+  const modal = document.getElementById("guideModal");
+  if (modal) modal.classList.remove("open");
+}
+
+function runDemoWalkthrough() {
+  closeGuideModal();
+  switchSection("promos");
+  setTimeout(() => {
+    const promoCard = document.querySelector(".promo-featured-box");
+    if (promoCard) {
+      promoCard.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, 150);
+}
+
+function addDemoSampleToCart() {
+  closeGuideModal();
+  addToCart(
+    "Promo Rollos 2×$170 (Demo)",
+    170,
+    "California Roll + Mexican Roll · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados",
+    1,
+    "promo",
+    true
+  );
+  toggleCart(true);
 }

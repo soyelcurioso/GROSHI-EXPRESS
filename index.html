@@ -33,6 +33,7 @@
         <button class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
         <button class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
         <button class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
+        <button type="button" class="nav-btn guide-nav-btn" onclick="openGuideModal()">❓ ¿Cómo ordenar?</button>
       </nav>
     </div>
   </header>
@@ -48,6 +49,7 @@
           <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
           <button class="btn-outline" onclick="switchSection('menu')">Explorar Menú</button>
           <button class="btn-outline" onclick="switchSection('promos')">Promociones</button>
+          <button type="button" class="btn-outline guide-cta-btn" onclick="openGuideModal()">❓ ¿Cómo ordenar?</button>
         </div>
       </div>
 
@@ -97,7 +99,7 @@
       <button class="back-btn" onclick="switchSection('home')">← Volver</button>
       <div class="section-header">
         <h2>MENÚ A LA CARTA</h2>
-        <p class="section-sub">Selecciona una categoría para ver los platillos y agregarlos a tu pedido</p>
+        <p class="section-sub">👇 Toca una categoría (ej. <em>Entradas</em>, <em>Rollos</em>, <em>Charolas</em> o <em>Bebidas</em>) para desplegar sus platillos y agregarlos</p>
       </div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>
@@ -256,6 +258,68 @@
       </div>
     </div>
   </aside>
+
+  <!-- MODAL DE AYUDA: CÓMO ORDENAR + DEMO OPCIONAL -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <div>
+          <h3>¿Cómo hacer tu pedido?</h3>
+          <p class="modal-subtitle">Guía rápida en 4 pasos (sin alterar tu carrito a menos que pruebes la demo)</p>
+        </div>
+        <button onclick="closeGuideModal()">✕</button>
+      </div>
+
+      <div class="modal-body modal-scroll-body">
+        <div class="guide-steps-list">
+          <div class="guide-step-card">
+            <span class="guide-step-num">1</span>
+            <div>
+              <strong>Elige tu sección:</strong>
+              <p>Entra a <em>Menú</em> para pedir a la carta o a <em>Promociones</em> para armar 2×$170 o Paquete Mix (en promos no aplican notas para cocina).</p>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-num">2</span>
+            <div>
+              <strong>Abre categorías y elige opciones:</strong>
+              <p>Toca una categoría para desplegar platillos; si el rollo o bebida tiene sabor o proteína, elígelo antes de pulsar <em>+ Agregar</em>.</p>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-num">3</span>
+            <div>
+              <strong>Agrega extras si gustas:</strong>
+              <p>Tras agregar un platillo, puedes sumar salsas o kushiagues ($20 c/u) o seguir explorando el menú.</p>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-num">4</span>
+            <div>
+              <strong>Revisa "Mi Pedido" y envía por WhatsApp:</strong>
+              <p>Abre el botón flotante <em>Mi Pedido</em>, indica si recoges o pides a domicilio, escribe tu nombre y envía directo por WhatsApp.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-demo-box">
+          <div class="guide-demo-title">🧪 ¿Quieres probar cómo funciona con un ejemplo?</div>
+          <p class="guide-demo-desc">Puedes simular el recorrido en <em>Promociones</em> y ver el carrito con un ejemplo de prueba (luego podrás vaciarlo con un clic).</p>
+          <div class="guide-demo-actions">
+            <button type="button" class="btn-add-promo small-btn" onclick="runDemoWalkthrough()">Ir a Promociones y ver ejemplo</button>
+            <button type="button" class="btn-outline small-btn" onclick="addDemoSampleToCart()">Agregar ejemplo al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary full-width" onclick="closeGuideModal()">Entendido, ¡gracias!</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL PARA ARMAR PROMO 2x170 -->
   <div class="modal-backdrop" id="promoModal">
