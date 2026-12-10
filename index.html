@@ -73,7 +73,7 @@
 
     <!-- VISTA BUFFET (SOLO CONSULTA, SIN BOTONES DE COMPRA) -->
     <section id="view-buffet" class="view">
-      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+      <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header">
         <h2>BUFFET DE SUSHI</h2>
         <p class="section-sub">Consulta las variedades de rollos disponibles en buffet · Buffet 1:00 pm a 7:00 pm · Servicio hasta las 8:00 pm</p>
@@ -145,7 +145,7 @@
 
     <!-- VISTA MENÚ (A LA CARTA) -->
     <section id="view-menu" class="view">
-      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+      <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header">
         <h2>MENÚ A LA CARTA</h2>
         <p class="section-sub">👇 Toca una categoría (ej. <em>Entradas</em>, <em>Rollos</em>, <em>Charolas</em> o <em>Bebidas</em>) para desplegar sus platillos y agregarlos</p>
@@ -155,7 +155,7 @@
 
     <!-- VISTA PROMOCIONES -->
     <section id="view-promos" class="view">
-      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+      <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header">
         <h2>PROMOCIONES</h2>
         <p class="section-sub">Paquetes y ofertas · En promociones no aplican anotaciones para cocina</p>

@@ -292,15 +292,140 @@ const MENU_CATEGORIES = [
 // ==========================================
 // NAVEGACIÓN ENTRE SECCIONES
 // ==========================================
-function switchSection(sectionId) {
+
+// ==========================================
+// NAVEGACIÓN CON HISTORIAL INTERNO (BOTÓN ATRÁS)
+// ==========================================
+let sectionHistoryStack = ["home"];
+let isHandlingPopState = false;
+let currentModalOverlayId = null;
+let isCartOverlayOpen = false;
+
+function getCurrentSectionId() {
+  const activeView = document.querySelector(".view.active");
+  if (!activeView || !activeView.id) return "home";
+  return activeView.id.replace("view-", "");
+}
+
+function getTopOpenModalId() {
+  const modalIds = ["extrasUpsellModal", "rollCustomModal", "promoModal", "guideModal"];
+  for (const id of modalIds) {
+    const el = document.getElementById(id);
+    if (el && el.classList.contains("open")) {
+      return id;
+    }
+  }
+  return null;
+}
+
+function pushNavState(payload) {
+  if (isHandlingPopState) return;
+  try {
+    const urlHash = payload.type === "section" ? `#${payload.section}` : window.location.hash;
+    history.pushState(payload, "", urlHash || undefined);
+  } catch (_) {
+    // Ignorar si el entorno restringe pushState
+  }
+}
+
+function closeTopOverlayLocally(skipHistoryPop = false) {
+  const openModal = getTopOpenModalId();
+  if (openModal) {
+    document.getElementById(openModal).classList.remove("open");
+    currentModalOverlayId = getTopOpenModalId();
+    if (!skipHistoryPop && history.state && history.state.type === "modal") {
+      history.back();
+    }
+    return true;
+  }
+
+  const drawer = document.getElementById("cartDrawer");
+  if (drawer && drawer.classList.contains("open")) {
+    drawer.classList.remove("open");
+    document.getElementById("cartOverlay").classList.remove("open");
+    isCartOverlayOpen = false;
+    if (!skipHistoryPop && history.state && history.state.type === "cart") {
+      history.back();
+    }
+    return true;
+  }
+
+  return false;
+}
+
+function handleBackAction() {
+  if (closeTopOverlayLocally(false)) {
+    return;
+  }
+  if (sectionHistoryStack.length > 1) {
+    sectionHistoryStack.pop();
+    const prevSection = sectionHistoryStack[sectionHistoryStack.length - 1] || "home";
+    applySectionView(prevSection, true);
+    if (history.state && history.state.type === "section") {
+      history.back();
+    }
+    return;
+  }
+  const currentSec = getCurrentSectionId();
+  if (currentSec !== "home") {
+    applySectionView("home", true);
+  }
+}
+
+window.addEventListener("popstate", (event) => {
+  isHandlingPopState = true;
+  try {
+    // Si había un modal o carrito abierto y el usuario presionó Atrás
+    if (getTopOpenModalId() || document.getElementById("cartDrawer")?.classList.contains("open")) {
+      closeTopOverlayLocally(true);
+      isHandlingPopState = false;
+      return;
+    }
+
+    const state = event.state;
+    if (state && state.type === "section" && state.section) {
+      if (sectionHistoryStack.length > 1 && sectionHistoryStack[sectionHistoryStack.length - 1] === getCurrentSectionId()) {
+        sectionHistoryStack.pop();
+      }
+      applySectionView(state.section, true);
+    } else if (sectionHistoryStack.length > 1) {
+      sectionHistoryStack.pop();
+      const targetSec = sectionHistoryStack[sectionHistoryStack.length - 1] || "home";
+      applySectionView(targetSec, true);
+    } else if (getCurrentSectionId() !== "home") {
+      applySectionView("home", true);
+    }
+  } finally {
+    setTimeout(() => {
+      isHandlingPopState = false;
+    }, 30);
+  }
+});
+
+function applySectionView(sectionId, fromHistory = false) {
+  const targetView = document.getElementById(`view-${sectionId}`);
+  if (!targetView) return;
+
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-  document.getElementById(`view-${sectionId}`).classList.add("active");
+  targetView.classList.add("active");
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.target === sectionId);
   });
 
+  if (!fromHistory) {
+    const lastSec = sectionHistoryStack[sectionHistoryStack.length - 1];
+    if (lastSec !== sectionId) {
+      sectionHistoryStack.push(sectionId);
+      pushNavState({ type: "section", section: sectionId });
+    }
+  }
+
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function switchSection(sectionId) {
+  applySectionView(sectionId, false);
 }
 
 // ==========================================
@@ -752,8 +877,15 @@ function clearCart() {
 
 function toggleCart(open) {
   syncAlaCartaNoteVisibility();
+  const wasOpen = document.getElementById("cartDrawer").classList.contains("open");
   document.getElementById("cartDrawer").classList.toggle("open", open);
   document.getElementById("cartOverlay").classList.toggle("open", open);
+  if (open && !wasOpen) {
+    isCartOverlayOpen = true;
+    pushNavState({ type: "cart" });
+  } else if (!open && wasOpen) {
+    isCartOverlayOpen = false;
+  }
 }
 
 function toggleAddressField() {
@@ -1021,7 +1153,7 @@ function openPromo2x170Modal() {
   sel1.innerHTML = options;
   sel2.innerHTML = options;
   syncPromo2x170Choices();
-  document.getElementById("promoModal").classList.add("open");
+  document.getElementById("promoModal").classList.add("open"); pushNavState({ type: "modal", modalId: "promoModal" });
 }
 
 function closePromoModal() {
@@ -1138,7 +1270,7 @@ function openRollCustomModal(rollIndex, preselectedProtein = "", source = "ala-c
   renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
   updateRollCustomTotal();
 
-  document.getElementById("rollCustomModal").classList.add("open");
+  document.getElementById("rollCustomModal").classList.add("open"); pushNavState({ type: "modal", modalId: "rollCustomModal" });
 }
 
 function closeRollCustomModal() {
@@ -1242,7 +1374,7 @@ function openExtrasUpsellModal(summaryText = "¡Agregado a tu pedido!", included
     }
   }
   renderQuickExtrasList("standaloneQuickExtrasList", standaloneQuickExtrasQtys, "adjustStandaloneQuickExtra");
-  document.getElementById("extrasUpsellModal").classList.add("open");
+  document.getElementById("extrasUpsellModal").classList.add("open"); pushNavState({ type: "modal", modalId: "extrasUpsellModal" });
 }
 
 function closeExtrasUpsellModal() {
@@ -1547,6 +1679,11 @@ function selectBuffetPromo(promoId) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  try {
+    if (!history.state || !history.state.section) {
+      history.replaceState({ type: "section", section: "home" }, "", "#home");
+    }
+  } catch (_) {}
   renderBuffetLiveSchedule();
   setInterval(renderBuffetLiveSchedule, 30000);
   renderBuffetPromos();
@@ -1574,7 +1711,7 @@ if ("serviceWorker" in navigator) {
 // ==========================================
 function openGuideModal() {
   const modal = document.getElementById("guideModal");
-  if (modal) modal.classList.add("open");
+  if (modal) { modal.classList.add("open"); pushNavState({ type: "modal", modalId: "guideModal" }); }
 }
 
 function closeGuideModal() {
