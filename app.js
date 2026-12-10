@@ -829,9 +829,37 @@ function renderMenuAccordions() {
 
 function toggleAccordion(id) {
   const el = document.getElementById(id);
-  const isOpen = el.classList.toggle("open");
+  if (!el) return;
+  const willOpen = !el.classList.contains("open");
+  const parentList = el.parentElement;
+  if (parentList) {
+    parentList.querySelectorAll(".accordion-item").forEach(item => {
+      if (item !== el) {
+        item.classList.remove("open");
+        const otherArrow = item.querySelector(".arrow");
+        if (otherArrow) otherArrow.textContent = "▼";
+      }
+    });
+  }
+  el.classList.toggle("open", willOpen);
   const arrow = el.querySelector(".arrow");
-  if (arrow) arrow.textContent = isOpen ? "▲" : "▼";
+  if (arrow) arrow.textContent = willOpen ? "▲" : "▼";
+}
+
+function markActionAdded(btn) {
+  if (!btn) return;
+  if (!btn.dataset.origHtml) {
+    btn.dataset.origHtml = btn.innerHTML;
+  }
+  btn.classList.add("btn-added-check");
+  btn.innerHTML = "✓ Agregado";
+  if (btn._addedTimer) clearTimeout(btn._addedTimer);
+  btn._addedTimer = setTimeout(() => {
+    btn.classList.remove("btn-added-check");
+    if (btn.dataset.origHtml) {
+      btn.innerHTML = btn.dataset.origHtml;
+    }
+  }, 1600);
 }
 
 // ==========================================
@@ -875,6 +903,13 @@ function addToCart(name, price, detail = "", qtyToAdd = 1, source = "ala-carta",
     setTimeout(() => (fab.style.transform = "scale(1)"), 180);
   }
 
+  try {
+    const evtBtn = (typeof event !== "undefined" && event && event.currentTarget && event.currentTarget.closest)
+      ? event.currentTarget.closest("button")
+      : ((typeof event !== "undefined" && event && event.target && event.target.closest) ? event.target.closest("button") : null);
+    if (evtBtn) markActionAdded(evtBtn);
+  } catch (_) {}
+
   if (!skipUpsellToast && source !== "extra") {
     showUpsellToast(name);
   }
@@ -895,9 +930,12 @@ function clearCart() {
 
 function toggleCart(open) {
   syncAlaCartaNoteVisibility();
-  const wasOpen = document.getElementById("cartDrawer").classList.contains("open");
-  document.getElementById("cartDrawer").classList.toggle("open", open);
-  document.getElementById("cartOverlay").classList.toggle("open", open);
+  const drawer = document.getElementById("cartDrawer");
+  const overlay = document.getElementById("cartOverlay");
+  const wasOpen = drawer.classList.contains("open");
+  drawer.classList.toggle("open", open);
+  overlay.classList.toggle("open", open);
+  document.body.classList.toggle("cart-drawer-open", Boolean(open));
   if (open && !wasOpen) {
     isCartOverlayOpen = true;
     pushNavState({ type: "cart" });
@@ -933,7 +971,7 @@ function renderCart() {
       (item, idx) => `
       <div class="cart-item">
         <div>
-          <div class="cart-item-title">${item.name}</div>
+          <div class="cart-item-title">${item.name} <span class="added-badge-inline">✓ En pedido</span></div>
           <div class="cart-item-sub">${item.detail} · $${item.price.toFixed(2)} c/u</div>
         </div>
         <div class="qty-controls">
@@ -1112,6 +1150,7 @@ function addInlinePromo2x170ToCart() {
     "promo",
     true
   );
+  markActionAdded(document.getElementById("btnAddInlinePromo2x170"));
   openExtrasUpsellModal(
     `Promo 2×$170 (${r1} + ${r2}) agregada`,
     "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados (y topping aparte si elegiste rollo empanizado)."
@@ -1133,6 +1172,7 @@ function addPaqueteMixToCart() {
     "promo",
     true
   );
+  markActionAdded(document.getElementById("btnAddPaqueteMix"));
   openExtrasUpsellModal(
     `Paquete Mix (${chosenRoll}) agregado`,
     "🥢 Ya incluye: 1 Salsa Soya, 1 de Chiles toreados y 1 de Salsa Kushiague (y topping aparte si elegiste rollo empanizado)."
@@ -1196,6 +1236,7 @@ function confirmPromo2x170() {
     true
   );
   closePromoModal();
+  markActionAdded(document.getElementById("btnAddInlinePromo2x170"));
   openExtrasUpsellModal(
     `Promo 2×$170 (${r1} + ${r2}) agregada`,
     "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados (y topping aparte si elegiste rollo empanizado)."
