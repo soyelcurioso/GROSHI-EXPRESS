@@ -149,7 +149,7 @@
       <div class="section-header section-header-flex">
         <div>
           <h2>MENÚ A LA CARTA</h2>
-          <p class="section-sub">👇 Toca una categoría (ej. <em>Entradas</em>, <em>Rollos</em>, <em>Charolas</em> o <em>Bebidas</em>) para desplegar sus platillos y agregarlos</p>
+          <p class="section-sub">👇 Toca una categoría para desplegar platillos · <span class="inline-eta-tag">⏱️ Preparación al momento · Especialidades 20–30 min · Domicilio 20–40 min desde sucursal</span></p>
         </div>
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
@@ -163,7 +163,7 @@
       <div class="section-header section-header-flex">
         <div>
           <h2>PROMOCIONES</h2>
-          <p class="section-sub">Paquetes y ofertas · En promociones no aplican anotaciones para cocina</p>
+          <p class="section-sub">Paquetes y ofertas · <span class="inline-eta-tag">⏱️ Al momento · Domicilio 20–40 min desde sucursal</span> · En promos no aplican notas a cocina</p>
         </div>
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('view-promos')">▲ Cerrar todo</button>
       </div>
@@ -281,116 +281,54 @@
     </div>
 
     <div class="cart-footer">
-      <div class="eta-discrete-tag" id="orderEtaDiscreteTag">
-        ⏱️ Prep. / entrega aprox.: <strong>20–40 min</strong> · Sucursal Plaza Lecaroz
-      </div>
-
-      <div class="order-wizard-box" id="orderWizardBox">
-        <div class="wizard-progress-header">
-          <div class="wizard-progress-top">
-            <span class="wizard-step-label" id="wizardStepLabel">Paso 1 de 3 · Entrega y tiempo</span>
-            <span class="wizard-step-pct" id="wizardStepPct">33%</span>
-          </div>
-          <div class="wizard-progress-track">
-            <div class="wizard-progress-fill" id="wizardProgressFill" style="width: 33.33%;"></div>
-          </div>
-          <div class="wizard-stepper-pills">
-            <button type="button" class="wizard-pill active" id="wizardPill1" onclick="goToWizardStep(1)">1. Entrega</button>
-            <button type="button" class="wizard-pill" id="wizardPill2" onclick="goToWizardStep(2)">2. Tus datos</button>
-            <button type="button" class="wizard-pill" id="wizardPill3" onclick="goToWizardStep(3)">3. Pago</button>
-          </div>
+      <div class="order-options">
+        <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
+          ⏱️ Tiempo estimado: 15–25 min en sucursal
         </div>
 
-        <!-- SECCIÓN 1: ENTREGA Y TIEMPO -->
-        <div class="wizard-step-panel active" id="wizardStepPanel1">
-          <label for="deliveryType">Tipo de entrega:</label>
-          <select id="deliveryType" onchange="onDeliveryTypeChange()">
-            <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
-            <option value="Servicio a domicilio">Servicio a domicilio</option>
-          </select>
+        <label for="deliveryType">Tipo de entrega:</label>
+        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
+          <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
+          <option value="Servicio a domicilio">Servicio a domicilio</option>
+        </select>
 
-          <div id="pickupTimingBox" class="pickup-timing-box">
-            <span class="pickup-timing-label">¿Cuándo pasas a recoger?</span>
-            <div class="pickup-timing-bar" role="group" aria-label="Hora de recolección">
-              <button type="button" id="btnPickupAsap" class="pickup-mode-btn active" onclick="setPickupTimingMode('asap')">
-                ⚡ Lo más pronto posible
-              </button>
-              <button type="button" id="btnPickupScheduled" class="pickup-mode-btn" onclick="setPickupTimingMode('scheduled')">
-                🕒 Hora específica
-              </button>
-            </div>
-            <div id="pickupSpecificTimeRow" class="pickup-time-input-row" style="display:none;">
-              <label for="pickupSpecificTime">Hora para recoger:</label>
-              <input type="time" id="pickupSpecificTime" class="styled-time-input" oninput="clearOrderValidationError()" />
-            </div>
-          </div>
-
-          <div id="deliveryEstimateBox" class="delivery-estimate-box" style="display:none;">
-            <div class="delivery-estimate-head">
-              <span>📍 Referencia de envío desde sucursal</span>
-              <button type="button" class="btn-geo-locate" id="btnUseMyLocation" onclick="useCustomerLocation()">
-                🎯 Usar mi ubicación
-              </button>
-            </div>
-            <p class="delivery-estimate-note" id="deliveryEstimateText">
-              Escribe tu dirección o usa tu ubicación para calcular distancia y referencia de envío.
-            </p>
-            <div class="delivery-manual-zone-row">
-              <label for="deliveryDistanceKm">Distancia aprox. (km):</label>
-              <input type="number" id="deliveryDistanceKm" class="styled-km-input" min="0.5" max="25" step="0.5" placeholder="ej. 3.5" oninput="onManualDistanceInput()" />
-              <span class="delivery-fee-pill" id="deliveryFeeBadge">Envío ref: $0</span>
-            </div>
-          </div>
-
-          <div class="wizard-step-nav">
-            <span></span>
-            <button type="button" class="btn-wizard-next" onclick="nextWizardStep()">Siguiente: Tus datos →</button>
-          </div>
-        </div>
-
-        <!-- SECCIÓN 2: DATOS DEL CLIENTE Y UBICACIÓN -->
-        <div class="wizard-step-panel" id="wizardStepPanel2">
-          <div class="wizard-panel-title-row">
-            <span class="wizard-section-tag">Datos para tu pedido</span>
-            <button type="button" class="btn-geo-locate" id="btnUseMyLocationStep2" onclick="useCustomerLocation()">
-              🎯 Usar mi ubicación
+        <div id="pickupTimingBar" class="pickup-timing-bar">
+          <span class="pickup-timing-label">¿Para cuándo lo quieres?</span>
+          <div class="pickup-timing-segmented" role="group" aria-label="Hora de recolección">
+            <button type="button" class="timing-seg-btn active" id="btnTimingAsap" onclick="setPickupTimingMode('asap')">
+              ⚡ Lo más pronto posible
+            </button>
+            <button type="button" class="timing-seg-btn" id="btnTimingScheduled" onclick="setPickupTimingMode('scheduled')">
+              🕒 Hora específica
             </button>
           </div>
-
-          <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
-          <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError(); estimateShippingFromTypedAddress();" />
-          <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
-          <p class="geo-status-msg" id="geoLocationStatus" style="display:none;"></p>
-
-          <div class="wizard-step-nav">
-            <button type="button" class="btn-wizard-prev" onclick="prevWizardStep()">← Atrás</button>
-            <button type="button" class="btn-wizard-next" onclick="nextWizardStep()">Siguiente: Pago →</button>
+          <div id="pickupSpecificTimeBox" class="pickup-specific-time-box" style="display:none;">
+            <label for="pickupSpecificTime">Hora de recolección:</label>
+            <input type="time" id="pickupSpecificTime" onchange="clearOrderValidationError()" />
           </div>
         </div>
 
-        <!-- SECCIÓN 3: FORMA DE PAGO Y NOTAS -->
-        <div class="wizard-step-panel" id="wizardStepPanel3">
-          <label for="paymentMethod">Forma de pago:</label>
-          <select id="paymentMethod" onchange="toggleCashChangeField()">
-            <option value="Efectivo">Efectivo</option>
-            <option value="Tarjeta">Tarjeta</option>
-            <option value="Transferencia">Transferencia</option>
-          </select>
-          <p class="payment-rule-hint" id="paymentRuleHint">En domicilio el pago es en efectivo o transferencia (terminal solo en sucursal).</p>
+        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
+        <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
 
-          <div id="cashChangeBox">
-            <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
-          </div>
+        <label for="paymentMethod">Forma de pago:</label>
+        <select id="paymentMethod" onchange="toggleCashChangeField()">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta">Tarjeta</option>
+          <option value="Transferencia">Transferencia</option>
+        </select>
+        <div id="deliveryPaymentHint" class="delivery-payment-hint" style="display:none;">
+          ℹ️ En domicilio no contamos con terminal; aceptamos <strong>Efectivo</strong> o <strong>Transferencia</strong>. (Tarjeta solo en recoger en sucursal).
+        </div>
 
-          <div id="alaCartaNoteBox" style="display:none;">
-            <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
-            <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
-          </div>
+        <div id="cashChangeBox">
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
+        </div>
 
-          <div class="wizard-step-nav">
-            <button type="button" class="btn-wizard-prev" onclick="prevWizardStep()">← Atrás</button>
-            <span class="wizard-complete-hint">✓ Listo para enviar o copiar</span>
-          </div>
+        <div id="alaCartaNoteBox" style="display:none;">
+          <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
+          <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
         </div>
 
         <div id="orderValidationMsg" class="order-validation-msg" style="display:none;"></div>
@@ -415,10 +353,6 @@
           <div class="breakdown-row">
             <span>Extras ($20 c/u):</span>
             <span id="cartSubtotalExtras">$0.00</span>
-          </div>
-          <div class="breakdown-row" id="cartShippingRow" style="display:none;">
-            <span>Envío referencial:</span>
-            <span id="cartShippingEstimate">$0.00</span>
           </div>
         </div>
         <div class="summary-row">

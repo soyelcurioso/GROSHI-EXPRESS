@@ -2388,344 +2388,102 @@ h1, h2, h3, .promo-title, .accordion-header {
 }
 
 /* ==========================================
-   V24: REGLA DE PAGO A DOMICILIO Y RECOLECCIÓN RÁPIDA / HORA
+   V24: RESUMEN POS COMPACTO, PAGO DOMICILIO, HORA RECOGER Y ETA
    ========================================== */
-.pickup-timing-box {
+.eta-estimate-pill {
+  background: rgba(232, 196, 136, 0.12);
+  border: 1px solid rgba(232, 196, 136, 0.45);
+  color: var(--gold-soft);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.inline-eta-tag {
+  color: var(--gold-soft);
+  font-weight: 600;
+  font-size: 0.82rem;
+}
+
+.pickup-timing-bar {
   background: var(--bg-card);
-  border: 1px solid rgba(232, 196, 136, 0.4);
+  border: 1px solid var(--border-subtle);
   border-radius: 10px;
-  padding: 9px 10px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .pickup-timing-label {
   font-size: 0.78rem;
+  color: var(--gold-soft);
   font-weight: 700;
-  color: var(--gold-soft) !important;
 }
 
-.pickup-timing-bar {
+.pickup-timing-segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
-.pickup-mode-btn {
-  min-height: 38px;
-  background: #160b0d;
+.timing-seg-btn {
+  background: #150b0c;
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
   border-radius: 8px;
-  font-size: 0.78rem;
+  padding: 7px 8px;
+  font-size: 0.76rem;
   font-weight: 700;
   cursor: pointer;
-  padding: 6px 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
+  min-height: 36px;
   transition: all 0.16s ease;
+  line-height: 1.25;
 }
 
-.pickup-mode-btn:hover {
+.timing-seg-btn:hover {
   border-color: var(--gold-soft);
   color: #fff;
 }
 
-.pickup-mode-btn.active {
-  background: linear-gradient(135deg, var(--accent-red) 0%, #8f1221 100%);
+.timing-seg-btn.active {
+  background: rgba(232, 196, 136, 0.18);
   border-color: var(--gold-soft);
   color: #fff;
-  box-shadow: 0 3px 10px rgba(200, 30, 50, 0.35);
 }
 
-.pickup-time-input-row {
+.pickup-specific-time-box {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
-.pickup-time-input-row label {
+.pickup-specific-time-box label {
   font-size: 0.78rem;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
-.styled-time-input {
-  background: #160b0d;
-  border: 1px solid var(--gold-soft);
-  color: #fff;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.86rem;
-  font-weight: 700;
-  min-height: 36px;
-  width: auto;
+.pickup-specific-time-box input[type="time"] {
   max-width: 150px;
-}
-
-.payment-rule-hint {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  line-height: 1.35;
-  margin-top: -2px;
-}
-
-/* ==========================================
-   V25: BARRA DE PROGRESO 1-A-1, UBICACIÓN, ENVÍO REF Y ETA DISCRETO
-   ========================================== */
-.eta-discrete-tag {
-  background: rgba(232, 196, 136, 0.08);
-  border: 1px solid rgba(232, 196, 136, 0.3);
-  color: var(--text-muted);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.74rem;
-  margin-bottom: 8px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.eta-discrete-tag strong {
-  color: var(--gold-soft);
-}
-
-.order-wizard-box {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 10px;
-  margin-bottom: 10px;
-}
-
-.wizard-progress-header {
-  margin-bottom: 10px;
-}
-
-.wizard-progress-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.76rem;
-  font-weight: 700;
-  margin-bottom: 5px;
-}
-
-.wizard-step-label {
-  color: var(--gold-soft);
-}
-
-.wizard-step-pct {
-  color: var(--text-muted);
-}
-
-.wizard-progress-track {
-  height: 6px;
-  background: #2b1417;
-  border-radius: 99px;
-  overflow: hidden;
-  margin-bottom: 8px;
-}
-
-.wizard-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--accent-red) 0%, var(--gold-soft) 100%);
-  border-radius: 99px;
-  transition: width 0.25s ease;
-}
-
-.wizard-stepper-pills {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-}
-
-.wizard-pill {
-  background: #160b0d;
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-  border-radius: 7px;
-  padding: 5px 6px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-  min-height: 30px;
-  transition: all 0.15s ease;
-}
-
-.wizard-pill.active {
-  background: rgba(200, 30, 50, 0.25);
-  border-color: var(--gold-soft);
-  color: #fff;
-}
-
-.wizard-pill.completed {
-  border-color: rgba(140, 224, 155, 0.45);
-  color: var(--green-fresh);
-}
-
-.wizard-step-panel {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.wizard-step-panel.active {
-  display: flex;
-}
-
-.wizard-panel-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.wizard-section-tag {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--gold-soft);
-}
-
-.btn-geo-locate {
-  background: rgba(232, 196, 136, 0.14);
-  color: var(--gold-soft);
-  border: 1px solid rgba(232, 196, 136, 0.5);
-  border-radius: 8px;
-  padding: 5px 9px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  min-height: 32px;
-  transition: all 0.15s ease;
-}
-
-.btn-geo-locate:hover:not(:disabled) {
-  background: var(--gold-soft);
-  color: #150b0c;
-}
-
-.delivery-estimate-box {
-  background: var(--bg-card);
-  border: 1px solid rgba(232, 196, 136, 0.38);
-  border-radius: 10px;
-  padding: 9px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.delivery-estimate-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--gold-soft);
-}
-
-.delivery-estimate-note {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  line-height: 1.35;
-}
-
-.delivery-manual-zone-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.delivery-manual-zone-row label {
-  font-size: 0.74rem;
-  color: var(--text-muted);
-}
-
-.styled-km-input {
-  width: 78px !important;
-  padding: 5px 8px !important;
-  font-size: 0.8rem !important;
-  min-height: 32px;
-}
-
-.delivery-fee-pill {
-  background: rgba(232, 196, 136, 0.16);
-  border: 1px solid rgba(232, 196, 136, 0.5);
-  color: var(--gold-soft);
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 99px;
-}
-
-.geo-status-msg {
-  font-size: 0.74rem;
-  color: var(--green-fresh);
-  background: rgba(140, 224, 155, 0.08);
-  border: 1px solid rgba(140, 224, 155, 0.35);
-  border-radius: 8px;
   padding: 6px 8px;
+  min-height: 36px;
+}
+
+.delivery-payment-hint {
+  background: rgba(232, 196, 136, 0.08);
+  border-left: 3px solid var(--gold-soft);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  padding: 6px 9px;
+  border-radius: 6px;
   line-height: 1.35;
 }
 
-.geo-status-msg.geo-error {
-  color: #ffb3bc;
-  background: rgba(200, 30, 50, 0.15);
-  border-color: var(--accent-red);
-}
-
-.wizard-step-nav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.btn-wizard-next,
-.btn-wizard-prev {
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  min-height: 34px;
-}
-
-.btn-wizard-next {
-  background: var(--accent-red);
-  color: #fff;
-  border: 1px solid rgba(232, 196, 136, 0.35);
-  margin-left: auto;
-}
-
-.btn-wizard-next:hover {
-  background: var(--accent-red-hover);
-}
-
-.btn-wizard-prev {
-  background: var(--bg-card);
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-}
-
-.btn-wizard-prev:hover {
-  color: #fff;
-  border-color: var(--gold-soft);
-}
-
-.wizard-complete-hint {
-  font-size: 0.74rem;
-  color: var(--green-fresh);
-  font-weight: 700;
-  margin-left: auto;
+.delivery-payment-hint strong {
+  color: var(--gold-soft);
 }
