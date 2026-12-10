@@ -148,7 +148,10 @@
       <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header section-header-flex">
         <div>
-          <h2>MENÚ A LA CARTA</h2>
+          <div class="title-eta-row">
+            <h2>MENÚ A LA CARTA</h2>
+            <span class="discreet-time-badge">⏱️ Prep. aprox. 15–25 min · Especialidades 20–30 min</span>
+          </div>
           <p class="section-sub">👇 Toca una categoría (ej. <em>Entradas</em>, <em>Rollos</em>, <em>Charolas</em> o <em>Bebidas</em>) para desplegar sus platillos y agregarlos</p>
         </div>
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
@@ -162,7 +165,10 @@
       <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header section-header-flex">
         <div>
-          <h2>PROMOCIONES</h2>
+          <div class="title-eta-row">
+            <h2>PROMOCIONES</h2>
+            <span class="discreet-time-badge">⏱️ Prep. aprox. 15–25 min · Domicilio 25–40 min</span>
+          </div>
           <p class="section-sub">Paquetes y ofertas · En promociones no aplican anotaciones para cocina</p>
         </div>
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('view-promos')">▲ Cerrar todo</button>
@@ -326,12 +332,26 @@
           </div>
           <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia) *" oninput="onOrderFormFieldInput()" />
           <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" oninput="onOrderFormFieldInput()" />
+          <div class="weather-condition-box" id="weatherConditionBox">
+            <div class="weather-condition-head">
+              <span class="weather-label">🌦️ Clima automático (sucursal, destino y trayecto):</span>
+              <span class="weather-surcharge-tag" id="weatherSurchargeTag">Seco (+$0 MXN)</span>
+            </div>
+            <p class="weather-status-note" id="weatherStatusNote">Evaluando clima en sucursal, zona del cliente y trayecto...</p>
+            <div class="weather-zones-summary" id="weatherZonesSummary">
+              <span>🏪 Sucursal: —</span>
+              <span>📍 Destino: —</span>
+              <span>🛣️ Trayecto: —</span>
+            </div>
+          </div>
+
           <div class="shipping-estimate-card" id="shippingEstimateCard">
             <div class="shipping-est-top">
-              <span class="shipping-est-badge">🛵 Envío referencial</span>
-              <strong id="shippingEstimateFee">$25.00 est.</strong>
+              <span class="shipping-est-badge">🛵 Envío referencial (máx. 10 km)</span>
+              <strong id="shippingEstimateFee">$60.00 est.</strong>
             </div>
-            <p id="shippingEstimateDetail">Tarifa estimada desde Plaza Lecaroz (Av. Constituyentes 7): $25 base + $5/km · Confirma monto exacto en WhatsApp.</p>
+            <p id="shippingEstimateDetail">1–5 km: $60 · 6–10 km (+$5/km) · Tope 10 km desde sucursal · Lluvia/piso mojado +$10 MXN sujeto a confirmación en WhatsApp.</p>
+            <div class="eta-discreet-pill" id="shippingEtaPill">⏱️ Tiempo estimado de entrega: ~25–40 min desde sucursal</div>
           </div>
         </div>
 
