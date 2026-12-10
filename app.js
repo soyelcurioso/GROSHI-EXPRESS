@@ -81,20 +81,6 @@ const EXTRAS_ITEMS = [
   { name: "Wasabi", price: 20 }
 ];
 
-const CLASSIC_ROLLS_NAMES = [
-  "California Roll",
-  "California Especial",
-  "Filadelfia Roll",
-  "Filadelfia Especial",
-  "Tampico Roll",
-  "Tampico Especial",
-  "Crunchy Roll",
-  "Pepito Roll",
-  "Express Roll",
-  "Plátano Roll",
-  "Mexican Roll"
-];
-
 const MENU_CATEGORIES = [
   {
     id: "entradas",
@@ -183,30 +169,31 @@ const MENU_CATEGORIES = [
   {
     id: "charolas",
     title: "Charolas",
-    note: "Combos para compartir · precios por charola",
+    note: "Combos para compartir · todos los rollos de la carta están incluidos para elegir",
+    isCharolasCategory: true,
     items: [
       {
         name: "Charola Fiestera",
         price: 425,
-        badge: "⭐ Principal",
+        featured: true,
+        badgeText: "⭐ Destacada · Principal",
         desc: "California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll"
       },
       {
         name: "Charola Especial",
         price: 510,
-        badge: "🔥 6 Rollos a elegir",
-        rollPickerCount: 6,
-        rollPickerPool: "all",
-        rollPickerLabel: "Elige tus 6 rollos para la Charola Especial:",
-        desc: "6 rollos completos a tu elección de todo nuestro menú de rollos"
+        featured: true,
+        badgeText: "🔥 Especial · 6 rollos a elegir",
+        choiceCount: 6,
+        choiceLabel: "Elige tus 6 rollos (todos los de la carta incluidos):",
+        desc: "6 rollos de sushi a tu elección de toda nuestra carta"
       },
       {
         name: "Charola 1-A",
         price: 265,
-        rollPickerCount: 1,
-        rollPickerPool: "classic",
-        rollPickerLabel: "Elige tu rollo clásico:",
-        desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Rollo clásico a tu elección"
+        choiceCount: 1,
+        choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
+        desc: "Kushiagues de queso (4 pzas.), Yakimeshi, Rollos a su elección"
       },
       {
         name: "Charola 1-B",
@@ -216,10 +203,9 @@ const MENU_CATEGORIES = [
       {
         name: "Charola 2-A",
         price: 275,
-        rollPickerCount: 1,
-        rollPickerPool: "classic",
-        rollPickerLabel: "Elige tu rollo clásico:",
-        desc: "California Roll, Filadelfia Especial, Rollo clásico a tu elección"
+        choiceCount: 1,
+        choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
+        desc: "California Roll, Filadelfia Especial, Rollos a su elección"
       },
       {
         name: "Charola 2-B",
@@ -229,23 +215,21 @@ const MENU_CATEGORIES = [
       {
         name: "Charola 3-A",
         price: 295,
-        rollPickerCount: 1,
-        rollPickerPool: "classic",
-        rollPickerLabel: "Elige tu rollo clásico:",
-        desc: "Yakimeshi, Media pechuga (con guarnición de ensalada), Rollo clásico a tu elección"
+        choiceCount: 1,
+        choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
+        desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Rollos a su elección"
       },
       {
         name: "Charola 3-B",
         price: 295,
-        desc: "Yakimeshi, Media pechuga (con guarnición de ensalada), Kushiagues de camarón (4 pzas.)"
+        desc: "Yakimeshi, Media pechuga (con guarnicion de ensalada), Kushiagues de camarón (4 pzas.)"
       },
       {
         name: "Charola 4-A",
         price: 295,
-        rollPickerCount: 1,
-        rollPickerPool: "classic",
-        rollPickerLabel: "Elige tu rollo clásico:",
-        desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Rollo clásico a tu elección"
+        choiceCount: 1,
+        choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
+        desc: "Kushiagues de queso (4 pzas.), Media orden de camarones empanizados (5 pzas. acompañados de arroz y ensalada), Rollos a su elección"
       },
       {
         name: "Charola 4-B",
@@ -255,10 +239,9 @@ const MENU_CATEGORIES = [
       {
         name: "Charola 5-A",
         price: 295,
-        rollPickerCount: 1,
-        rollPickerPool: "classic",
-        rollPickerLabel: "Elige tu rollo clásico:",
-        desc: "Apanadito Roll, Yakimeshi, Rollo clásico a tu elección"
+        choiceCount: 1,
+        choiceLabel: "Elige tu rollo (todos los de la carta incluidos):",
+        desc: "Apanadito Roll, Yakimeshi, Rollos a su elección"
       },
       {
         name: "Charola 5-B",
@@ -465,66 +448,67 @@ function addDrinkWithFlavorToCart(selectId, baseName, price, categoryTitle) {
 }
 
 // ==========================================
-// CHAROLAS CON ELECCIÓN DE ROLLOS
+// RENDERIZADO DE ACORDEONES DEL MENÚ
 // ==========================================
-function syncCharolaSlotChoice(selectId, choiceBoxId, choiceSelectId) {
-  const sel = document.getElementById(selectId);
-  const box = document.getElementById(choiceBoxId);
-  const choiceSel = document.getElementById(choiceSelectId);
-  if (!sel || !box || !choiceSel) return;
 
-  const rollObj = findRollByName(sel.value);
+function getCharolasCategoryItems() {
+  const cat = MENU_CATEGORIES.find(c => c.id === "charolas");
+  return cat && Array.isArray(cat.items) ? cat.items : [];
+}
+
+function syncCharolaSlotProtein(itemIdx, slotIdx) {
+  const rollSel = document.getElementById(`charola-roll-${itemIdx}-${slotIdx}`);
+  const protBox = document.getElementById(`charola-prot-box-${itemIdx}-${slotIdx}`);
+  const protLbl = document.getElementById(`charola-prot-lbl-${itemIdx}-${slotIdx}`);
+  const protSel = document.getElementById(`charola-prot-sel-${itemIdx}-${slotIdx}`);
+  if (!rollSel || !protBox || !protLbl || !protSel) return;
+
+  const rollObj = findRollByName(rollSel.value);
   const optConfig = rollObj ? getRollChoiceOptions(rollObj.category) : null;
-
   if (optConfig) {
-    choiceSel.innerHTML = optConfig.choices
-      .map(c => `<option value="${c}">${c}</option>`)
-      .join("");
-    box.style.display = "inline-flex";
+    protLbl.textContent = `${optConfig.label}`;
+    protSel.innerHTML = optConfig.choices.map(c => `<option value="${c}">${c}</option>`).join("");
+    protBox.style.display = "flex";
   } else {
-    choiceSel.innerHTML = "";
-    box.style.display = "none";
+    protSel.innerHTML = "";
+    protBox.style.display = "none";
   }
 }
 
-function initAllCharolaSlotChoices() {
-  const charolasCat = MENU_CATEGORIES.find(c => c.id === "charolas");
-  if (!charolasCat) return;
-  charolasCat.items.forEach((item, idx) => {
-    if (typeof item.rollPickerCount === "number" && item.rollPickerCount > 0) {
-      for (let s = 1; s <= item.rollPickerCount; s++) {
-        syncCharolaSlotChoice(
-          `charola-roll-charolas-${idx}-${s}`,
-          `charola-choice-box-charolas-${idx}-${s}`,
-          `charola-choice-charolas-${idx}-${s}`
-        );
+function initAllCharolaSlots() {
+  const charolas = getCharolasCategoryItems();
+  charolas.forEach((item, itemIdx) => {
+    if (typeof item.choiceCount === "number" && item.choiceCount > 0) {
+      for (let s = 0; s < item.choiceCount; s++) {
+        syncCharolaSlotProtein(itemIdx, s);
       }
     }
   });
 }
 
-function addCharolaWithRollsToCart(catId, itemIdx, baseName, price, slotCount, categoryTitle) {
-  const chosenRolls = [];
-  for (let s = 1; s <= slotCount; s++) {
-    const sel = document.getElementById(`charola-roll-${catId}-${itemIdx}-${s}`);
-    const choiceSel = document.getElementById(`charola-choice-${catId}-${itemIdx}-${s}`);
-    if (sel) {
-      const rName = sel.value;
-      const opt = choiceSel && choiceSel.value ? choiceSel.value : "";
-      chosenRolls.push(opt ? `${rName} (${opt})` : rName);
-    }
+function addCharolaToCart(itemIdx) {
+  const charolas = getCharolasCategoryItems();
+  const item = charolas[itemIdx];
+  if (!item) return;
+
+  const pickedRolls = [];
+  const count = item.choiceCount || 0;
+  for (let s = 0; s < count; s++) {
+    const rollSel = document.getElementById(`charola-roll-${itemIdx}-${s}`);
+    const protSel = document.getElementById(`charola-prot-sel-${itemIdx}-${s}`);
+    const protBox = document.getElementById(`charola-prot-box-${itemIdx}-${s}`);
+    const rName = rollSel ? rollSel.value : "";
+    const hasProt = protBox && protBox.style.display !== "none" && protSel && protSel.value;
+    pickedRolls.push(hasProt ? `${rName} (${protSel.value})` : rName);
   }
-  const rollsSummary = chosenRolls.join(", ");
-  const displayName = slotCount === 1
-    ? `${baseName} (${rollsSummary})`
-    : `${baseName} (6 rollos)`;
-  const detailText = `${categoryTitle} · Rollos elegidos: ${rollsSummary}`;
-  addToCart(displayName, price, detailText, 1, "ala-carta");
+
+  const detail = pickedRolls.length > 0
+    ? `Charolas · Rollos elegidos: ${pickedRolls.join(", ")}`
+    : "Charolas";
+
+  addToCart(item.name, item.price, detail, 1, "ala-carta");
 }
 
-// ==========================================
-// RENDERIZADO DE ACORDEONES DEL MENÚ
-// ==========================================
 function renderMenuAccordions() {
   const container = document.getElementById("menu-accordions");
   container.innerHTML = "";
@@ -555,7 +539,6 @@ function renderMenuAccordions() {
         const initialPieces = pieceSelections[key] || 1;
         const hasFlavors = Array.isArray(item.flavors) && item.flavors.length > 0;
         const flavorSelectId = `flavor-select-${cat.id}-${idx}`;
-        const hasRollPicker = typeof item.rollPickerCount === "number" && item.rollPickerCount > 0;
 
         let flavorHTML = "";
         if (hasFlavors) {
@@ -566,44 +549,6 @@ function renderMenuAccordions() {
             <div class="drink-flavor-row">
               <label for="${flavorSelectId}">${item.flavorLabel || "Elige el sabor:"}</label>
               <select id="${flavorSelectId}" class="styled-select">${optionsHTML}</select>
-            </div>
-          `;
-        }
-
-        let rollPickerHTML = "";
-        if (hasRollPicker) {
-          const poolRolls = item.rollPickerPool === "classic"
-            ? ROLLS_DATA.filter(r => CLASSIC_ROLLS_NAMES.includes(r.name))
-            : ROLLS_DATA;
-          const rollOptsHTML = poolRolls
-            .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
-            .join("");
-
-          let slotsHTML = "";
-          for (let s = 1; s <= item.rollPickerCount; s++) {
-            const selId = `charola-roll-${cat.id}-${idx}-${s}`;
-            const choiceBoxId = `charola-choice-box-${cat.id}-${idx}-${s}`;
-            const choiceSelId = `charola-choice-${cat.id}-${idx}-${s}`;
-            const slotLabel = item.rollPickerCount > 1 ? `Rollo ${s}:` : "";
-            slotsHTML += `
-              <div class="charola-roll-slot">
-                ${slotLabel ? `<span class="charola-slot-num">${slotLabel}</span>` : ""}
-                <select id="${selId}" class="styled-select charola-roll-select" onchange="syncCharolaSlotChoice('${selId}', '${choiceBoxId}', '${choiceSelId}')">
-                  ${rollOptsHTML}
-                </select>
-                <div id="${choiceBoxId}" class="charola-protein-inline" style="display:none;">
-                  <select id="${choiceSelId}" class="styled-select charola-protein-select"></select>
-                </div>
-              </div>
-            `;
-          }
-
-          rollPickerHTML = `
-            <div class="charola-picker-box">
-              <div class="charola-picker-label">${item.rollPickerLabel || "Elige tus rollos:"}</div>
-              <div class="charola-slots-grid ${item.rollPickerCount > 1 ? "multi-slot" : ""}">
-                ${slotsHTML}
-              </div>
             </div>
           `;
         }
@@ -624,29 +569,58 @@ function renderMenuAccordions() {
           `;
         }
 
-        let addBtnHTML = "";
-        if (hasFlavors) {
-          addBtnHTML = `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`;
-        } else if (hasRollPicker) {
-          addBtnHTML = `<button type="button" class="btn-add" onclick="addCharolaWithRollsToCart('${cat.id}', ${idx}, '${safeName}', ${item.price}, ${item.rollPickerCount}, '${cat.title}')">+ Agregar</button>`;
-        } else {
-          addBtnHTML = `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`;
+        const hasRollChoices = typeof item.choiceCount === "number" && item.choiceCount > 0;
+        let charolaChoicesHTML = "";
+        if (hasRollChoices) {
+          const allRollOpts = ROLLS_DATA
+            .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
+            .join("");
+          let slotsHTML = "";
+          for (let s = 0; s < item.choiceCount; s++) {
+            const slotSelId = `charola-roll-${idx}-${s}`;
+            const slotProtBoxId = `charola-prot-box-${idx}-${s}`;
+            const slotProtSelId = `charola-prot-sel-${idx}-${s}`;
+            const slotNumLabel = item.choiceCount > 1 ? `Rollo ${s + 1}:` : "Elige el rollo:";
+            slotsHTML += `
+              <div class="charola-roll-slot">
+                <label for="${slotSelId}">${slotNumLabel}</label>
+                <select id="${slotSelId}" class="styled-select full-select" onchange="syncCharolaSlotProtein(${idx}, ${s})">${allRollOpts}</select>
+                <div id="${slotProtBoxId}" class="charola-slot-protein" style="display:none;">
+                  <label id="charola-prot-lbl-${idx}-${s}" for="${slotProtSelId}">Proteína:</label>
+                  <select id="${slotProtSelId}" class="styled-select roll-option-select"></select>
+                </div>
+              </div>
+            `;
+          }
+          charolaChoicesHTML = `
+            <div class="charola-choices-box">
+              <div class="charola-choices-title">${item.choiceLabel || "Elige tus rollos (todos incluidos):"}</div>
+              <div class="charola-slots-grid">${slotsHTML}</div>
+            </div>
+          `;
         }
 
-        const badgeHTML = item.badge ? `<span class="item-highlight-badge">${item.badge}</span>` : "";
-        const imgHTML = item.image ? `<img src="${item.image}" alt="${item.name}" class="item-thumb" loading="lazy" />` : "";
+        const addBtnHTML = hasRollChoices
+          ? `<button type="button" class="btn-add" onclick="addCharolaToCart(${idx})">+ Agregar</button>`
+          : (hasFlavors
+            ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
+            : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`);
+
+        const featuredClass = item.featured ? " item-card-featured" : "";
+        const featuredBadgeHTML = item.badgeText
+          ? `<span class="charola-featured-badge">${item.badgeText}</span>`
+          : "";
 
         bodyHTML += `
-          <div class="item-card ${item.badge ? "item-card-featured" : ""}">
-            ${imgHTML}
+          <div class="item-card${featuredClass}">
             <div class="item-info">
               <div class="item-title-row">
                 <span class="item-title">${item.name}</span>
-                ${badgeHTML}
+                ${featuredBadgeHTML}
               </div>
               ${item.desc ? `<div class="item-meta">${item.desc}</div>` : ""}
+              ${charolaChoicesHTML}
               ${flavorHTML}
-              ${rollPickerHTML}
               ${pieceHTML}
             </div>
             <div class="item-actions">
@@ -827,8 +801,7 @@ function sendOrderWhatsApp() {
     const unitLabel = item.detail && item.detail.includes("Por pieza") ? " pza(s)" : "x";
     const isPromo2x170 = item.name === "Promo Rollos 2×$170" && item.detail;
     const isCustomRoll = item.detail && (item.detail.includes("Cocina:") || item.detail.includes("Extra"));
-    const isCharolaCustom = item.detail && item.detail.includes("Rollos elegidos:");
-    const extraInfo = (isPromo2x170 || isCustomRoll || isCharolaCustom) ? ` (${item.detail})` : "";
+    const extraInfo = (isPromo2x170 || isCustomRoll) ? ` (${item.detail})` : "";
     message += unitLabel === "x"
       ? `• ${item.qty}x ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`
       : `• ${item.qty} pza(s) ${item.name}${extraInfo} ($${subtotal.toFixed(2)})\n`;
@@ -1204,7 +1177,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true });
   renderMenuAccordions();
-  initAllCharolaSlotChoices();
+  initAllCharolaSlots();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
   renderCart();
