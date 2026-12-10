@@ -1,3 +1,173 @@
+
+// ==========================================
+// V23: CONFIGURACIÓN CENTRALIZADA RÁPIDA (EDICIÓN FÁCIL)
+// ==========================================
+const APP_CONFIG = {
+  whatsappPhone: "5214425833586",
+  promo2x170Price: 170,
+  paqueteMixPrice: 204,
+  extraUnitPrice: 20,
+  extraAvocadoPrice: 30,
+  extraProteinPrice: 35,
+  buffetStartHour: 13,
+  buffetEndHour: 19,
+  serviceEndHour: 20
+};
+
+function clearFieldValidation(inputId, errorId) {
+  const input = document.getElementById(inputId);
+  const err = document.getElementById(errorId);
+  if (input) input.classList.remove("input-invalid");
+  if (err) {
+    err.textContent = "";
+    err.style.display = "none";
+  }
+}
+
+function showFieldValidation(inputId, errorId, message) {
+  const input = document.getElementById(inputId);
+  const err = document.getElementById(errorId);
+  if (input) {
+    input.classList.add("input-invalid");
+    input.focus();
+  }
+  if (err) {
+    err.textContent = message;
+    err.style.display = "block";
+  }
+}
+
+
+// ==========================================
+// V22: BUSCADOR RÁPIDO Y FILTRO POR ANTOJO
+// ==========================================
+let menuSearchQuery = "";
+let menuActiveCraving = "all";
+let promoRollSearchQuery = "";
+let promoActiveCraving = "all";
+let promoRollsWidgetRef = null;
+
+function normalizeSearchText(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function matchesCravingRule(textBlob, categoryName, cravingKey) {
+  if (!cravingKey || cravingKey === "all") return true;
+  const norm = normalizeSearchText(textBlob);
+  const normCat = normalizeSearchText(categoryName);
+
+  if (cravingKey === "empanizados") {
+    return normCat.includes("empanizado") || norm.includes("empanizado") || norm.includes("kushiague") || norm.includes("rollito primavera");
+  }
+  if (cravingKey === "queso-crema") {
+    return norm.includes("queso crema") || norm.includes("q. crema") || norm.includes("filadelfia");
+  }
+  if (cravingKey === "sin-crudo") {
+    const hasRawOrSmoked = norm.includes("salmon") || norm.includes("atun") || norm.includes("ahumad") || norm.includes("masago");
+    return !hasRawOrSmoked;
+  }
+  if (cravingKey === "camaron") {
+    return norm.includes("camaron");
+  }
+  return true;
+}
+
+function rollMatchesSearchAndCraving(roll, query, cravingKey) {
+  const blob = `${roll.name} ${roll.category} ${roll.outside} ${roll.inside}`;
+  if (!matchesCravingRule(blob, roll.category, cravingKey)) return false;
+  if (!query) return true;
+  return normalizeSearchText(blob).includes(normalizeSearchText(query));
+}
+
+function menuItemMatchesSearchAndCraving(item, catTitle, query, cravingKey) {
+  const flavorsStr = Array.isArray(item.flavors) ? item.flavors.join(" ") : "";
+  const blob = `${item.name} ${catTitle} ${item.desc || ""} ${flavorsStr}`;
+  if (!matchesCravingRule(blob, catTitle, cravingKey)) return false;
+  if (!query) return true;
+  return normalizeSearchText(blob).includes(normalizeSearchText(query));
+}
+
+function handleMenuSearchChange() {
+  const input = document.getElementById("menuSearchInput");
+  const clearBtn = document.getElementById("menuSearchClearBtn");
+  menuSearchQuery = input ? input.value : "";
+  if (clearBtn) {
+    clearBtn.style.display = menuSearchQuery.trim() ? "inline-flex" : "none";
+  }
+  renderMenuAccordions();
+  initAllCharolaSlots();
+}
+
+function clearMenuSearch() {
+  const input = document.getElementById("menuSearchInput");
+  if (input) input.value = "";
+  menuSearchQuery = "";
+  const clearBtn = document.getElementById("menuSearchClearBtn");
+  if (clearBtn) clearBtn.style.display = "none";
+  renderMenuAccordions();
+  initAllCharolaSlots();
+}
+
+function setMenuCraving(cravingKey) {
+  menuActiveCraving = cravingKey;
+  document.querySelectorAll("#menuCravingChips .craving-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.craving === cravingKey);
+  });
+  renderMenuAccordions();
+  initAllCharolaSlots();
+}
+
+function resetAllMenuFilters() {
+  const input = document.getElementById("menuSearchInput");
+  if (input) input.value = "";
+  menuSearchQuery = "";
+  menuActiveCraving = "all";
+  const clearBtn = document.getElementById("menuSearchClearBtn");
+  if (clearBtn) clearBtn.style.display = "none";
+  document.querySelectorAll("#menuCravingChips .craving-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.craving === "all");
+  });
+  renderMenuAccordions();
+  initAllCharolaSlots();
+}
+
+function handlePromoRollSearch() {
+  const input = document.getElementById("promoRollSearchInput");
+  const clearBtn = document.getElementById("promoRollSearchClearBtn");
+  promoRollSearchQuery = input ? input.value : "";
+  if (clearBtn) {
+    clearBtn.style.display = promoRollSearchQuery.trim() ? "inline-flex" : "none";
+  }
+  if (promoRollsWidgetRef && promoRollsWidgetRef.rerender) {
+    promoRollsWidgetRef.rerender();
+  }
+}
+
+function clearPromoRollSearch() {
+  const input = document.getElementById("promoRollSearchInput");
+  if (input) input.value = "";
+  promoRollSearchQuery = "";
+  const clearBtn = document.getElementById("promoRollSearchClearBtn");
+  if (clearBtn) clearBtn.style.display = "none";
+  if (promoRollsWidgetRef && promoRollsWidgetRef.rerender) {
+    promoRollsWidgetRef.rerender();
+  }
+}
+
+function setPromoCraving(cravingKey) {
+  promoActiveCraving = cravingKey;
+  document.querySelectorAll("#promoCravingChips .craving-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.craving === cravingKey);
+  });
+  if (promoRollsWidgetRef && promoRollsWidgetRef.rerender) {
+    promoRollsWidgetRef.rerender();
+  }
+}
+
 // ==========================================
 // DATOS COMPLETOS DEL MENÚ GROSHI EXPRESS
 // ==========================================
@@ -480,6 +650,16 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
   const listContainer = document.getElementById(listContainerId);
   let selectedCat = "Todas";
 
+  function getActiveSearchAndCraving() {
+    if (options.useMenuFilters) {
+      return { query: menuSearchQuery, craving: menuActiveCraving };
+    }
+    if (options.usePromoFilters) {
+      return { query: promoRollSearchQuery, craving: promoActiveCraving };
+    }
+    return { query: "", craving: "all" };
+  }
+
   function renderPills() {
     pillsContainer.innerHTML = "";
     ROLL_CATEGORIES.forEach(cat => {
@@ -497,18 +677,16 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
 
   function renderRolls() {
     listContainer.innerHTML = "";
+    const { query, craving } = getActiveSearchAndCraving();
     const categoriesOnly = ROLL_CATEGORIES.filter(c => c !== "Todas");
     const orderedCategories = selectedCat === "Todas"
       ? categoriesOnly
       : [selectedCat, ...categoriesOnly.filter(c => c !== selectedCat)];
 
-    orderedCategories.forEach(cat => {
-      const badge = document.createElement("div");
-      badge.className = "category-badge";
-      badge.textContent = cat;
-      listContainer.appendChild(badge);
+    let totalRenderedRolls = 0;
 
-      const rollsInCat = cat === "ROLLO DEL MES"
+    orderedCategories.forEach(cat => {
+      const rawRollsInCat = cat === "ROLLO DEL MES"
         ? BUFFET_ROLL_OF_THE_MONTH.map((r, idx) => ({
             roll: r,
             globalIdx: `month_${idx}`
@@ -516,6 +694,16 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
         : ROLLS_DATA
             .map((r, globalIdx) => ({ roll: r, globalIdx }))
             .filter(({ roll }) => roll.category === cat);
+
+      const rollsInCat = rawRollsInCat.filter(({ roll }) => rollMatchesSearchAndCraving(roll, query, craving));
+      if (rollsInCat.length === 0) return;
+
+      totalRenderedRolls += rollsInCat.length;
+
+      const badge = document.createElement("div");
+      badge.className = "category-badge";
+      badge.textContent = cat;
+      listContainer.appendChild(badge);
 
       const optConfig = options.allowBuy ? getRollChoiceOptions(cat) : null;
 
@@ -564,6 +752,7 @@ function setupRollsWidget(pillsContainerId, listContainerId, options = { allowBu
 
   renderPills();
   renderRolls();
+  return { rerender: renderRolls };
 }
 
 // ==========================================
@@ -672,13 +861,43 @@ function addCharolaToCart(itemIdx) {
 
 function renderMenuAccordions() {
   const container = document.getElementById("menu-accordions");
+  const statusEl = document.getElementById("menuSearchStatus");
   container.innerHTML = "";
 
+  const isFiltering = Boolean(menuSearchQuery.trim()) || menuActiveCraving !== "all";
+  let totalMatches = 0;
+  let renderedCategories = 0;
+
   MENU_CATEGORIES.forEach(cat => {
-    const isFirstCat = cat.id === "entradas";
+    let matchingRollsCount = 0;
+    let filteredItemsWithOrigIdx = [];
+
+    if (cat.isRollsCategory) {
+      const allRolls = [
+        ...BUFFET_ROLL_OF_THE_MONTH,
+        ...ROLLS_DATA
+      ];
+      matchingRollsCount = allRolls.filter(r => rollMatchesSearchAndCraving(r, menuSearchQuery, menuActiveCraving)).length;
+      if (isFiltering && matchingRollsCount === 0) return;
+      totalMatches += matchingRollsCount;
+    } else {
+      filteredItemsWithOrigIdx = (cat.items || [])
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => menuItemMatchesSearchAndCraving(item, cat.title, menuSearchQuery, menuActiveCraving));
+      if (isFiltering && filteredItemsWithOrigIdx.length === 0) return;
+      totalMatches += filteredItemsWithOrigIdx.length;
+    }
+
+    renderedCategories += 1;
+    const shouldOpen = isFiltering ? renderedCategories === 1 : cat.id === "entradas";
     const acc = document.createElement("div");
-    acc.className = isFirstCat ? "accordion-item open" : "accordion-item";
+    acc.className = shouldOpen ? "accordion-item open" : "accordion-item";
     acc.id = `acc-${cat.id}`;
+
+    const matchCountForBadge = cat.isRollsCategory ? matchingRollsCount : filteredItemsWithOrigIdx.length;
+    const countPillHTML = isFiltering
+      ? `<span class="accordion-count-pill">${matchCountForBadge} ${matchCountForBadge === 1 ? "opción" : "opciones"}</span>`
+      : "";
 
     let bodyHTML = "";
     if (cat.isRollsCategory) {
@@ -694,7 +913,7 @@ function renderMenuAccordions() {
       if (cat.note) {
         bodyHTML += `<p class="category-note">${cat.note}</p>`;
       }
-      cat.items.forEach((item, idx) => {
+      filteredItemsWithOrigIdx.forEach(({ item, idx }) => {
         const safeName = item.name.replace(/'/g, "\'");
         const key = getPieceControlId(cat.id, idx);
         const hasPiecePrice = typeof item.piecePrice === "number";
@@ -814,17 +1033,39 @@ function renderMenuAccordions() {
 
     acc.innerHTML = `
       <button class="accordion-header" onclick="toggleAccordion('acc-${cat.id}')">
-        <span>${cat.title}</span>
-        <span class="arrow">${isFirstCat ? "▲" : "▼"}</span>
+        <span>${cat.title}${countPillHTML}</span>
+        <span class="arrow">${shouldOpen ? "▲" : "▼"}</span>
       </button>
       <div class="accordion-body">${bodyHTML}</div>
     `;
     container.appendChild(acc);
 
     if (cat.isRollsCategory) {
-      setupRollsWidget("menu-rolls-pills", "menu-rolls-list", { allowBuy: true });
+      setupRollsWidget("menu-rolls-pills", "menu-rolls-list", { allowBuy: true, useMenuFilters: true });
     }
   });
+
+  if (statusEl) {
+    if (isFiltering) {
+      statusEl.style.display = "flex";
+      statusEl.innerHTML = `
+        <span>Mostrando <strong>${totalMatches}</strong> ${totalMatches === 1 ? "resultado" : "resultados"} en ${renderedCategories} ${renderedCategories === 1 ? "categoría" : "categorías"}</span>
+        <button type="button" class="menu-search-reset-link" onclick="resetAllMenuFilters()">Ver todo el menú</button>
+      `;
+    } else {
+      statusEl.style.display = "none";
+      statusEl.innerHTML = "";
+    }
+  }
+
+  if (isFiltering && renderedCategories === 0) {
+    container.innerHTML = `
+      <div class="empty-search-card">
+        <p>No encontramos platillos con esa búsqueda o filtro.</p>
+        <button type="button" class="btn-outline small-btn" style="margin-top:10px;" onclick="resetAllMenuFilters()">Mostrar todo el menú</button>
+      </div>
+    `;
+  }
 }
 
 function toggleAccordion(id) {
@@ -930,6 +1171,9 @@ function clearCart() {
 
 function toggleCart(open) {
   syncAlaCartaNoteVisibility();
+  if (open) {
+    hideUpsellToast();
+  }
   const drawer = document.getElementById("cartDrawer");
   const overlay = document.getElementById("cartOverlay");
   const wasOpen = drawer.classList.contains("open");
@@ -946,8 +1190,11 @@ function toggleCart(open) {
 
 function toggleAddressField() {
   const type = document.getElementById("deliveryType").value;
-  document.getElementById("customerAddress").style.display =
-    type === "Servicio a domicilio" ? "block" : "none";
+  const isDelivery = type === "Servicio a domicilio";
+  document.getElementById("customerAddress").style.display = isDelivery ? "block" : "none";
+  if (!isDelivery) {
+    clearFieldValidation("customerAddress", "customerAddressError");
+  }
 }
 
 function renderCart() {
@@ -999,15 +1246,16 @@ function sendOrderWhatsApp() {
   const allowNote = hasAlaCartaItems();
   const notes = allowNote ? document.getElementById("orderNotes").value.trim() : "";
 
+  clearFieldValidation("customerName", "customerNameError");
+  clearFieldValidation("customerAddress", "customerAddressError");
+
   if (!name) {
-    alert("Por favor escribe tu nombre completo antes de enviar tu pedido.");
-    if (nameInput) nameInput.focus();
+    showFieldValidation("customerName", "customerNameError", "Escribe tu nombre antes de enviar el pedido.");
     return;
   }
 
   if (delivery === "Servicio a domicilio" && !address) {
-    alert("Por favor escribe tu dirección completa (calle, número, colonia) para el envío a domicilio.");
-    if (addressInput) addressInput.focus();
+    showFieldValidation("customerAddress", "customerAddressError", "Indica calle, número y colonia para enviar a domicilio.");
     return;
   }
 
@@ -1037,7 +1285,7 @@ function sendOrderWhatsApp() {
     message += `\n📝 *Notas (a la carta):* ${notes}`;
   }
 
-  const phone = "5214425833586";
+  const phone = APP_CONFIG.whatsappPhone;
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
 }
@@ -1747,7 +1995,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(renderBuffetLiveSchedule, 30000);
   renderBuffetPromos();
   setupRollsWidget("buffet-pills", "buffet-rolls-container", { allowBuy: false });
-  setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo" });
+  promoRollsWidgetRef = setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo", usePromoFilters: true });
   renderMenuAccordions();
   initAllCharolaSlots();
   populateInlinePromo2x170Rolls();
