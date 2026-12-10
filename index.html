@@ -39,6 +39,9 @@
   </header>
 
   <main class="container">
+    <!-- TARJETA BEEPER / SEGUIMIENTO ACTIVO PARA RECOGER EN SUCURSAL -->
+    <section id="activePickupTracker" class="beeper-tracker-card" style="display:none;" aria-live="polite"></section>
+
     <!-- VISTA INICIO -->
     <section id="view-home" class="view active">
       <div class="hero-card">
@@ -276,6 +279,7 @@
       <button class="close-cart" onclick="toggleCart(false)">✕</button>
     </div>
 
+    <div id="drawerPickupTrackerSlot" class="drawer-beeper-slot" style="display:none;"></div>
     <div class="cart-items" id="cartItemsContainer">
       <p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>
     </div>

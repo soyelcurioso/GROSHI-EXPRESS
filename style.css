@@ -2487,3 +2487,237 @@ h1, h2, h3, .promo-title, .accordion-header {
 .delivery-payment-hint strong {
   color: var(--gold-soft);
 }
+
+/* ==========================================
+   V25: TARJETA BEEPER RECOGER EN SUCURSAL + PEDIDO ENTREGADO
+   ========================================== */
+.beeper-tracker-card {
+  background: linear-gradient(145deg, #271316 0%, #190c0e 100%);
+  border: 1.5px solid var(--gold-soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.beeper-tracker-card.state-ready {
+  border-color: var(--green-fresh);
+  background: linear-gradient(145deg, #162b1d 0%, #141a15 100%);
+  animation: beeperPulse 1.6s infinite;
+}
+
+.beeper-tracker-card.state-delivered {
+  border-color: var(--border-subtle);
+  background: var(--bg-card);
+  opacity: 0.92;
+}
+
+@keyframes beeperPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(140, 224, 155, 0.35); }
+  50% { box-shadow: 0 0 0 8px rgba(140, 224, 155, 0); }
+}
+
+.beeper-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.beeper-folio-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.beeper-kicker {
+  background: rgba(200, 30, 50, 0.25);
+  border: 1px solid var(--accent-red);
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.beeper-folio-wrap strong {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.15rem;
+  color: #fff;
+}
+
+.beeper-status-pill {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: 99px;
+}
+
+.beeper-status-pill.preparing {
+  background: rgba(243, 178, 103, 0.18);
+  border: 1px solid var(--orange-warm);
+  color: var(--orange-warm);
+}
+
+.beeper-status-pill.ready {
+  background: rgba(140, 224, 155, 0.22);
+  border: 1px solid var(--green-fresh);
+  color: var(--green-fresh);
+}
+
+.beeper-status-pill.delivered {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.beeper-desc {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.beeper-desc strong {
+  color: #fff;
+}
+
+.beeper-notify-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(21, 11, 12, 0.7);
+  border: 1px dashed rgba(232, 196, 136, 0.45);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.beeper-notify-active {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green-fresh);
+}
+
+.beeper-notify-muted {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.btn-beeper-enable {
+  width: 100%;
+  background: rgba(232, 196, 136, 0.16);
+  border: 1px solid var(--gold-soft);
+  color: var(--gold-soft);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 38px;
+}
+
+.btn-beeper-enable:hover {
+  background: var(--gold-soft);
+  color: #150b0c;
+}
+
+.btn-beeper-test {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--gold-soft);
+  border-radius: 7px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.beeper-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn-beeper-ready-sim,
+.btn-beeper-vibrate {
+  background: var(--bg-card);
+  border: 1px solid var(--gold-soft);
+  color: var(--gold-soft);
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.btn-beeper-delivered {
+  background: #1f7a3e;
+  border: 1px solid var(--green-fresh);
+  color: #fff;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.btn-beeper-delivered:hover {
+  background: #26944b;
+}
+
+.btn-beeper-dismiss {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.drawer-beeper-slot {
+  padding: 10px 14px 0;
+}
+
+.drawer-beeper-mini {
+  background: rgba(232, 196, 136, 0.12);
+  border: 1px solid rgba(232, 196, 136, 0.45);
+  border-radius: 9px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #fff;
+}
+
+.btn-mini-delivered {
+  background: #1f7a3e;
+  color: #fff;
+  border: 1px solid var(--green-fresh);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-mini-close {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
