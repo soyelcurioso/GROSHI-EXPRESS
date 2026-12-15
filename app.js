@@ -2402,7 +2402,7 @@ function openExtrasUpsellFromToast() {
 
 // ==========================================
 // HORARIO Y DÍA EN VIVO SEGÚN RELOJ LOCAL (LUN–DOM)
-// Buffet: 1:00 pm (13:00) a 7:00 pm (19:00)
+// Buffet: 1:00 pm (13:00) a 7:30 pm (19:30)
 // Servicio: hasta las 8:00 pm (20:00)
 // ==========================================
 const DAY_NAMES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -2442,8 +2442,8 @@ function getDayBuffetPromoSummary(dayIdx) {
 function getLocalClockStatus(now) {
   const mins = now.getHours() * 60 + now.getMinutes();
   const buffetStart = 13 * 60;      // 1:00 pm
-  const buffetEnd = 19 * 60;        // 7:00 pm
-  const closingSoonThreshold = 18 * 60 + 30; // 6:30 pm (últimos 30 min del buffet o cierre próximo)
+  const buffetEnd = 19 * 60;        // 7:30 pm
+  const closingSoonThreshold = 18 * 60 + 30; // 7:00 pm (últimos 30 min del buffet o cierre próximo)
   const serviceEnd = 20 * 60;       // 8:00 pm
 
   const timeFormatted = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
@@ -2453,7 +2453,7 @@ function getLocalClockStatus(now) {
       statusLabel: "⏳ Abre hoy a la 1:00 pm",
       statusClass: "status-upcoming",
       closingSoon: false,
-      note: `Reloj local: ${timeFormatted} · El buffet abre de 1:00 pm a 7:00 pm y el servicio continúa hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · El buffet abre de 1:00 pm a 7:30 pm y el servicio continúa hasta las 8:00 pm.`
     };
   }
   if (mins >= buffetStart && mins < closingSoonThreshold) {
@@ -2461,7 +2461,7 @@ function getLocalClockStatus(now) {
       statusLabel: "🟢 Buffet abierto ahora",
       statusClass: "status-open",
       closingSoon: false,
-      note: `Reloj local: ${timeFormatted} · Buffet de 1:00 pm a 7:00 pm · Servicio hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · Buffet de 1:00 pm a 7:30 pm · Servicio hasta las 8:00 pm.`
     };
   }
   if (mins >= closingSoonThreshold && mins < buffetEnd) {
@@ -2469,7 +2469,7 @@ function getLocalClockStatus(now) {
       statusLabel: "⚠️ Cierra pronto (Buffet hasta las 7:00 pm)",
       statusClass: "status-closing-soon",
       closingSoon: true,
-      note: `Reloj local: ${timeFormatted} · Quedan pocos minutos de buffet (cierra a las 7:00 pm); servicio hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · Quedan pocos minutos de buffet (cierra a las 7:30 pm); servicio hasta las 8:00 pm.`
     };
   }
   if (mins >= buffetEnd && mins < serviceEnd) {
@@ -2477,7 +2477,7 @@ function getLocalClockStatus(now) {
       statusLabel: "⚠️ Cierra pronto (Servicio hasta las 8:00 pm)",
       statusClass: "status-closing-soon",
       closingSoon: true,
-      note: `Reloj local: ${timeFormatted} · El horario de buffet concluyó a las 7:00 pm; servicio disponible hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · El horario de buffet concluyó a las 7:30 pm; servicio disponible hasta las 8:00 pm.`
     };
   }
   return {
@@ -2522,7 +2522,7 @@ function renderBuffetLiveSchedule() {
     <div class="live-schedule-top">
       <div>
         <span class="live-day-label">${viewingToday ? `📅 Hoy es ${DAY_NAMES_ES[selectedBuffetDayIdx]}` : `📅 Consultando: ${DAY_NAMES_ES[selectedBuffetDayIdx]}`}</span>
-        <h3>Horario: Buffet 1:00 pm – 7:00 pm · Servicio hasta 8:00 pm</h3>
+        <h3>Horario: Buffet 1:00 pm – 7:30 pm · Servicio hasta 8:00 pm</h3>
       </div>
       <span class="schedule-status-badge ${clock.statusClass}">${clock.statusLabel}</span>
     </div>
@@ -2615,7 +2615,7 @@ const BUFFET_PROMOS_DATA = [
     id: "repeticion-libre",
     tag: "♻️ Dinámica del Buffet",
     title: "Pide de nuevo lo que más te guste",
-    days: "Lunes a Domingo · 1:00 pm – 7:00 pm",
+    days: "Lunes a Domingo · 1:00 pm – 7:30 pm",
     desc: "Puedes volver a ordenar completa o por pieza lo que más te haya agradado de la entrada principal o de nuestros rollos de sushi, pidiendo solo lo que vayas a consumir.",
     highlight: "Completa o por pieza · Ordena con conciencia para evitar cargos extra",
     hasMediaPlaceholder: false
