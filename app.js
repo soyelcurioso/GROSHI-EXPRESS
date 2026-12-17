@@ -1721,27 +1721,44 @@ let rcQuickExtrasQtys = {};
 let standaloneQuickExtrasQtys = {};
 let upsellToastTimer = null;
 
-function renderQuickExtrasList(containerId, qtyMap, onChangeFnName) {
+function isRollAlreadyEmpanizado(roll) {
+  if (!roll) return false;
+  const cat = String(roll.category || "").toLowerCase();
+  const name = String(roll.name || "").toLowerCase();
+  const desc = String(roll.desc || "").toLowerCase();
+  return cat.includes("empaniz") || name.includes("empaniz") || desc.includes("empanizado");
+}
+
+function renderQuickExtrasList(containerId, qtyMap, onChangeFnName, options = {}) {
   const container = document.getElementById(containerId);
   if (!container) return;
+  const hideEmpanizado = options.hideEmpanizado !== undefined
+    ? options.hideEmpanizado
+    : (containerId === "rcQuickExtrasList" && currentCustomRoll ? isRollAlreadyEmpanizado(currentCustomRoll) : true);
+
   container.innerHTML = EXTRAS_ITEMS.map((ext, idx) => {
+    if (ext.name.toLowerCase().includes("empanizado de rollo") && hideEmpanizado) {
+      return "";
+    }
     const q = qtyMap[idx] || 0;
+    const isAdded = q > 0;
     return `
-      <div class="rc-extra-item">
+      <div class="rc-extra-item ${isAdded ? "is-added" : ""}">
         <div>
           <span class="rc-extra-name">${ext.name}</span>
           <span class="rc-extra-price">$${ext.price.toFixed(2)}</span>
         </div>
         <div class="extra-controls-cluster">
-          <div class="quick-multi-btns">
-            <button type="button" class="btn-multi-qty" onclick="${onChangeFnName}(${idx}, 2)">+2</button>
-            <button type="button" class="btn-multi-qty" onclick="${onChangeFnName}(${idx}, 3)">+3</button>
-          </div>
+          <button type="button" class="btn-extra-quick-add ${isAdded ? "added" : ""}" onclick="${onChangeFnName}(${idx}, 1)">
+            ${isAdded ? `✓ Agregado (${q})` : "+ Agregar"}
+          </button>
+          ${isAdded ? `
           <div class="piece-qty-box">
             <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, -1)">-</button>
             <span class="piece-val">${q}</span>
             <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, 1)">+</button>
           </div>
+          ` : ""}
         </div>
       </div>
     `;
@@ -2238,9 +2255,7 @@ function renderBuffetPromos() {
   }).join("");
 
   const current = BUFFET_PROMOS_DATA.find(p => p.id === activeBuffetPromoId) || BUFFET_PROMOS_DATA[0];
-  const mediaHTML = current.hasMediaPlaceholder
-    ? `<div class="buffet-media-slot compact"><span>🖼️ Espacio reservado para imagen promocional (se agregará después)</span></div>`
-    : "";
+  const mediaHTML = "";
 
   detailEl.innerHTML = `
     <div class="buffet-promo-detail-head">
@@ -2547,10 +2562,32 @@ function renderOrderTracker(trackerData) {
     const totalSec = Math.max(1, Math.round(totalMs / 1000));
     const overReadySec = Math.max(0, Math.floor((nowMs - endsAt) / 1000));
 
-    // Ocultar automáticamente 5 minutos (300s) después de llegar a 00:00
+    // Mantener SIEMPRE visible la barra de proceso hasta que termine el tiempo
+    // (solo se oculta cuando el tiempo llega a 00:00 y pasa el aviso final)
     if (remainingMs <= 0 && overReadySec >= postReadyHideSec) {
       dismissOrderTracker();
       return;
+    }
+
+    // Alerta de notificación y vibración exactamente 5 minutos (300s) antes de terminar
+    if (remainingMs > 0 && remainingSec <= 300 && !trackerData.fiveMinAlertSent) {
+      trackerData.fiveMinAlertSent = true;
+      try {
+        localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
+      } catch (_) {}
+      try {
+        if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+      } catch (_) {}
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("⏳ ¡Tu pedido Groshi está por estar listo!", {
+            body: `Faltan aproximadamente 5 minutos para tu pedido (Folio: ${trackerData.folio}).`
+          });
+        }
+      } catch (_) {}
+      if (typeof showToast === "function") {
+        showToast("⏳ Faltan ~5 minutos para que tu pedido esté listo.");
+      }
     }
 
     const isReady = remainingMs <= 0;
@@ -2593,6 +2630,7 @@ function renderOrderTracker(trackerData) {
         badgeEl.textContent = "🟢 Pedido en proceso";
         badgeEl.classList.remove("ready-state");
       }
+      if (card) card.style.display = "block";
       if (readyBoxEl) {
         readyBoxEl.style.display = "none";
       }

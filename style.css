@@ -2884,3 +2884,28 @@ h1, h2, h3, .promo-title, .accordion-header {
   background: rgba(232, 196, 136, 0.16);
   color: #ffffff;
 }
+
+
+/* Botón rápido 1 clic para extras adicionales */
+.btn-extra-quick-add {
+  background: #e11d48;
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.btn-extra-quick-add:active {
+  transform: scale(0.96);
+}
+.btn-extra-quick-add.added {
+  background: #16a34a;
+}
+.rc-extra-item.is-added {
+  border-color: rgba(22, 163, 74, 0.35);
+  background: rgba(22, 163, 74, 0.05);
+}
