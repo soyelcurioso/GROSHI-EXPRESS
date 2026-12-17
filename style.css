@@ -2680,29 +2680,3 @@ h1, h2, h3, .promo-title, .accordion-header {
   border-radius: 99px;
   transition: width 0.25s ease;
 }
-
-/* ==========================================
-   V28: OPCIONES RÁPIDAS CHAROLA FIESTERA
-   ========================================== */
-.fiestera-quick-options {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.fiestera-check-pill {
-  padding: 6px 11px;
-  font-size: 0.78rem;
-}
-
-.fiestera-extra-notice {
-  background: rgba(232, 196, 136, 0.16);
-  border: 1px solid var(--gold-soft);
-  color: var(--gold-soft);
-  font-size: 0.74rem;
-  font-weight: 800;
-  padding: 3px 9px;
-  border-radius: 99px;
-}

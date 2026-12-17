@@ -195,7 +195,6 @@ const MENU_CATEGORIES = [
         price: 425,
         featured: true,
         badgeText: "⭐ Destacada · Principal",
-        isFiesteraSpecial: true,
         desc: "California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll"
       },
       {
@@ -625,47 +624,7 @@ function getCharolasCategoryItems() {
   return cat && Array.isArray(cat.items) ? cat.items : [];
 }
 
-function isFiesteraBreadedExtraActive(itemIdx) {
-  const sel = document.getElementById(`fiestera-chilly-sel-${itemIdx}`);
-  if (!sel) return false;
-  const chosen = findRollByName(sel.value);
-  return Boolean(chosen && chosen.category === "Empanizados");
-}
-
-function syncFiesteraUI(itemIdx) {
-  const sel = document.getElementById(`fiestera-chilly-sel-${itemIdx}`);
-  const spicyBox = document.getElementById(`fiestera-spicy-box-${itemIdx}`);
-  const spicyChk = document.getElementById(`fiestera-no-spicy-${itemIdx}`);
-  const priceEl = document.getElementById(`fiestera-price-${itemIdx}`);
-  const extraTagEl = document.getElementById(`fiestera-breaded-tag-${itemIdx}`);
-  if (!sel) return;
-
-  const isChilly = sel.value === "Chilly Roll";
-  if (spicyBox) {
-    spicyBox.style.display = isChilly ? "flex" : "none";
-  }
-  if (!isChilly && spicyChk) {
-    spicyChk.checked = false;
-  }
-
-  const breadedExtra = isFiesteraBreadedExtraActive(itemIdx);
-  if (extraTagEl) {
-    extraTagEl.style.display = breadedExtra ? "inline-flex" : "none";
-  }
-  if (priceEl) {
-    const finalPrice = 425 + (breadedExtra ? 30 : 0);
-    priceEl.textContent = `$${finalPrice.toFixed(2)}`;
-  }
-}
-
 function syncCharolaSlotProtein(itemIdx, slotIdx) {
-  const charolas = getCharolasCategoryItems();
-  const item = charolas[itemIdx];
-  if (item && item.isFiesteraSpecial) {
-    syncFiesteraUI(itemIdx);
-    return;
-  }
-
   const rollSel = document.getElementById(`charola-roll-${itemIdx}-${slotIdx}`);
   const protBox = document.getElementById(`charola-prot-box-${itemIdx}-${slotIdx}`);
   const protLbl = document.getElementById(`charola-prot-lbl-${itemIdx}-${slotIdx}`);
@@ -687,9 +646,7 @@ function syncCharolaSlotProtein(itemIdx, slotIdx) {
 function initAllCharolaSlots() {
   const charolas = getCharolasCategoryItems();
   charolas.forEach((item, itemIdx) => {
-    if (item.isFiesteraSpecial) {
-      syncFiesteraUI(itemIdx);
-    } else if (typeof item.choiceCount === "number" && item.choiceCount > 0) {
+    if (typeof item.choiceCount === "number" && item.choiceCount > 0) {
       for (let s = 0; s < item.choiceCount; s++) {
         syncCharolaSlotProtein(itemIdx, s);
       }
@@ -701,43 +658,6 @@ function addCharolaToCart(itemIdx) {
   const charolas = getCharolasCategoryItems();
   const item = charolas[itemIdx];
   if (!item) return;
-
-  if (item.isFiesteraSpecial) {
-    const sel = document.getElementById(`fiestera-chilly-sel-${itemIdx}`);
-    const noAvocadoChk = document.getElementById(`fiestera-no-avocado-${itemIdx}`);
-    const noSpicyChk = document.getElementById(`fiestera-no-spicy-${itemIdx}`);
-
-    const chosenChillySlot = sel ? sel.value : "Chilly Roll";
-    const isChilly = chosenChillySlot === "Chilly Roll";
-    const breadedExtra = isFiesteraBreadedExtraActive(itemIdx);
-    const noAvocado = Boolean(noAvocadoChk && noAvocadoChk.checked);
-    const noSpicy = Boolean(isChilly && noSpicyChk && noSpicyChk.checked);
-
-    const chillyLabel = isChilly
-      ? (noSpicy ? "Chilly Roll (sin picante)" : "Chilly Roll")
-      : (breadedExtra ? `${chosenChillySlot} (+$30 empanizado)` : chosenChillySlot);
-
-    const rollList = [
-      "California Especial",
-      "Filadelfia Roll",
-      chillyLabel,
-      "Express Roll",
-      "Plátano Roll"
-    ];
-
-    const notes = [];
-    if (noAvocado) notes.push("Todos sin aguacate");
-    if (breadedExtra) notes.push("Empanizado +$30");
-
-    const finalPrice = item.price + (breadedExtra ? 30 : 0);
-    const detailParts = [`Charolas · Rollos: ${rollList.join(", ")}`];
-    if (notes.length > 0) {
-      detailParts.push(`Notas: ${notes.join(", ")}`);
-    }
-
-    addToCart(item.name, finalPrice, detailParts.join(" · "), 1, "ala-carta");
-    return;
-  }
 
   const pickedRolls = [];
   const count = item.choiceCount || 0;
@@ -840,40 +760,9 @@ function renderMenuAccordions() {
           `;
         }
 
-        const isFiestera = Boolean(item.isFiesteraSpecial);
         const hasRollChoices = typeof item.choiceCount === "number" && item.choiceCount > 0;
         let charolaChoicesHTML = "";
-        if (isFiestera) {
-          const chillySwapOpts = ROLLS_DATA
-            .map(r => {
-              const isEmp = r.category === "Empanizados";
-              const tag = r.name === "Chilly Roll" ? " (Base)" : (isEmp ? ` · ${r.category} +$30` : ` · ${r.category}`);
-              return `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name}${tag}</option>`;
-            })
-            .join("");
-          charolaChoicesHTML = `
-            <div class="charola-choices-box">
-              <div class="charola-choices-title">Base fija: California Especial, Filadelfia Roll, Express Roll y Plátano Roll</div>
-              <div class="charola-roll-slot">
-                <label for="fiestera-chilly-sel-${idx}">Cambiar solo el Chilly Roll por:</label>
-                <select id="fiestera-chilly-sel-${idx}" class="styled-select full-select" onchange="syncFiesteraUI(${idx})">${chillySwapOpts}</select>
-              </div>
-              <div id="fiestera-spicy-box-${idx}" class="fiestera-quick-options" style="display:flex;">
-                <label class="rc-chip fiestera-check-pill">
-                  <input type="checkbox" id="fiestera-no-spicy-${idx}" />
-                  <span>🌶️ Chilly Roll sin picante</span>
-                </label>
-              </div>
-              <div class="fiestera-quick-options">
-                <label class="rc-chip fiestera-check-pill">
-                  <input type="checkbox" id="fiestera-no-avocado-${idx}" />
-                  <span>🥑 Selección rápida: todos sin aguacate</span>
-                </label>
-                <span id="fiestera-breaded-tag-${idx}" class="fiestera-extra-notice" style="display:none;">+ Empanizado +$30.00 aplicado</span>
-              </div>
-            </div>
-          `;
-        } else if (hasRollChoices) {
+        if (hasRollChoices) {
           const allRollOpts = ROLLS_DATA
             .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
             .join("");
@@ -902,11 +791,7 @@ function renderMenuAccordions() {
           `;
         }
 
-        const priceSpanHTML = isFiestera
-          ? `<span class="item-price" id="fiestera-price-${idx}">$${item.price.toFixed(2)}</span>`
-          : `<span class="item-price">$${item.price.toFixed(2)}</span>`;
-
-        const addBtnHTML = (isFiestera || hasRollChoices)
+        const addBtnHTML = hasRollChoices
           ? `<button type="button" class="btn-add" onclick="addCharolaToCart(${idx})">+ Agregar</button>`
           : (hasFlavors
             ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
@@ -931,7 +816,7 @@ function renderMenuAccordions() {
               ${pieceHTML}
             </div>
             <div class="item-actions">
-              ${priceSpanHTML}
+              <span class="item-price">$${item.price.toFixed(2)}</span>
               ${addBtnHTML}
             </div>
           </div>
