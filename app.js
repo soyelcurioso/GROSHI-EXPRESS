@@ -82,14 +82,22 @@ const FUZE_TEA_FLAVORS = [
 ];
 
 const EXTRAS_ITEMS = [
-  { name: "Kushiague", price: 20 },
+  { name: "Salsa-Kushiague", price: 20 },
   { name: "Soya", price: 20 },
-  { name: "Anguila", price: 20 },
-  { name: "Chipotle", price: 20 },
+  { name: "Salsa Anguila", price: 20 },
+  { name: "Salsa Chipotle", price: 20 },
   { name: "Chiles toreados", price: 20 },
   { name: "Salsa Tampico", price: 20 },
   { name: "Jengibre", price: 20 },
-  { name: "Wasabi", price: 20 }
+  { name: "Wasabi", price: 20 },
+  { name: "Aguacate", price: 30 },
+  { name: "Empanizado de Rollo", price: 30 },
+  { name: "Res", price: 30 },
+  { name: "Queso Crema", price: 35 },
+  { name: "Queso Gouda", price: 35 },
+  { name: "Camarón", price: 40 },
+  { name: "Pollo", price: 40 },
+  { name: "Salmón Ahumado", price: 45 }
 ];
 
 const MENU_CATEGORIES = [
@@ -1203,7 +1211,7 @@ function renderCart() {
         const isExtra = item.source === "extra";
         const isPromo = item.source === "promo";
         const tagBadge = isExtra
-          ? `<span class="extra-badge-inline">+ Extra $20</span>`
+          ? `<span class="extra-badge-inline">+ Extra</span>`
           : (isPromo
             ? `<span class="promo-badge-inline">🎁 Promo</span>`
             : `<span class="added-badge-inline">🍣 A la carta</span>`);
@@ -1265,7 +1273,7 @@ function extractCompactDetail(item) {
   }
 
   // 6. Paid upgrades (Extra aguacate +$30, Extra proteína +$35)
-  const upgradeMatches = item.detail.match(/(Extra aguacate[^·,]+|Extra [^·,]+\(\+\$35\))/gi);
+  const upgradeMatches = item.detail.match(/(Extra aguacate[^·,]+|Extra [^·,]+\(\+\$\d+\))/gi);
   if (upgradeMatches && upgradeMatches.length > 0) {
     parts.push(upgradeMatches.join(", "));
   }
@@ -1733,11 +1741,29 @@ function closeRollCustomModal() {
   document.getElementById("rollCustomModal").classList.remove("open");
 }
 
+function getSelectedExtraUpgradeInfo() {
+  const sel = document.getElementById("rcExtraProteinType");
+  if (!sel) return { label: "Camarón", price: 40 };
+  const val = sel.value;
+  const priceMap = {
+    "Camarón": 40,
+    "Pollo": 40,
+    "Salmón ahumado": 45,
+    "Res": 30,
+    "Queso Crema": 35,
+    "Queso Gouda": 35,
+    "Empanizado de Rollo": 30
+  };
+  return { label: val, price: priceMap[val] || 35 };
+}
+
 function computeRollCustomPricing() {
   if (!currentCustomRoll) return { rollUnitPrice: 0, extrasTotal: 0, grandTotal: 0 };
   let rollUnitPrice = currentCustomRoll.price;
   if (document.getElementById("rcExtraAvocado").checked) rollUnitPrice += 30;
-  if (document.getElementById("rcExtraProtein").checked) rollUnitPrice += 35;
+  if (document.getElementById("rcExtraProtein").checked) {
+    rollUnitPrice += getSelectedExtraUpgradeInfo().price;
+  }
 
   let extrasTotal = 0;
   EXTRAS_ITEMS.forEach((ext, idx) => {
@@ -1787,8 +1813,8 @@ function confirmRollCustomModal() {
     paidUpgrades.push("Extra aguacate (+$30)");
   }
   if (document.getElementById("rcExtraProtein").checked) {
-    const extraProt = document.getElementById("rcExtraProteinType").value;
-    paidUpgrades.push(`Extra ${extraProt} (+$35)`);
+    const info = getSelectedExtraUpgradeInfo();
+    paidUpgrades.push(`Extra ${info.label} (+$${info.price})`);
   }
   if (paidUpgrades.length > 0) {
     detailParts.push(paidUpgrades.join(", "));
@@ -1800,7 +1826,7 @@ function confirmRollCustomModal() {
   EXTRAS_ITEMS.forEach((ext, idx) => {
     const q = rcQuickExtrasQtys[idx] || 0;
     if (q > 0) {
-      addToCart(`${ext.name} (Extra)`, ext.price, "Extra · Por pieza ($20.00 c/u)", q, "extra", true);
+      addToCart(`${ext.name} (Extra)`, ext.price, `Extra · $${ext.price.toFixed(2)} c/u`, q, "extra", true);
     }
   });
 
@@ -1841,7 +1867,7 @@ function confirmStandaloneExtras() {
   EXTRAS_ITEMS.forEach((ext, idx) => {
     const q = standaloneQuickExtrasQtys[idx] || 0;
     if (q > 0) {
-      addToCart(`${ext.name} (Extra)`, ext.price, "Extra · Por pieza ($20.00 c/u)", q, "extra", true);
+      addToCart(`${ext.name} (Extra)`, ext.price, `Extra · $${ext.price.toFixed(2)} c/u`, q, "extra", true);
     }
   });
   closeExtrasUpsellModal();

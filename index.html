@@ -374,7 +374,7 @@
 
       <div class="cart-extras-suggest">
         <button type="button" class="cart-extras-toggle" onclick="openExtrasUpsellModal('Complementa tu pedido')">
-          🥢 ¿Gustas agregar un extra ($20)? <span>+ Ver extras</span>
+          🥢 ¿Gustas agregar un extra? <span>+ Ver extras</span>
         </button>
       </div>
 
@@ -389,7 +389,7 @@
             <span id="cartSubtotalItems">$0.00</span>
           </div>
           <div class="breakdown-row">
-            <span>Extras ($20 c/u):</span>
+            <span>Extras:</span>
             <span id="cartSubtotalExtras">$0.00</span>
           </div>
         </div>
@@ -553,19 +553,20 @@
           <label class="rc-upgrade-row">
             <div class="rc-upgrade-info">
               <input type="checkbox" id="rcExtraProtein" onchange="toggleRcExtraProteinSelect()" />
-              <span>Extra de proteína</span>
+              <span>Extra de proteína, queso o empanizado</span>
             </div>
-            <span class="rc-upgrade-price">+$35.00</span>
+            <span class="rc-upgrade-price">+$30 a $45</span>
           </label>
           <div id="rcExtraProteinSelectBox" class="rc-sub-select" style="display:none;">
-            <label for="rcExtraProteinType">Selecciona la proteína extra (+$35.00):</label>
+            <label for="rcExtraProteinType">Selecciona tu extra:</label>
             <select id="rcExtraProteinType" class="styled-select full-select" onchange="updateRollCustomTotal()">
-              <option value="Camarón">Camarón (+$35.00)</option>
-              <option value="Salmón ahumado">Salmón ahumado (+$35.00)</option>
-              <option value="Atún">Atún (+$35.00)</option>
-              <option value="Pollo">Pollo (+$35.00)</option>
-              <option value="Filete de res">Filete de res (+$35.00)</option>
-              <option value="Surimi">Surimi (+$35.00)</option>
+              <option value="Camarón">Camarón (+$40.00)</option>
+              <option value="Pollo">Pollo (+$40.00)</option>
+              <option value="Salmón ahumado">Salmón Ahumado (+$45.00)</option>
+              <option value="Res">Res (+$30.00)</option>
+              <option value="Queso Crema">Queso Crema (+$35.00)</option>
+              <option value="Queso Gouda">Queso Gouda (+$35.00)</option>
+              <option value="Empanizado de Rollo">Empanizado de Rollo (+$30.00)</option>
             </select>
           </div>
         </div>
@@ -573,7 +574,7 @@
         <!-- Sugerencia rápida de extras y salsas ($20 c/u) -->
         <div class="rc-section rc-upsell-section">
           <div class="rc-section-title">🥢 ¿Gustas agregar un extra para acompañar?</div>
-          <p class="rc-section-hint">Agrégalo aquí mismo sin regresar al menú ($20.00 c/u)</p>
+          <p class="rc-section-hint">Agrégalo aquí mismo sin regresar al menú:</p>
           <div id="rcQuickExtrasList" class="rc-quick-extras-list"></div>
         </div>
       </div>
@@ -598,7 +599,7 @@
       </div>
       <div class="modal-body modal-scroll-body">
         <div id="upsellIncludedBanner" class="promo-included-note" style="display:none; margin-bottom:10px;"></div>
-        <p class="rc-section-hint">Si deseas porciones adicionales ($20.00 c/u), agrégalas aquí sin perder tu lugar:</p>
+        <p class="rc-section-hint">Si deseas porciones o ingredientes adicionales, agrégalos aquí sin perder tu lugar:</p>
         <div id="standaloneQuickExtrasList" class="rc-quick-extras-list"></div>
       </div>
       <div class="modal-footer upsell-footer-actions">
@@ -612,7 +613,7 @@
   <div class="upsell-toast" id="upsellToast">
     <div class="upsell-toast-text">
       <strong id="upsellToastTitle">¡Agregado!</strong>
-      <span>¿Gustas agregar un extra ($20)?</span>
+      <span>¿Gustas agregar un extra?</span>
     </div>
     <div class="upsell-toast-actions">
       <button type="button" class="btn-toast-extra" onclick="openExtrasUpsellFromToast()">+ Extras</button>
