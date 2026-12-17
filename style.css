@@ -2680,3 +2680,127 @@ h1, h2, h3, .promo-title, .accordion-header {
   border-radius: 99px;
   transition: width 0.25s ease;
 }
+
+/* ==========================================
+   V28: CHAROLA FIESTERA (EXCEPCIÓN CAMBIO, SIN PICANTE, SIN AGUACATE)
+   ========================================== */
+.fiestera-custom-box {
+  margin-top: 10px;
+}
+
+.fiestera-base-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.fiestera-roll-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #1c0f11;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+}
+
+.btn-fiestera-swap {
+  background: rgba(232, 196, 136, 0.12);
+  color: var(--gold-soft);
+  border: 1px solid rgba(232, 196, 136, 0.45);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-fiestera-swap:hover,
+.btn-fiestera-swap.active {
+  background: var(--gold-soft);
+  color: #150b0c;
+  border-color: var(--gold-soft);
+}
+
+.fiestera-mini-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--orange-warm);
+  cursor: pointer;
+}
+
+.fiestera-mini-toggle input {
+  accent-color: var(--accent-red);
+}
+
+.fiestera-swap-panel {
+  background: #1c0f11;
+  border: 1px dashed rgba(232, 196, 136, 0.55);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fiestera-swap-panel > label {
+  font-size: 0.76rem;
+  color: var(--gold-soft);
+  font-weight: 700;
+}
+
+.btn-fiestera-reset {
+  align-self: flex-start;
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.btn-fiestera-reset:hover {
+  color: #fff;
+  border-color: var(--gold-soft);
+}
+
+.fiestera-quick-row {
+  margin-bottom: 8px;
+}
+
+.fiestera-quick-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green-fresh);
+  cursor: pointer;
+}
+
+.fiestera-quick-check input {
+  accent-color: var(--accent-red);
+  width: 15px;
+  height: 15px;
+}
+
+.fiestera-live-summary {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.fiestera-live-summary strong {
+  color: var(--gold-soft);
+}
