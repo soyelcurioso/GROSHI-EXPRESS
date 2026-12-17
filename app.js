@@ -82,22 +82,21 @@ const FUZE_TEA_FLAVORS = [
 ];
 
 const EXTRAS_ITEMS = [
-  { name: "Salsa-Kushiague", price: 20 },
-  { name: "Soya", price: 20 },
-  { name: "Salsa Anguila", price: 20 },
-  { name: "Salsa Chipotle", price: 20 },
-  { name: "Chiles toreados", price: 20 },
-  { name: "Salsa Tampico", price: 20 },
+  { name: "Aguacate", price: 30 },
+  { name: "Camarón", price: 40 },
+  { name: "Chiles Toreados", price: 20 },
+  { name: "Empanizado de Rollo", price: 30 },
   { name: "Jengibre", price: 20 },
   { name: "Wasabi", price: 20 },
-  { name: "Aguacate", price: 30 },
-  { name: "Empanizado de Rollo", price: 30 },
-  { name: "Res", price: 30 },
+  { name: "Salsa Kushiague", price: 20 },
+  { name: "Pollo", price: 40 },
   { name: "Queso Crema", price: 35 },
   { name: "Queso Gouda", price: 35 },
-  { name: "Camarón", price: 40 },
-  { name: "Pollo", price: 40 },
-  { name: "Salmón Ahumado", price: 45 }
+  { name: "Res", price: 30 },
+  { name: "Salmón Ahumado", price: 45 },
+  { name: "Salsa Anguila", price: 20 },
+  { name: "Salsa Chipotle", price: 20 },
+  { name: "Salsa Tampico", price: 20 }
 ];
 
 const MENU_CATEGORIES = [
@@ -1211,7 +1210,7 @@ function renderCart() {
         const isExtra = item.source === "extra";
         const isPromo = item.source === "promo";
         const tagBadge = isExtra
-          ? `<span class="extra-badge-inline">+ Extra</span>`
+          ? `<span class="extra-badge-inline">+ Extra $20</span>`
           : (isPromo
             ? `<span class="promo-badge-inline">🎁 Promo</span>`
             : `<span class="added-badge-inline">🍣 A la carta</span>`);
@@ -1273,7 +1272,7 @@ function extractCompactDetail(item) {
   }
 
   // 6. Paid upgrades (Extra aguacate +$30, Extra proteína +$35)
-  const upgradeMatches = item.detail.match(/(Extra aguacate[^·,]+|Extra [^·,]+\(\+\$\d+\))/gi);
+  const upgradeMatches = item.detail.match(/(Extra aguacate[^·,]+|Extra [^·,]+\(\+\$35\))/gi);
   if (upgradeMatches && upgradeMatches.length > 0) {
     parts.push(upgradeMatches.join(", "));
   }
@@ -1684,12 +1683,38 @@ function adjustRcQuickExtra(idx, delta) {
   updateRollCustomTotal();
 }
 
-function toggleRcExtraProteinSelect() {
-  const chk = document.getElementById("rcExtraProtein");
-  const box = document.getElementById("rcExtraProteinSelectBox");
-  if (box && chk) {
-    box.style.display = chk.checked ? "block" : "none";
+function getSelectedKitchenOptions() {
+  const checked = [];
+  document.querySelectorAll("#rcKitchenChips input[type='checkbox']:checked").forEach(cb => {
+    checked.push(cb.value);
+  });
+  const noteInput = document.getElementById("rcCustomNote");
+  const freeNote = noteInput ? noteInput.value.trim() : "";
+  if (freeNote) {
+    checked.push(freeNote);
   }
+  return checked;
+}
+
+function updateKitchenLimitBar() {
+  const selected = getSelectedKitchenOptions();
+  const count = Math.min(2, selected.length);
+  const counterEl = document.getElementById("rcKitchenCounter");
+  const barEl = document.getElementById("rcKitchenLimitBar");
+  if (counterEl) {
+    counterEl.textContent = `${count} / 2 elegidas`;
+  }
+  if (barEl) {
+    barEl.style.width = `${(count / 2) * 100}%`;
+  }
+}
+
+function handleKitchenOptionChange(changedCb) {
+  const checkedBoxes = Array.from(document.querySelectorAll("#rcKitchenChips input[type='checkbox']:checked"));
+  if (checkedBoxes.length > 2) {
+    changedCb.checked = false;
+  }
+  updateKitchenLimitBar();
   updateRollCustomTotal();
 }
 
@@ -1701,9 +1726,8 @@ function openRollCustomModal(rollIndex, preselectedProtein = "", source = "ala-c
   rcQuickExtrasQtys = {};
 
   document.getElementById("rcModalTitle").textContent = roll.name;
-  document.getElementById("rcModalSubtitle").textContent = `Precio base: $${roll.price.toFixed(2)} · ${roll.category}`;
+  document.getElementById("rcModalSubtitle").textContent = `Base: $${roll.price.toFixed(2)} · 10 pzas · Incluye 1 Chiles Toreados y 1 Salsa de Soya`;
 
-  // Protein choice (Salmón/Atún or Pollo/Res)
   const optConfig = getRollChoiceOptions(roll.category);
   const protBox = document.getElementById("rcProteinBox");
   const protLabel = document.getElementById("rcProteinLabel");
@@ -1720,57 +1744,31 @@ function openRollCustomModal(rollIndex, preselectedProtein = "", source = "ala-c
     protBox.style.display = "none";
   }
 
-  // Reset kitchen checkboxes & note
   document.querySelectorAll("#rcKitchenChips input[type='checkbox']").forEach(cb => {
     cb.checked = false;
   });
   document.getElementById("rcCustomNote").value = "";
-
-  // Reset paid upgrades
-  document.getElementById("rcExtraAvocado").checked = false;
-  document.getElementById("rcExtraProtein").checked = false;
-  document.getElementById("rcExtraProteinSelectBox").style.display = "none";
+  updateKitchenLimitBar();
 
   renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
   updateRollCustomTotal();
 
-  document.getElementById("rollCustomModal").classList.add("open"); pushNavState({ type: "modal", modalId: "rollCustomModal" });
+  document.getElementById("rollCustomModal").classList.add("open");
+  pushNavState({ type: "modal", modalId: "rollCustomModal" });
 }
 
 function closeRollCustomModal() {
   document.getElementById("rollCustomModal").classList.remove("open");
 }
 
-function getSelectedExtraUpgradeInfo() {
-  const sel = document.getElementById("rcExtraProteinType");
-  if (!sel) return { label: "Camarón", price: 40 };
-  const val = sel.value;
-  const priceMap = {
-    "Camarón": 40,
-    "Pollo": 40,
-    "Salmón ahumado": 45,
-    "Res": 30,
-    "Queso Crema": 35,
-    "Queso Gouda": 35,
-    "Empanizado de Rollo": 30
-  };
-  return { label: val, price: priceMap[val] || 35 };
-}
-
 function computeRollCustomPricing() {
   if (!currentCustomRoll) return { rollUnitPrice: 0, extrasTotal: 0, grandTotal: 0 };
-  let rollUnitPrice = currentCustomRoll.price;
-  if (document.getElementById("rcExtraAvocado").checked) rollUnitPrice += 30;
-  if (document.getElementById("rcExtraProtein").checked) {
-    rollUnitPrice += getSelectedExtraUpgradeInfo().price;
-  }
-
+  const rollUnitPrice = currentCustomRoll.price;
   let extrasTotal = 0;
   EXTRAS_ITEMS.forEach((ext, idx) => {
     const q = rcQuickExtrasQtys[idx] || 0;
     extrasTotal += q * ext.price;
   });
-
   return {
     rollUnitPrice,
     extrasTotal,
@@ -1794,35 +1792,16 @@ function confirmRollCustomModal() {
   const chosenProtein = optConfig ? document.getElementById("rcProteinSelect").value : "";
   const rollTitle = chosenProtein ? `${currentCustomRoll.name} (${chosenProtein})` : currentCustomRoll.name;
 
-  const detailParts = [`Rollo · ${currentCustomRoll.category}`];
+  const detailParts = [`Rollo 10 pzas · ${currentCustomRoll.category} · Incl. 1 Chiles Toreados y 1 Salsa de Soya`];
   if (chosenProtein) detailParts.push(`Opción: ${chosenProtein}`);
 
-  const kitchenSelections = [];
-  document.querySelectorAll("#rcKitchenChips input[type='checkbox']:checked").forEach(cb => {
-    kitchenSelections.push(cb.value);
-  });
-  const freeNote = document.getElementById("rcCustomNote").value.trim();
-  if (freeNote) kitchenSelections.push(freeNote);
-
+  const kitchenSelections = getSelectedKitchenOptions().slice(0, 2);
   if (kitchenSelections.length > 0) {
-    detailParts.push(`Cocina: ${kitchenSelections.join(", ")}`);
-  }
-
-  const paidUpgrades = [];
-  if (document.getElementById("rcExtraAvocado").checked) {
-    paidUpgrades.push("Extra aguacate (+$30)");
-  }
-  if (document.getElementById("rcExtraProtein").checked) {
-    const info = getSelectedExtraUpgradeInfo();
-    paidUpgrades.push(`Extra ${info.label} (+$${info.price})`);
-  }
-  if (paidUpgrades.length > 0) {
-    detailParts.push(paidUpgrades.join(", "));
+    detailParts.push(`Cocina (máx. 2): ${kitchenSelections.join(", ")}`);
   }
 
   addToCart(rollTitle, rollUnitPrice, detailParts.join(" · "), 1, currentCustomSource, true);
 
-  // Add any selected quick extras ($20 c/u)
   EXTRAS_ITEMS.forEach((ext, idx) => {
     const q = rcQuickExtrasQtys[idx] || 0;
     if (q > 0) {
