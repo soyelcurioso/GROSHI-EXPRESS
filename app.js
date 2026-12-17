@@ -897,6 +897,12 @@ function toggleAccordion(id) {
   el.classList.toggle("open", willOpen);
   const arrow = el.querySelector(".arrow");
   if (arrow) arrow.textContent = willOpen ? "▲" : "▼";
+
+  if (willOpen) {
+    setTimeout(() => {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 90);
+  }
 }
 
 function markActionAdded(btn) {
@@ -2269,7 +2275,47 @@ document.addEventListener("DOMContentLoaded", () => {
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
   renderCart();
+  restoreOrderTrackerIfActive();
+  initScrollUIEnhancements();
 });
+
+// Sincronizar reloj de seguimiento al volver a la pestaña/app desde segundo plano
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    restoreOrderTrackerIfActive();
+    renderBuffetLiveSchedule();
+  }
+});
+window.addEventListener("pageshow", () => {
+  restoreOrderTrackerIfActive();
+});
+
+function scrollToOrderTracker() {
+  const card = document.getElementById("orderTrackerCard");
+  if (card && card.style.display !== "none") {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function scrollToTopSmooth() {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function initScrollUIEnhancements() {
+  const header = document.querySelector(".site-header");
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+  const updateOnScroll = () => {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    if (header) {
+      header.classList.toggle("scrolled", y > 60);
+    }
+    if (scrollTopBtn) {
+      scrollTopBtn.classList.toggle("visible", y > 400);
+    }
+  };
+  window.addEventListener("scroll", updateOnScroll, { passive: true });
+  updateOnScroll();
+}
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
@@ -2368,7 +2414,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V32: HORA ESTIMADA EN POS Y AVISO DE CIERRE EN TRACKER (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V33: PERSISTENCIA TRACKER, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
@@ -2444,6 +2490,8 @@ function startOrderTracker(folio, durationMinutes, etaLabel, isDelivery = false,
 function dismissOrderTracker() {
   const card = document.getElementById("orderTrackerCard");
   if (card) card.style.display = "none";
+  const pill = document.getElementById("trackerFloatingPill");
+  if (pill) pill.style.display = "none";
   if (orderTrackerInterval) {
     clearInterval(orderTrackerInterval);
     orderTrackerInterval = null;
@@ -2528,6 +2576,13 @@ function renderOrderTracker(trackerData) {
       if (readyBoxEl) {
         readyBoxEl.style.display = "block";
       }
+      const fp = document.getElementById("trackerFloatingPill");
+      const ft = document.getElementById("trackerFloatingText");
+      if (fp && ft) {
+        fp.style.display = "inline-flex";
+        fp.classList.add("ready");
+        ft.textContent = "🔔 ¡Pedido listo! · Ver";
+      }
     } else {
       // Cuenta regresiva real: baja minuto y segundo hasta 00:00
       const remMins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
@@ -2540,6 +2595,13 @@ function renderOrderTracker(trackerData) {
       }
       if (readyBoxEl) {
         readyBoxEl.style.display = "none";
+      }
+      const fp = document.getElementById("trackerFloatingPill");
+      const ft = document.getElementById("trackerFloatingText");
+      if (fp && ft) {
+        fp.style.display = "inline-flex";
+        fp.classList.remove("ready");
+        ft.textContent = `⏱️ ${remMins}:${remSecs} · Ver estado`;
       }
     }
 

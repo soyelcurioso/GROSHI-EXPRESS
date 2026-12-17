@@ -2710,3 +2710,177 @@ h1, h2, h3, .promo-title, .accordion-header {
   margin-bottom: 10px;
   line-height: 1.35;
 }
+
+/* ==========================================
+   V33: MEJORAS VISUALES, SCROLL, NAVEGACIÓN Y PILL FLOTANTE
+   ========================================== */
+
+/* 1. Pill flotante de seguimiento de pedido */
+.tracker-floating-pill {
+  position: fixed;
+  bottom: 78px;
+  left: 16px;
+  background: rgba(27, 14, 16, 0.96);
+  border: 1px solid rgba(140, 224, 155, 0.65);
+  color: #eaffef;
+  border-radius: 99px;
+  padding: 9px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  z-index: 89;
+  backdrop-filter: blur(6px);
+  transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.tracker-floating-pill:active {
+  transform: scale(0.96);
+}
+
+.tracker-floating-pill.ready {
+  background: rgba(31, 122, 62, 0.95);
+  border-color: #8ce09b;
+  color: #ffffff;
+}
+
+.tfp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green-fresh);
+  box-shadow: 0 0 8px var(--green-fresh);
+  flex-shrink: 0;
+}
+
+/* 2. Header más compacto al hacer scroll */
+.site-header {
+  transition: background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.site-header .header-inner,
+.site-header .brand,
+.site-header .logo-circle,
+.site-header .brand-text h1 {
+  transition: all 0.22s ease;
+}
+
+.site-header.scrolled {
+  background: rgba(21, 11, 12, 0.98);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+.site-header.scrolled .header-inner {
+  padding: 8px 14px;
+}
+
+.site-header.scrolled .brand {
+  margin-bottom: 6px;
+}
+
+.site-header.scrolled .logo-circle {
+  width: 36px;
+  height: 36px;
+  font-size: 18px;
+}
+
+.site-header.scrolled .brand-text h1 {
+  font-size: 1.15rem;
+}
+
+.site-header.scrolled .brand-text p {
+  display: none;
+}
+
+/* 2. Contraste, jerarquía y respuesta táctil en tarjetas */
+.item-card {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: transform 0.14s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.item-card:hover {
+  border-color: rgba(232, 196, 136, 0.42);
+}
+
+.item-card:active {
+  transform: scale(0.99);
+}
+
+@media (max-width: 560px) {
+  .item-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 15px 14px;
+  }
+
+  .item-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* 3. Scroll horizontal en filtros de rollos y pestañas de buffet */
+.filter-pills,
+.buffet-promo-tabs {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+  gap: 8px;
+}
+
+.filter-pills::-webkit-scrollbar,
+.buffet-promo-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.filter-pills .pill,
+.buffet-promo-tabs .buffet-promo-tab {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* 3. Encuadre de acordeón al hacer auto-scroll (evita que el header lo tape) */
+.accordion-item {
+  scroll-margin-top: 112px;
+}
+
+/* 3. Botón discreto ↑ Subir */
+.scroll-top-btn {
+  position: fixed;
+  bottom: 22px;
+  left: 16px;
+  background: rgba(34, 18, 20, 0.94);
+  border: 1px solid rgba(232, 196, 136, 0.5);
+  color: var(--gold-soft);
+  border-radius: 99px;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  z-index: 88;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.18s ease;
+}
+
+.scroll-top-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+  background: rgba(232, 196, 136, 0.16);
+  color: #ffffff;
+}

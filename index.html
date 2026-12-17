@@ -296,6 +296,17 @@
     <p>Plaza Lecaroz Local 1, Av. Constituyentes 7 · Tel. 442 673 4230</p>
   </footer>
 
+  <!-- PILL FLOTANTE DE SEGUIMIENTO DE PEDIDO (VISIBLE AL HACER SCROLL) -->
+  <button type="button" class="tracker-floating-pill" id="trackerFloatingPill" style="display:none;" onclick="scrollToOrderTracker()">
+    <span class="tfp-dot"></span>
+    <span id="trackerFloatingText">⏱️ --:-- · Ver estado</span>
+  </button>
+
+  <!-- BOTÓN DISCRETO PARA SUBIR -->
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Subir arriba" onclick="scrollToTopSmooth()">
+    ↑ Subir
+  </button>
+
   <!-- BOTÓN FLOTANTE DEL CARRITO -->
   <button class="cart-fab" id="cartFab" onclick="toggleCart(true)">
     <span class="cart-icon">🛒</span>
