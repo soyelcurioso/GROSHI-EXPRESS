@@ -1,4 +1,4 @@
-const CACHE_NAME = "groshi-express-v26";
+const CACHE_NAME = "groshi-express-v25";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,22 +31,6 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       return cachedResponse || fetch(event.request);
-    })
-  );
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ("focus" in client) {
-          return client.focus();
-        }
-      }
-      if (clients.openWindow) {
-        return clients.openWindow("./index.html");
-      }
     })
   );
 });

@@ -2489,385 +2489,52 @@ h1, h2, h3, .promo-title, .accordion-header {
 }
 
 /* ==========================================
-   V25: TARJETA BEEPER RECOGER EN SUCURSAL + PEDIDO ENTREGADO
+   V25: AVISO NOTIFICACIÓN / VIBRACIÓN Y AJUSTES
    ========================================== */
-.beeper-tracker-card {
-  background: linear-gradient(145deg, #271316 0%, #190c0e 100%);
-  border: 1.5px solid var(--gold-soft);
-  border-radius: 14px;
-  padding: 14px 16px;
-  margin-bottom: 18px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.beeper-tracker-card.state-ready {
-  border-color: var(--green-fresh);
-  background: linear-gradient(145deg, #162b1d 0%, #141a15 100%);
-  animation: beeperPulse 1.6s infinite;
-}
-
-.beeper-tracker-card.state-delivered {
-  border-color: var(--border-subtle);
-  background: var(--bg-card);
-  opacity: 0.92;
-}
-
-@keyframes beeperPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(140, 224, 155, 0.35); }
-  50% { box-shadow: 0 0 0 8px rgba(140, 224, 155, 0); }
-}
-
-.beeper-header-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.beeper-folio-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.beeper-kicker {
-  background: rgba(200, 30, 50, 0.25);
-  border: 1px solid var(--accent-red);
-  color: var(--gold-soft);
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 99px;
-}
-
-.beeper-folio-wrap strong {
-  font-family: 'Oswald', sans-serif;
-  font-size: 1.15rem;
-  color: #fff;
-}
-
-.beeper-status-pill {
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 4px 11px;
-  border-radius: 99px;
-}
-
-.beeper-status-pill.preparing {
-  background: rgba(243, 178, 103, 0.18);
-  border: 1px solid var(--orange-warm);
-  color: var(--orange-warm);
-}
-
-.beeper-status-pill.ready {
-  background: rgba(140, 224, 155, 0.22);
-  border: 1px solid var(--green-fresh);
-  color: var(--green-fresh);
-}
-
-.beeper-status-pill.delivered {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-}
-
-.beeper-desc {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  margin-bottom: 10px;
-}
-
-.beeper-desc strong {
-  color: #fff;
-}
-
-.beeper-notify-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: rgba(21, 11, 12, 0.7);
-  border: 1px dashed rgba(232, 196, 136, 0.45);
+.ready-notify-box {
+  background: rgba(140, 224, 155, 0.08);
+  border: 1px dashed rgba(140, 224, 155, 0.45);
   border-radius: 10px;
   padding: 8px 10px;
-  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.beeper-notify-active {
+.ready-notify-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ready-notify-title {
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--green-fresh);
 }
 
-.beeper-notify-muted {
-  font-size: 0.76rem;
+.ready-notify-sub {
+  font-size: 0.7rem;
   color: var(--text-muted);
+  line-height: 1.25;
 }
 
-.btn-beeper-enable {
-  width: 100%;
-  background: rgba(232, 196, 136, 0.16);
-  border: 1px solid var(--gold-soft);
-  color: var(--gold-soft);
+.btn-notify-test {
+  background: rgba(140, 224, 155, 0.16);
+  border: 1px solid rgba(140, 224, 155, 0.55);
+  color: var(--green-fresh);
   border-radius: 8px;
-  padding: 8px 12px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  cursor: pointer;
-  min-height: 38px;
-}
-
-.btn-beeper-enable:hover {
-  background: var(--gold-soft);
-  color: #150b0c;
-}
-
-.btn-beeper-test {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  color: var(--gold-soft);
-  border-radius: 7px;
-  padding: 5px 10px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.beeper-actions-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.btn-beeper-ready-sim,
-.btn-beeper-vibrate {
-  background: var(--bg-card);
-  border: 1px solid var(--gold-soft);
-  color: var(--gold-soft);
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  min-height: 36px;
-}
-
-.btn-beeper-delivered {
-  background: #1f7a3e;
-  border: 1px solid var(--green-fresh);
-  color: #fff;
-  border-radius: 8px;
-  padding: 7px 14px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  cursor: pointer;
-  min-height: 36px;
-}
-
-.btn-beeper-delivered:hover {
-  background: #26944b;
-}
-
-.btn-beeper-dismiss {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
-  border-radius: 8px;
-  padding: 6px 12px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.drawer-beeper-slot {
-  padding: 10px 14px 0;
-}
-
-.drawer-beeper-mini {
-  background: rgba(232, 196, 136, 0.12);
-  border: 1px solid rgba(232, 196, 136, 0.45);
-  border-radius: 9px;
-  padding: 8px 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 0.78rem;
-  color: #fff;
-}
-
-.btn-mini-delivered {
-  background: #1f7a3e;
-  color: #fff;
-  border: 1px solid var(--green-fresh);
-  border-radius: 7px;
-  padding: 5px 9px;
+  padding: 6px 10px;
   font-size: 0.74rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
+  min-height: 34px;
 }
 
-.btn-mini-close {
-  background: transparent;
-  color: var(--text-muted);
-  border: 1px solid var(--border-subtle);
-  border-radius: 7px;
-  padding: 4px 8px;
-  font-size: 0.72rem;
-  cursor: pointer;
-}
-
-/* ==========================================
-   V26: BUSCADOR RÁPIDO, CAMBIO AUTOMÁTICO Y STEPPER BEEPER
-   ========================================== */
-.menu-search-bar-wrap {
-  margin-bottom: 14px;
-}
-
-.menu-search-input-box {
-  position: relative;
-  display: flex;
-  align-items: center;
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 2px 10px;
-  transition: border-color 0.18s ease;
-}
-
-.menu-search-input-box:focus-within {
-  border-color: var(--gold-soft);
-}
-
-.menu-search-icon {
-  font-size: 0.95rem;
-  margin-right: 8px;
-  opacity: 0.85;
-}
-
-.menu-search-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  color: #fff;
-  font-size: 0.9rem;
-  padding: 10px 4px;
-  outline: none;
-}
-
-.menu-search-input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.85;
-}
-
-.btn-clear-search {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
-  color: #fff;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  font-size: 0.8rem;
-  cursor: pointer;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.menu-search-status {
-  font-size: 0.78rem;
-  color: var(--gold-soft);
-  margin-top: 6px;
-  padding-left: 4px;
-}
-
-.cash-change-preview {
-  margin-top: 5px;
-  border-radius: 7px;
-  padding: 5px 9px;
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.cash-change-preview.is-ok {
-  background: rgba(140, 224, 155, 0.14);
-  border: 1px solid rgba(140, 224, 155, 0.45);
-  color: var(--green-fresh);
-}
-
-.cash-change-preview.is-short {
-  background: rgba(243, 178, 103, 0.16);
-  border: 1px solid var(--orange-warm);
-  color: var(--orange-warm);
-}
-
-/* Barra visual de 3 pasos en el Beeper */
-.beeper-stepper {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  background: rgba(21, 11, 12, 0.65);
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  padding: 8px 12px;
-  margin-bottom: 10px;
-}
-
-.beeper-step {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-muted);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.step-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-
-.beeper-step.current {
-  color: var(--orange-warm);
-}
-
-.beeper-step.current .step-dot {
-  border-color: var(--orange-warm);
-  background: rgba(243, 178, 103, 0.2);
-  color: var(--orange-warm);
-}
-
-.beeper-step.done {
-  color: var(--green-fresh);
-}
-
-.beeper-step.done .step-dot {
-  border-color: var(--green-fresh);
+.btn-notify-test.enabled {
   background: #1f7a3e;
   color: #fff;
-}
-
-.beeper-step-line {
-  flex: 1;
-  height: 2px;
-  background: var(--border-subtle);
-  border-radius: 2px;
-}
-
-.beeper-step-line.filled {
-  background: var(--green-fresh);
+  border-color: #8ce09b;
 }

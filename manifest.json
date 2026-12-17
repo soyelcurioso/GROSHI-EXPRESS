@@ -1,6 +1,6 @@
 {
   "name": "Groshi Express — Sushi Buffet",
-  "short_name": "Groshi Express",
+  "short_name": "Groshi Sushi",
   "description": "Menú, Buffet y pedidos a domicilio de Groshi Express",
   "start_url": "./index.html",
   "display": "standalone",

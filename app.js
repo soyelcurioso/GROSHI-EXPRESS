@@ -863,106 +863,6 @@ function updateMenuInCartBadges() {
   });
 }
 
-
-function normalizeSearchText(str) {
-  return String(str || "")
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .trim();
-}
-
-function clearMenuSearch() {
-  const inp = document.getElementById("menuSearchInput");
-  if (inp) {
-    inp.value = "";
-    inp.focus();
-  }
-  filterMenuItems("");
-}
-
-function filterMenuItems(rawQuery) {
-  const q = normalizeSearchText(rawQuery);
-  const clearBtn = document.getElementById("btnClearMenuSearch");
-  const statusEl = document.getElementById("menuSearchStatus");
-  const container = document.getElementById("menu-accordions");
-  if (!container) return;
-
-  if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
-
-  const accordions = Array.from(container.querySelectorAll(".accordion-item"));
-  if (!q) {
-    accordions.forEach((acc, idx) => {
-      acc.style.display = "";
-      const isFirst = acc.id === "acc-entradas" || idx === 0;
-      acc.classList.toggle("open", isFirst);
-      const arrow = acc.querySelector(".arrow");
-      if (arrow) arrow.textContent = isFirst ? "▲" : "▼";
-      acc.querySelectorAll(".item-card").forEach(card => { card.style.display = ""; });
-      acc.querySelectorAll(".category-badge").forEach(b => { b.style.display = ""; });
-    });
-    if (statusEl) {
-      statusEl.style.display = "none";
-      statusEl.textContent = "";
-    }
-    return;
-  }
-
-  let totalMatches = 0;
-
-  accordions.forEach(acc => {
-    const headerTitle = normalizeSearchText(acc.querySelector(".accordion-header span")?.textContent || "");
-    const headerMatches = headerTitle.includes(q);
-    const cards = Array.from(acc.querySelectorAll(".item-card"));
-    let sectionMatches = 0;
-
-    cards.forEach(card => {
-      const cardText = normalizeSearchText(card.textContent);
-      const match = headerMatches || cardText.includes(q);
-      card.style.display = match ? "" : "none";
-      if (match) {
-        sectionMatches++;
-        totalMatches++;
-      }
-    });
-
-    if (acc.id === "acc-rollos") {
-      const listEl = document.getElementById("menu-rolls-list");
-      if (listEl) {
-        let currentBadge = null;
-        let badgeVisibleCount = 0;
-        Array.from(listEl.children).forEach(child => {
-          if (child.classList.contains("category-badge")) {
-            if (currentBadge) {
-              currentBadge.style.display = badgeVisibleCount > 0 ? "" : "none";
-            }
-            currentBadge = child;
-            badgeVisibleCount = 0;
-          } else if (child.classList.contains("item-card") && child.style.display !== "none") {
-            badgeVisibleCount++;
-          }
-        });
-        if (currentBadge) {
-          currentBadge.style.display = badgeVisibleCount > 0 ? "" : "none";
-        }
-      }
-    }
-
-    const hasMatches = sectionMatches > 0;
-    acc.style.display = hasMatches ? "" : "none";
-    acc.classList.toggle("open", hasMatches);
-    const arrow = acc.querySelector(".arrow");
-    if (arrow) arrow.textContent = hasMatches ? "▲" : "▼";
-  });
-
-  if (statusEl) {
-    statusEl.style.display = "block";
-    statusEl.textContent = totalMatches > 0
-      ? `Mostrando ${totalMatches} ${totalMatches === 1 ? "coincidencia" : "coincidencias"} para "${rawQuery.trim()}"`
-      : `Sin resultados para "${rawQuery.trim()}". Prueba con otro platillo o ingrediente.`;
-  }
-}
-
 function collapseAllAccordions(containerId) {
   const root = document.getElementById(containerId);
   if (!root) return;
@@ -1219,69 +1119,6 @@ function toggleAddressField() {
   updateEstimatedTimeUI();
 }
 
-
-function computeCashChangeInfo(rawCashStr, grandTotal) {
-  const cleaned = String(rawCashStr || "").trim();
-  if (!cleaned) return null;
-  if (/exact/i.test(cleaned)) {
-    return { type: "exact", label: "Pago exacto ($0.00 de cambio)", posTag: "pago exacto" };
-  }
-  const numMatch = cleaned.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
-  if (!numMatch) return null;
-  const tendered = parseFloat(numMatch[1]);
-  if (isNaN(tendered) || tendered <= 0) return null;
-
-  if (tendered < grandTotal) {
-    const missing = grandTotal - tendered;
-    return {
-      type: "short",
-      tendered,
-      diff: missing,
-      label: `⚠️ El monto ($${tendered.toFixed(2)}) es menor al total (faltan $${missing.toFixed(2)})`,
-      posTag: `billete: $${tendered.toFixed(2)}`
-    };
-  }
-  const change = tendered - grandTotal;
-  return {
-    type: "ok",
-    tendered,
-    diff: change,
-    label: `💵 Cambio a entregar: $${change.toFixed(2)}`,
-    posTag: `billete: $${tendered.toFixed(2)} · cambio: $${change.toFixed(2)}`
-  };
-}
-
-function updateCashChangePreview() {
-  const previewEl = document.getElementById("cashChangePreview");
-  const cashInp = document.getElementById("cashWithAmount");
-  const pmEl = document.getElementById("paymentMethod");
-  if (!previewEl || !cashInp || !pmEl) return;
-
-  if (pmEl.value !== "Efectivo") {
-    previewEl.style.display = "none";
-    previewEl.textContent = "";
-    return;
-  }
-
-  const { grandTotal } = getCartTotalsBreakdown();
-  if (grandTotal <= 0) {
-    previewEl.style.display = "none";
-    previewEl.textContent = "";
-    return;
-  }
-
-  const info = computeCashChangeInfo(cashInp.value, grandTotal);
-  if (!info) {
-    previewEl.style.display = "none";
-    previewEl.textContent = "";
-    return;
-  }
-
-  previewEl.style.display = "block";
-  previewEl.className = `cash-change-preview ${info.type === "short" ? "is-short" : "is-ok"}`;
-  previewEl.textContent = info.label;
-}
-
 function toggleCashChangeField() {
   syncPaymentMethodForDelivery();
   const pmEl = document.getElementById("paymentMethod");
@@ -1291,7 +1128,6 @@ function toggleCashChangeField() {
   const isCash = pmEl.value === "Efectivo";
   cashBox.style.display = isCash ? "block" : "none";
   if (!isCash && cashInp) cashInp.value = "";
-  updateCashChangePreview();
 }
 
 function showOrderValidationError(msg, focusEl) {
@@ -1351,7 +1187,6 @@ function renderCart() {
   if (subItemsEl) subItemsEl.textContent = `$${mainSubtotal.toFixed(2)}`;
   if (subExtrasEl) subExtrasEl.textContent = `$${extrasSubtotal.toFixed(2)}`;
   updateEstimatedTimeUI();
-  updateCashChangePreview();
 
   updateMenuInCartBadges();
 
@@ -1393,16 +1228,37 @@ function extractCompactDetail(item) {
   if (!item || !item.detail) return "";
   const parts = [];
 
+  // 1. Promo Rollos 2x170 (keep the 2 chosen rolls)
   if (item.name === "Promo Rollos 2×$170") {
     const beforeIncluye = item.detail.split("· Incluye:")[0].trim();
     if (beforeIncluye) parts.push(beforeIncluye);
   }
 
+  // 2. Charolas with chosen rolls (Charola Especial 6 rollos, Charola 1-A, 2-A, 3-A, 4-A, 5-A, etc.)
+  const rollosElegidosMatch = item.detail.match(/Rollos elegidos:\s*([^·]+)/i);
+  if (rollosElegidosMatch && rollosElegidosMatch[1].trim()) {
+    parts.push(`Rollos: ${rollosElegidosMatch[1].trim()}`);
+  }
+
+  // 3. Paquete Mix or single chosen roll inside detail (if not already in item.name)
+  const rolloSingleMatch = item.detail.match(/^Rollo:\s*([^·(]+)/i);
+  if (rolloSingleMatch && rolloSingleMatch[1].trim() && !item.name.includes(rolloSingleMatch[1].trim())) {
+    parts.push(`Rollo: ${rolloSingleMatch[1].trim()}`);
+  }
+
+  // 4. Individual roll protein choice (Opción: Salmón / Atún / Pollo / Res)
+  const opcionMatch = item.detail.match(/Opción:\s*([^·]+)/i);
+  if (opcionMatch && opcionMatch[1].trim() && !item.name.includes(opcionMatch[1].trim())) {
+    parts.push(opcionMatch[1].trim());
+  }
+
+  // 5. Explicit kitchen instructions (Sin alga, Sin aguacate, etc.)
   const cocinaMatch = item.detail.match(/Cocina:\s*([^·]+)/i);
   if (cocinaMatch && cocinaMatch[1].trim()) {
     parts.push(cocinaMatch[1].trim());
   }
 
+  // 6. Paid upgrades (Extra aguacate +$30, Extra proteína +$35)
   const upgradeMatches = item.detail.match(/(Extra aguacate[^·,]+|Extra [^·,]+\(\+\$35\))/gi);
   if (upgradeMatches && upgradeMatches.length > 0) {
     parts.push(upgradeMatches.join(", "));
@@ -1418,375 +1274,6 @@ function formatCompactPOSLine(item) {
   return unitLabel === "x"
     ? `• ${item.qty}x ${item.name}${tag}\n`
     : `• ${item.qty} pza ${item.name}${tag}\n`;
-}
-
-
-// ==========================================
-// V25: BEEPER RECOGER EN SUCURSAL (FOLIO, AVISO/VIBRACIÓN Y PEDIDO ENTREGADO)
-// ==========================================
-const ACTIVE_PICKUP_STORAGE_KEY = "groshi_active_pickup_order_v25";
-let activePickupOrder = null;
-let pickupCountdownInterval = null;
-
-try {
-  const savedPickupRaw = localStorage.getItem(ACTIVE_PICKUP_STORAGE_KEY);
-  if (savedPickupRaw) {
-    activePickupOrder = JSON.parse(savedPickupRaw);
-  }
-} catch (_) {
-  activePickupOrder = null;
-}
-
-function generateOrderFolio() {
-  const randomTwo = Math.floor(10 + Math.random() * 90);
-  const minsPart = String(new Date().getMinutes()).padStart(2, "0");
-  return `#G-${minsPart}${randomTwo}`;
-}
-
-function saveActivePickupState() {
-  try {
-    if (activePickupOrder) {
-      localStorage.setItem(ACTIVE_PICKUP_STORAGE_KEY, JSON.stringify(activePickupOrder));
-    } else {
-      localStorage.removeItem(ACTIVE_PICKUP_STORAGE_KEY);
-    }
-  } catch (_) {}
-}
-
-function playBeeperChime() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    const notes = [659.25, 880, 1046.5];
-    notes.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.16);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.35);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + i * 0.16);
-      osc.stop(ctx.currentTime + i * 0.16 + 0.36);
-    });
-  } catch (_) {}
-}
-
-function triggerDeviceBeeperAlert(titleText, bodyText) {
-  try {
-    if (navigator.vibrate) {
-      navigator.vibrate([320, 140, 320, 140, 520]);
-    }
-  } catch (_) {}
-
-  playBeeperChime();
-
-  if ("Notification" in window && Notification.permission === "granted") {
-    const options = {
-      body: bodyText,
-      icon: "./icon-192.png",
-      badge: "./icon-192.png",
-      vibrate: [320, 140, 320, 140, 520],
-      tag: "groshi-pickup-ready",
-      renotify: true
-    };
-    if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-      navigator.serviceWorker.ready
-        .then(reg => reg.showNotification(titleText, options))
-        .catch(() => {
-          try { new Notification(titleText, options); } catch (_) {}
-        });
-    } else {
-      try { new Notification(titleText, options); } catch (_) {}
-    }
-  }
-}
-
-async function requestPickupNotificationPermission() {
-  if (!activePickupOrder) return;
-  if (!("Notification" in window)) {
-    activePickupOrder.notifyEnabled = true;
-    activePickupOrder.notifyUnsupported = true;
-    saveActivePickupState();
-    renderActivePickupTracker();
-    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (_) {}
-    return;
-  }
-
-  try {
-    const permission = await Notification.requestPermission();
-    if (permission === "granted") {
-      activePickupOrder.notifyEnabled = true;
-      activePickupOrder.notifyDenied = false;
-      saveActivePickupState();
-      renderActivePickupTracker();
-      triggerDeviceBeeperAlert(
-        `🔔 Aviso activado · Folio ${activePickupOrder.folio}`,
-        "Tu celular vibrará y te avisará cuando tu pedido en Groshi Express esté listo para recoger."
-      );
-    } else {
-      activePickupOrder.notifyEnabled = false;
-      activePickupOrder.notifyDenied = true;
-      saveActivePickupState();
-      renderActivePickupTracker();
-    }
-  } catch (_) {
-    renderActivePickupTracker();
-  }
-}
-
-function testPickupVibrationAlert() {
-  if (!activePickupOrder) return;
-  triggerDeviceBeeperAlert(
-    `🍣 ¡Pedido ${activePickupOrder.folio} listo para recoger!`,
-    "Pasa a mostrador de Groshi Express (Plaza Lecaroz) por tu orden."
-  );
-}
-
-function extendPickupReadyTime(extraMinutes = 5) {
-  if (!activePickupOrder || activePickupOrder.status === "delivered") return;
-  const baseTs = Math.max(Date.now(), activePickupOrder.targetReadyAt || Date.now());
-  activePickupOrder.targetReadyAt = baseTs + extraMinutes * 60 * 1000;
-  activePickupOrder.status = "preparing";
-  activePickupOrder.readyNotified = false;
-  saveActivePickupState();
-  ensurePickupCountdownLoop();
-  renderActivePickupTracker();
-}
-
-function markPickupOrderReadyNow() {
-  if (!activePickupOrder || activePickupOrder.status === "delivered") return;
-  activePickupOrder.status = "ready";
-  activePickupOrder.readyNotified = true;
-  saveActivePickupState();
-  renderActivePickupTracker();
-  triggerDeviceBeeperAlert(
-    `🍣 ¡Tu pedido ${activePickupOrder.folio} está listo!`,
-    `Hola ${activePickupOrder.customerName || ""}, ya puedes pasar a recoger tu pedido en Groshi Express.`
-  );
-}
-
-function markPickupOrderDelivered() {
-  if (!activePickupOrder) return;
-  activePickupOrder.status = "delivered";
-  activePickupOrder.deliveredAt = new Date().toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
-  saveActivePickupState();
-  if (pickupCountdownInterval) {
-    clearInterval(pickupCountdownInterval);
-    pickupCountdownInterval = null;
-  }
-  renderActivePickupTracker();
-}
-
-function dismissDeliveredTracker() {
-  activePickupOrder = null;
-  saveActivePickupState();
-  if (pickupCountdownInterval) {
-    clearInterval(pickupCountdownInterval);
-    pickupCountdownInterval = null;
-  }
-  renderActivePickupTracker();
-}
-
-function computeTargetReadyTimestamp(isScheduled, specTimeStr, hasSpecItems) {
-  const now = new Date();
-  if (isScheduled && specTimeStr && specTimeStr.includes(":")) {
-    const [hh, mm] = specTimeStr.split(":").map(Number);
-    const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
-    if (target.getTime() > now.getTime()) {
-      return target.getTime();
-    }
-  }
-  const prepMinutes = hasSpecItems ? 25 : 20;
-  return now.getTime() + prepMinutes * 60 * 1000;
-}
-
-function startPickupBeeperTracking({ folio, customerName, timingLabel, totalAmount, isScheduled, specTimeStr, hasSpecItems }) {
-  const targetTs = computeTargetReadyTimestamp(isScheduled, specTimeStr, hasSpecItems);
-  const alreadyGranted = ("Notification" in window && Notification.permission === "granted");
-
-  activePickupOrder = {
-    folio,
-    customerName,
-    timingLabel,
-    totalAmount,
-    createdAt: Date.now(),
-    targetReadyAt: targetTs,
-    status: "preparing", // "preparing" | "ready" | "delivered"
-    notifyEnabled: alreadyGranted,
-    notifyDenied: ("Notification" in window && Notification.permission === "denied"),
-    notifyUnsupported: !("Notification" in window),
-    readyNotified: false,
-    deliveredAt: ""
-  };
-  saveActivePickupState();
-  ensurePickupCountdownLoop();
-  renderActivePickupTracker();
-}
-
-function ensurePickupCountdownLoop() {
-  if (pickupCountdownInterval) clearInterval(pickupCountdownInterval);
-  if (!activePickupOrder || activePickupOrder.status === "delivered") return;
-
-  pickupCountdownInterval = setInterval(() => {
-    if (!activePickupOrder || activePickupOrder.status === "delivered") {
-      clearInterval(pickupCountdownInterval);
-      pickupCountdownInterval = null;
-      return;
-    }
-    const now = Date.now();
-    if (activePickupOrder.status === "preparing" && now >= activePickupOrder.targetReadyAt) {
-      activePickupOrder.status = "ready";
-      if (!activePickupOrder.readyNotified) {
-        activePickupOrder.readyNotified = true;
-        triggerDeviceBeeperAlert(
-          `🍣 ¡Pedido ${activePickupOrder.folio} listo para recoger!`,
-          `Hola ${activePickupOrder.customerName || ""}, tu orden de Groshi Express ya está lista en sucursal.`
-        );
-      }
-      saveActivePickupState();
-    }
-    renderActivePickupTracker();
-  }, 1000);
-}
-
-function formatRemainingCountdown(ms) {
-  if (ms <= 0) return "00:00";
-  const totalSec = Math.ceil(ms / 1000);
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
-function renderActivePickupTracker() {
-  const mainHost = document.getElementById("activePickupTracker");
-  const drawerHost = document.getElementById("drawerPickupTrackerSlot");
-  if (!mainHost) return;
-
-  if (!activePickupOrder) {
-    mainHost.style.display = "none";
-    mainHost.innerHTML = "";
-    if (drawerHost) {
-      drawerHost.style.display = "none";
-      drawerHost.innerHTML = "";
-    }
-    return;
-  }
-
-  const ord = activePickupOrder;
-  const now = Date.now();
-  const remainingMs = Math.max(0, ord.targetReadyAt - now);
-  const readyTimeStr = new Date(ord.targetReadyAt).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
-
-  let statusPillHTML = "";
-  let bodyContentHTML = "";
-
-  const isStep2Active = ord.status === "preparing";
-  const isStep3Done = ord.status === "ready" || ord.status === "delivered";
-  const stepperHTML = `
-    <div class="beeper-stepper" aria-label="Progreso del pedido">
-      <div class="beeper-step done">
-        <span class="step-dot">✓</span>
-        <span class="step-lbl">Enviado</span>
-      </div>
-      <div class="beeper-step-line ${isStep2Active || isStep3Done ? "filled" : ""}"></div>
-      <div class="beeper-step ${isStep3Done ? "done" : "current"}">
-        <span class="step-dot">${isStep3Done ? "✓" : "2"}</span>
-        <span class="step-lbl">Preparando</span>
-      </div>
-      <div class="beeper-step-line ${isStep3Done ? "filled" : ""}"></div>
-      <div class="beeper-step ${isStep3Done ? "done" : ""}">
-        <span class="step-dot">${isStep3Done ? "✓" : "3"}</span>
-        <span class="step-lbl">Listo</span>
-      </div>
-    </div>
-  `;
-
-  if (ord.status === "delivered") {
-    statusPillHTML = `<span class="beeper-status-pill delivered">✅ Pedido entregado</span>`;
-    bodyContentHTML = `
-      ${stepperHTML}
-      <p class="beeper-desc">
-        Orden <strong>${ord.folio}</strong> a nombre de <strong>${ord.customerName || "Cliente"}</strong> marcada como <strong>entregada</strong>${ord.deliveredAt ? ` a las ${ord.deliveredAt}` : ""}. ¡Buen provecho y gracias por tu preferencia!
-      </p>
-      <div class="beeper-actions-row">
-        <button type="button" class="btn-beeper-dismiss" onclick="dismissDeliveredTracker()">Cerrar aviso</button>
-      </div>
-    `;
-  } else if (ord.status === "ready") {
-    statusPillHTML = `<span class="beeper-status-pill ready">🔔 ¡Listo para recoger!</span>`;
-    bodyContentHTML = `
-      ${stepperHTML}
-      <p class="beeper-desc">
-        <strong>${ord.customerName || "Tu orden"}</strong> (${ord.folio} · $${Number(ord.totalAmount || 0).toFixed(2)}) ya está lista en sucursal Plaza Lecaroz.
-      </p>
-      <div class="beeper-actions-row">
-        <button type="button" class="btn-beeper-vibrate" onclick="testPickupVibrationAlert()">📳 Vibrar aviso</button>
-        <button type="button" class="btn-beeper-ready-sim" onclick="extendPickupReadyTime(5)">+5 min</button>
-        <button type="button" class="btn-beeper-delivered" onclick="markPickupOrderDelivered()">✅ Pedido entregado</button>
-      </div>
-    `;
-  } else {
-    statusPillHTML = `<span class="beeper-status-pill preparing">⏳ Preparando · ${formatRemainingCountdown(remainingMs)}</span>`;
-
-    let notifyControlHTML = "";
-    if (ord.notifyEnabled) {
-      notifyControlHTML = `
-        <span class="beeper-notify-active">🔔 Aviso y vibración activos (aprox. ${readyTimeStr})</span>
-        <button type="button" class="btn-beeper-test" onclick="testPickupVibrationAlert()">📳 Probar</button>
-      `;
-    } else if (ord.notifyDenied) {
-      notifyControlHTML = `
-        <span class="beeper-notify-muted">🔕 Notificaciones bloqueadas en navegador (te avisaremos también por WhatsApp)</span>
-      `;
-    } else {
-      notifyControlHTML = `
-        <button type="button" class="btn-beeper-enable" onclick="requestPickupNotificationPermission()">
-          🔔 Activar aviso y vibración cuando esté listo
-        </button>
-      `;
-    }
-
-    bodyContentHTML = `
-      ${stepperHTML}
-      <p class="beeper-desc">
-        <strong>${ord.customerName || "Cliente"}</strong> · ${ord.timingLabel} · Total <strong>$${Number(ord.totalAmount || 0).toFixed(2)}</strong>
-      </p>
-      <div class="beeper-notify-bar">${notifyControlHTML}</div>
-      <div class="beeper-actions-row">
-        <button type="button" class="btn-beeper-ready-sim" onclick="extendPickupReadyTime(5)">+5 min</button>
-        <button type="button" class="btn-beeper-ready-sim" onclick="markPickupOrderReadyNow()">🍣 Ya está listo</button>
-        <button type="button" class="btn-beeper-delivered" onclick="markPickupOrderDelivered()">✅ Pedido entregado</button>
-      </div>
-    `;
-  }
-
-  mainHost.style.display = "block";
-  mainHost.className = `beeper-tracker-card state-${ord.status}`;
-  mainHost.innerHTML = `
-    <div class="beeper-header-row">
-      <div class="beeper-folio-wrap">
-        <span class="beeper-kicker">📟 RECOGER EN SUCURSAL</span>
-        <strong>Folio ${ord.folio}</strong>
-      </div>
-      ${statusPillHTML}
-    </div>
-    ${bodyContentHTML}
-  `;
-
-  if (drawerHost) {
-    drawerHost.style.display = "block";
-    drawerHost.innerHTML = `
-      <div class="drawer-beeper-mini">
-        <span>📟 Orden activa <strong>${ord.folio}</strong> (${ord.status === "delivered" ? "Entregado" : (ord.status === "ready" ? "¡Listo!" : "Preparando")})</span>
-        ${ord.status !== "delivered"
-          ? `<button type="button" class="btn-mini-delivered" onclick="markPickupOrderDelivered()">✅ Pedido entregado</button>`
-          : `<button type="button" class="btn-mini-close" onclick="dismissDeliveredTracker()">Cerrar</button>`}
-      </div>
-    `;
-  }
 }
 
 function buildFormattedOrderMessage(requireCustomerFields = true) {
@@ -1836,7 +1323,6 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
 
   const now = new Date();
   const timeStamp = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
-  const folio = generateOrderFolio();
   const totalUnits = cart.reduce((acc, item) => acc + item.qty, 0);
   const { grandTotal } = getCartTotalsBreakdown();
   const etaInfo = getEstimatedTimeInfo();
@@ -1845,25 +1331,20 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const promoItems = cart.filter(i => i.source === "promo");
   const extraItems = cart.filter(i => i.source === "extra");
 
-  let message = `🍣 *GROSHI POS* ${folio} · ${timeStamp}\n`;
+  let message = `🍣 *GROSHI POS* · ${timeStamp}\n`;
   if (name) message += `👤 ${name}\n`;
 
-  let timingText = "";
   if (isDelivery) {
     message += `🛵 Domicilio (${etaInfo.msgLine})\n`;
     if (address) message += `📍 ${address}${reference ? ` · Ref: ${reference}` : ""}\n`;
   } else {
-    timingText = pickupTimingMode === "scheduled"
+    const timingText = pickupTimingMode === "scheduled"
       ? (specTime ? `Hora: ${specTime}` : "Hora específica")
       : "⚡ Lo más pronto posible";
     message += `🏪 Recoger · ${timingText}\n`;
   }
 
-  const cashInfo = paymentMethod === "Efectivo" ? computeCashChangeInfo(cashWith, grandTotal) : null;
-  const cashSuffix = paymentMethod === "Efectivo" && cashWith
-    ? ` (${cashInfo ? cashInfo.posTag : `billete: ${cashWith}`})`
-    : "";
-  message += `💳 ${paymentMethod}${cashSuffix}\n`;
+  message += `💳 ${paymentMethod}${paymentMethod === "Efectivo" && cashWith ? ` (billete: ${cashWith})` : ""}\n`;
 
   if (alaCartaItems.length > 0) {
     message += `\n*Carta:*\n`;
@@ -1882,18 +1363,6 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   if (notes) {
     message += `\n📝 ${notes}`;
   }
-
-  buildFormattedOrderMessage._lastMeta = {
-    folio,
-    isDelivery,
-    customerName: name,
-    timingLabel: timingText,
-    totalAmount: grandTotal,
-    isScheduled: !isDelivery && pickupTimingMode === "scheduled",
-    specTimeStr: specTime,
-    hasSpecItems: hasSpecialtyItemsInCart()
-  };
-
   return message;
 }
 
@@ -1940,11 +1409,6 @@ function fallbackCopyText(text) {
 function sendOrderWhatsApp() {
   const message = buildFormattedOrderMessage(true);
   if (!message) return;
-  const meta = buildFormattedOrderMessage._lastMeta;
-  if (meta && !meta.isDelivery) {
-    startPickupBeeperTracking(meta);
-    toggleCart(false);
-  }
   const phone = "5214425833586";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
@@ -2402,7 +1866,7 @@ function openExtrasUpsellFromToast() {
 
 // ==========================================
 // HORARIO Y DÍA EN VIVO SEGÚN RELOJ LOCAL (LUN–DOM)
-// Buffet: 1:00 pm (13:00) a 7:30 pm (19:30)
+// Buffet: 1:00 pm (13:00) a 7:00 pm (19:00)
 // Servicio: hasta las 8:00 pm (20:00)
 // ==========================================
 const DAY_NAMES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -2441,22 +1905,31 @@ function getDayBuffetPromoSummary(dayIdx) {
 
 function getLocalClockStatus(now) {
   const mins = now.getHours() * 60 + now.getMinutes();
-  const buffetStart = 13 * 60;      // 1:00 pm
-  const buffetEnd = 19 * 60;        // 7:30 pm
-  const closingSoonThreshold = 18 * 60 + 30; // 7:00 pm (últimos 30 min del buffet o cierre próximo)
-  const serviceEnd = 20 * 60;       // 8:00 pm
+  const buffetStart = 13 * 60;              // 1:00 pm
+  const openingSoonThreshold = 12 * 60 + 30; // 12:30 pm (30 min antes de abrir)
+  const buffetClosingSoon = 19 * 60;        // 7:00 pm (30 min antes de cerrar buffet)
+  const buffetEnd = 19 * 60 + 30;           // 7:30 pm
+  const serviceEnd = 20 * 60;               // 8:00 pm (30 min después del cierre de buffet)
 
   const timeFormatted = now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
 
-  if (mins < buffetStart) {
+  if (mins >= openingSoonThreshold && mins < buffetStart) {
+    return {
+      statusLabel: "⏳ Pronto a abrir (1:00 pm)",
+      statusClass: "status-upcoming",
+      closingSoon: false,
+      note: `Reloj local: ${timeFormatted} · Abrimos en menos de 30 min (Buffet 1:00 pm a 7:30 pm · Servicio 1:00 pm a 8:00 pm).`
+    };
+  }
+  if (mins < openingSoonThreshold) {
     return {
       statusLabel: "⏳ Abre hoy a la 1:00 pm",
       statusClass: "status-upcoming",
       closingSoon: false,
-      note: `Reloj local: ${timeFormatted} · El buffet abre de 1:00 pm a 7:30 pm y el servicio continúa hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · Buffet de 1:00 pm a 7:30 pm · Servicio de 1:00 pm a 8:00 pm.`
     };
   }
-  if (mins >= buffetStart && mins < closingSoonThreshold) {
+  if (mins >= buffetStart && mins < buffetClosingSoon) {
     return {
       statusLabel: "🟢 Buffet abierto ahora",
       statusClass: "status-open",
@@ -2464,20 +1937,20 @@ function getLocalClockStatus(now) {
       note: `Reloj local: ${timeFormatted} · Buffet de 1:00 pm a 7:30 pm · Servicio hasta las 8:00 pm.`
     };
   }
-  if (mins >= closingSoonThreshold && mins < buffetEnd) {
+  if (mins >= buffetClosingSoon && mins < buffetEnd) {
     return {
-      statusLabel: "⚠️ Cierra pronto (Buffet hasta las 7:00 pm)",
+      statusLabel: "⚠️ Pronto a cerrar (Buffet hasta 7:30 pm)",
       statusClass: "status-closing-soon",
       closingSoon: true,
-      note: `Reloj local: ${timeFormatted} · Quedan pocos minutos de buffet (cierra a las 7:30 pm); servicio hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · Últimos 30 min de buffet (cierra 7:30 pm); servicio hasta las 8:00 pm.`
     };
   }
   if (mins >= buffetEnd && mins < serviceEnd) {
     return {
-      statusLabel: "⚠️ Cierra pronto (Servicio hasta las 8:00 pm)",
+      statusLabel: "⚠️ Pronto a cerrar (Servicio hasta 8:00 pm)",
       statusClass: "status-closing-soon",
       closingSoon: true,
-      note: `Reloj local: ${timeFormatted} · El horario de buffet concluyó a las 7:30 pm; servicio disponible hasta las 8:00 pm.`
+      note: `Reloj local: ${timeFormatted} · El buffet cerró a las 7:30 pm; servicio a la carta/pedidos hasta las 8:00 pm.`
     };
   }
   return {
@@ -2515,7 +1988,7 @@ function renderBuffetLiveSchedule() {
   }).join("");
 
   const closingAlertHTML = clock.closingSoon
-    ? `<div class="closing-soon-alert">⏰ <strong>Cierra pronto:</strong> revisa el reloj local (${now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}) — Buffet 1:00 pm a 7:00 pm · Servicio hasta las 8:00 pm.</div>`
+    ? `<div class="closing-soon-alert">⏰ <strong>Cierra pronto:</strong> revisa el reloj local (${now.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" })}) — Buffet 1:00 pm a 7:30 pm · Servicio hasta las 8:00 pm.</div>`
     : "";
 
   host.innerHTML = `
@@ -2548,18 +2021,22 @@ function renderBuffetLiveSchedule() {
 
 function updateSubtleServiceNotices(now, clock) {
   const mins = now.getHours() * 60 + now.getMinutes();
+  const openingSoon = 12 * 60 + 30; // 12:30 pm (30 min antes de abrir)
   const serviceOpen = 13 * 60;      // 1:00 pm
-  const closingSoon = 19 * 60 + 15; // 7:15 pm (45 min antes de las 8:00 pm)
+  const closingSoon = 19 * 60 + 30; // 7:30 pm (30 min antes de cerrar servicio)
   const serviceClose = 20 * 60;     // 8:00 pm
 
   let noticeText = "";
   let noticeClass = "";
 
-  if (mins < serviceOpen) {
-    noticeText = `🕒 <strong>Fuera de horario de servicio:</strong> Abrimos a la 1:00 pm (servicio hasta las 8:00 pm). Puedes ir armando tu pedido y enviarlo al abrir.`;
+  if (mins >= openingSoon && mins < serviceOpen) {
+    noticeText = `⏳ <strong>Pronto a abrir (1:00 pm):</strong> Abrimos en menos de 30 min. Puedes ir armando tu pedido y enviarlo en cuanto abramos.`;
+    noticeClass = "notice-upcoming";
+  } else if (mins < openingSoon) {
+    noticeText = `🕒 <strong>Fuera de horario de servicio:</strong> Abrimos de 1:00 pm a 8:00 pm (Buffet hasta 7:30 pm). Puedes ir armando tu pedido.`;
     noticeClass = "notice-upcoming";
   } else if (mins >= closingSoon && mins < serviceClose) {
-    noticeText = `⏰ <strong>Cerca del cierre (8:00 pm):</strong> Te sugerimos confirmar tu pedido por WhatsApp a la brevedad para alcanzar recepción de cocina.`;
+    noticeText = `⏰ <strong>Pronto a cerrar (8:00 pm):</strong> Quedan 30 min o menos de servicio. Te sugerimos confirmar tu pedido por WhatsApp a la brevedad.`;
     noticeClass = "notice-closing";
   } else if (mins >= serviceClose) {
     noticeText = `🌙 <strong>Servicio cerrado por hoy:</strong> Nuestro horario es de 1:00 pm a 8:00 pm. Puedes explorar el menú o preparar tu pedido para mañana.`;
@@ -2703,10 +2180,6 @@ document.addEventListener("DOMContentLoaded", () => {
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
   renderCart();
-  if (activePickupOrder) {
-    ensurePickupCountdownLoop();
-    renderActivePickupTracker();
-  }
 });
 
 if ("serviceWorker" in navigator) {
@@ -2753,4 +2226,54 @@ function addDemoSampleToCart() {
     true
   );
   toggleCart(true);
+}
+
+// ==========================================
+// NOTIFICACIÓN Y VIBRACIÓN (ORDEN LISTA)
+// ==========================================
+function requestOrderReadyNotification() {
+  const btn = document.getElementById("btnEnableNotify");
+  if (navigator.vibrate) {
+    try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+  }
+
+  if (!("Notification" in window)) {
+    if (btn) {
+      btn.textContent = "Vibración activa";
+      btn.classList.add("enabled");
+    }
+    alert("Tu navegador no soporta notificaciones push, pero la vibración está lista. Te avisaremos por WhatsApp cuando tu orden esté lista.");
+    return;
+  }
+
+  if (Notification.permission === "granted") {
+    showReadyNotificationTest();
+    if (btn) {
+      btn.textContent = "✓ Activa";
+      btn.classList.add("enabled");
+    }
+    return;
+  }
+
+  Notification.requestPermission().then(permission => {
+    if (permission === "granted") {
+      showReadyNotificationTest();
+      if (btn) {
+        btn.textContent = "✓ Activa";
+        btn.classList.add("enabled");
+      }
+    } else {
+      if (btn) btn.textContent = "Denegada";
+    }
+  });
+}
+
+function showReadyNotificationTest() {
+  try {
+    new Notification("Groshi Express — Aviso activado", {
+      body: "Así vibrará y te avisará tu celular cuando tu orden esté lista para recoger.",
+      icon: "icon-192.png",
+      vibrate: [200, 100, 200]
+    });
+  } catch (_) {}
 }

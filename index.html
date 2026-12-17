@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#c81e32" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Groshi Express" />
+  <meta name="apple-mobile-web-app-title" content="Groshi Sushi" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,7 +21,7 @@
     <div class="header-inner">
       <div class="brand" onclick="switchSection('home')">
         <div class="logo-circle">
-          <span> </span>
+          <span>🍣</span>
         </div>
         <div class="brand-text">
           <h1>GROSHI EXPRESS</h1>
@@ -39,14 +39,11 @@
   </header>
 
   <main class="container">
-    <!-- TARJETA BEEPER / SEGUIMIENTO ACTIVO PARA RECOGER EN SUCURSAL -->
-    <section id="activePickupTracker" class="beeper-tracker-card" style="display:none;" aria-live="polite"></section>
-
     <!-- VISTA INICIO -->
     <section id="view-home" class="view active">
       <div class="hero-card">
-        <span class="badge"></span>
-        <h2>BIENVENIDO GROSHI FAN</h2>
+        <span class="badge">Promoción #20AniversarioGroshi</span>
+        <h2>BIENVENIDO A GROSHI EXPRESS</h2>
         <p class="subtitle">Disfruta de nuestro Buffet de Sushi y cocina caliente, o pide tus rollos y charolas favoritos a domicilio.</p>
         <div class="home-actions">
           <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
@@ -59,7 +56,7 @@
       <div class="info-grid">
         <div class="info-box">
           <h3>🕒 Horario Buffet</h3>
-          <p>Lunes a Domingo · Buffet 1:00 pm a 7:30 pm (Servicio hasta 8:00 pm)</p>
+          <p>Lunes a domingo · Buffet 1:00 pm a 7:30 pm (Servicio 1:00 pm a 8:00 pm)</p>
         </div>
         <div class="info-box">
           <h3>📍 Ubicación</h3>
@@ -67,8 +64,8 @@
           <a href="https://goo.gl/maps/kihiJ32TNrG2" target="_blank" class="text-link">Ver en Google Maps →</a>
         </div>
         <div class="info-box">
-          <h3>📞 Reservacione</h3>
-          <p>Tel: 442 673 423</p>
+          <h3>📞 Pedidos y Reservaciones</h3>
+          <p>Tel: 442 673 4230</p>
           <a href="https://wa.me/5214425833586" target="_blank" class="text-link">Enviar WhatsApp →</a>
         </div>
       </div>
@@ -79,7 +76,7 @@
       <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header">
         <h2>BUFFET DE SUSHI</h2>
-        <p class="section-sub">Consulta las variedades de rollos disponibles en buffet · Buffet 1:00 pm a 7:30 pm · Servicio hasta las 8:00 pm</p>
+        <p class="section-sub">Consulta las variedades de rollos disponibles en buffet · Buffet 1:00 pm a 7:30 pm · Servicio 1:00 pm a 8:00 pm</p>
       </div>
 
       <div class="buffet-live-schedule-card" id="buffetLiveScheduleCard"></div>
@@ -132,7 +129,7 @@
       </div>
 
       <div class="notice-card">
-        <p><strong>🎉 #20AniversarioGroshi:</strong> 2027 (no aplica con otras promociones).</p>
+        <p><strong>🎉 #20AniversarioGroshi:</strong> Válido abril 2026 (no aplica con otras promociones).</p>
         <p><strong>⚠️ Nota importante:</strong> Para conservar precio y calidad, ordena únicamente lo que vas a consumir; si se deja producto, se cobra extra. Los productos marcados como "ahumado" (salmón o atún) no están totalmente cocidos y su consumo es bajo responsabilidad del cliente.</p>
       </div>
 
@@ -157,21 +154,6 @@
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
       <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
-      <div class="menu-search-bar-wrap">
-        <div class="menu-search-input-box">
-          <span class="menu-search-icon" aria-hidden="true">🔍</span>
-          <input
-            type="search"
-            id="menuSearchInput"
-            class="menu-search-input"
-            placeholder="Buscar platillo o ingrediente (ej. camarón, salmón, yakimeshi, charola...)"
-            oninput="filterMenuItems(this.value)"
-            autocomplete="off"
-          />
-          <button type="button" id="btnClearMenuSearch" class="btn-clear-search" style="display:none;" onclick="clearMenuSearch()" aria-label="Limpiar búsqueda">✕</button>
-        </div>
-        <div id="menuSearchStatus" class="menu-search-status" style="display:none;"></div>
-      </div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>
 
@@ -190,7 +172,7 @@
       <!-- BANNER 2x170 CON SELECTORES VISIBLES DIRECTAMENTE -->
       <div class="promo-banner-card promo-featured-box">
         <div class="promo-title">ROLLOS <span class="highlight">2×$170</span></div>
-        <div class="promo-pill">Lleva 2 Rollos por $170.00</div>
+        <div class="promo-pill">Lleva 2 rollos por $170.00</div>
         <p class="promo-helper">👇 <strong>Elige aquí tus 2 rollos</strong> para armar tu promoción:</p>
 
         <div class="promo-inline-builder">
@@ -294,7 +276,6 @@
       <button class="close-cart" onclick="toggleCart(false)">✕</button>
     </div>
 
-    <div id="drawerPickupTrackerSlot" class="drawer-beeper-slot" style="display:none;"></div>
     <div class="cart-items" id="cartItemsContainer">
       <p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>
     </div>
@@ -303,6 +284,15 @@
       <div class="order-options">
         <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
           ⏱️ Tiempo estimado: 15–25 min en sucursal
+        </div>
+        <div id="readyNotifyBox" class="ready-notify-box">
+          <div class="ready-notify-info">
+            <span class="ready-notify-title">🔔 Aviso de orden lista (vibración)</span>
+            <span class="ready-notify-sub">Te avisamos por WhatsApp y puedes activar alerta de prueba en tu cel.</span>
+          </div>
+          <button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
+            Activar
+          </button>
         </div>
 
         <label for="deliveryType">Tipo de entrega:</label>
@@ -342,8 +332,7 @@
         </div>
 
         <div id="cashChangeBox">
-          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" oninput="updateCashChangePreview()" />
-          <div id="cashChangePreview" class="cash-change-preview" style="display:none;"></div>
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
         </div>
 
         <div id="alaCartaNoteBox" style="display:none;">
@@ -382,9 +371,6 @@
         <div class="cart-primary-actions">
           <button class="btn-whatsapp" onclick="sendOrderWhatsApp()">
             Enviar pedido por WhatsApp
-          </button>
-          <button type="button" class="btn-copy-order" id="btnCopyOrderSummary" onclick="copyOrderSummary()">
-            📋 Copiar resumen del pedido
           </button>
         </div>
         <div class="clear-cart-wrap" id="clearCartWrap">
