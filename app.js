@@ -934,6 +934,7 @@ function saveCart() {
   toggleCashChangeField();
   syncAlaCartaNoteVisibility();
   renderCart();
+  restoreOrderTrackerIfActive();
   updateEstimatedTimeUI();
 }
 
@@ -1234,7 +1235,12 @@ function extractCompactDetail(item) {
     if (beforeIncluye) parts.push(beforeIncluye);
   }
 
-  // 2. Charolas with chosen rolls (Charola Especial 6 rollos, Charola 1-A, 2-A, 3-A, 4-A, 5-A, etc.)
+  // 2. Charola Fiestera (5 fixed rolls separated, just like Charola Especial)
+  if (item.name === "Charola Fiestera") {
+    parts.push("Rollos: California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll");
+  }
+
+  // 2b. Charolas with chosen rolls (Charola Especial 6 rollos, Charola 1-A, 2-A, 3-A, 4-A, 5-A, etc.)
   const rollosElegidosMatch = item.detail.match(/Rollos elegidos:\s*([^·]+)/i);
   if (rollosElegidosMatch && rollosElegidosMatch[1].trim()) {
     parts.push(`Rollos: ${rollosElegidosMatch[1].trim()}`);
@@ -1331,7 +1337,10 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const promoItems = cart.filter(i => i.source === "promo");
   const extraItems = cart.filter(i => i.source === "extra");
 
+  const folio = currentOrderFolio || generateUniqueFolio(name);
+  currentOrderFolio = folio;
   let message = `🍣 *GROSHI POS* · ${timeStamp}\n`;
+  message += `🧾 *Folio:* ${folio}\n`;
   if (name) message += `👤 ${name}\n`;
 
   if (isDelivery) {
@@ -1407,11 +1416,21 @@ function fallbackCopyText(text) {
 }
 
 function sendOrderWhatsApp() {
+  const nameInput = document.getElementById("customerName");
+  const name = nameInput ? nameInput.value.trim() : "";
+  currentOrderFolio = generateUniqueFolio(name);
   const message = buildFormattedOrderMessage(true);
   if (!message) return;
+
+  const etaInfo = getEstimatedTimeInfo();
+  const isDelivery = document.getElementById("deliveryType").value === "Servicio a domicilio";
+  const durationMins = isDelivery ? 30 : (hasSpecialtyItemsInCart() ? 25 : 20);
+  startOrderTracker(currentOrderFolio, durationMins, etaInfo.msgLine);
+
   const phone = "5214425833586";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
+  currentOrderFolio = null;
 }
 
 // ==========================================
@@ -1866,7 +1885,7 @@ function openExtrasUpsellFromToast() {
 
 // ==========================================
 // HORARIO Y DÍA EN VIVO SEGÚN RELOJ LOCAL (LUN–DOM)
-// Buffet: 1:00 pm (13:00) a 7:00 pm (19:00)
+// Buffet: 1:00 pm (13:00) a 7:30 pm (19:30)
 // Servicio: hasta las 8:00 pm (20:00)
 // ==========================================
 const DAY_NAMES_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -2275,5 +2294,118 @@ function showReadyNotificationTest() {
       icon: "icon-192.png",
       vibrate: [200, 100, 200]
     });
+  } catch (_) {}
+}
+
+// ==========================================
+// V26: FOLIO ÚNICO (NOMBRE + 4 DÍGITOS) Y BARRA DE PROGRESO + CRONÓMETRO
+// ==========================================
+let currentOrderFolio = null;
+let orderTrackerInterval = null;
+
+function generateUniqueFolio(customerName) {
+  const cleanName = (customerName || "Cliente")
+    .trim()
+    .split(/\s+/)[0]
+    .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]/g, "")
+    .slice(0, 12) || "Cliente";
+
+  let used = [];
+  try {
+    used = JSON.parse(localStorage.getItem("groshi_used_folios") || "[]");
+  } catch (_) {
+    used = [];
+  }
+
+  let digits = "";
+  let tries = 0;
+  do {
+    digits = String(Math.floor(1000 + Math.random() * 9000));
+    tries++;
+  } while (used.includes(digits) && tries < 200);
+
+  used.push(digits);
+  if (used.length > 500) used = used.slice(-500);
+  try {
+    localStorage.setItem("groshi_used_folios", JSON.stringify(used));
+  } catch (_) {}
+
+  return `${cleanName}-${digits}`;
+}
+
+function startOrderTracker(folio, durationMinutes, etaLabel) {
+  const trackerData = {
+    folio,
+    startedAt: Date.now(),
+    durationMinutes: durationMinutes || 20,
+    etaLabel: etaLabel || "15–25 min aprox."
+  };
+  try {
+    localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
+  } catch (_) {}
+  renderOrderTracker(trackerData);
+}
+
+function dismissOrderTracker() {
+  const card = document.getElementById("orderTrackerCard");
+  if (card) card.style.display = "none";
+  if (orderTrackerInterval) {
+    clearInterval(orderTrackerInterval);
+    orderTrackerInterval = null;
+  }
+  try {
+    localStorage.removeItem("groshi_active_order");
+  } catch (_) {}
+}
+
+function renderOrderTracker(trackerData) {
+  const card = document.getElementById("orderTrackerCard");
+  if (!card || !trackerData) return;
+
+  card.style.display = "block";
+  const folioEl = document.getElementById("trackerFolioTitle");
+  const etaEl = document.getElementById("trackerEtaText");
+  if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
+  if (etaEl) etaEl.textContent = `Tiempo estimado: ${trackerData.etaLabel}`;
+
+  const updateTick = () => {
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - trackerData.startedAt) / 1000));
+    const totalSec = trackerData.durationMinutes * 60;
+    const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+    const secs = String(elapsedSec % 60).padStart(2, "0");
+
+    const timerEl = document.getElementById("trackerTimerDisplay");
+    if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+
+    const pct = Math.min(100, Math.max(8, Math.round((elapsedSec / totalSec) * 100)));
+    const barEl = document.getElementById("trackerProgressBar");
+    if (barEl) barEl.style.width = `${pct}%`;
+
+    const s1 = document.getElementById("tStep1");
+    const s2 = document.getElementById("tStep2");
+    const s3 = document.getElementById("tStep3");
+    const s4 = document.getElementById("tStep4");
+    if (s1 && s2 && s3 && s4) {
+      s1.classList.toggle("active", pct >= 0);
+      s2.classList.toggle("active", pct >= 20);
+      s3.classList.toggle("active", pct >= 70);
+      s4.classList.toggle("active", pct >= 100);
+    }
+  };
+
+  updateTick();
+  if (orderTrackerInterval) clearInterval(orderTrackerInterval);
+  orderTrackerInterval = setInterval(updateTick, 1000);
+}
+
+function restoreOrderTrackerIfActive() {
+  try {
+    const saved = localStorage.getItem("groshi_active_order");
+    if (saved) {
+      const data = JSON.parse(saved);
+      if (data && data.folio && data.startedAt) {
+        renderOrderTracker(data);
+      }
+    }
   } catch (_) {}
 }

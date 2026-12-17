@@ -2538,3 +2538,125 @@ h1, h2, h3, .promo-title, .accordion-header {
   color: #fff;
   border-color: #8ce09b;
 }
+
+/* ==========================================
+   V26: BARRA DE PROCESO, CRONÓMETRO Y FOLIO
+   ========================================== */
+.order-tracker-card {
+  background: linear-gradient(145deg, #271316 0%, #190d0e 100%);
+  border: 1px solid rgba(140, 224, 155, 0.55);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.tracker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tracker-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--green-fresh);
+  background: rgba(140, 224, 155, 0.14);
+  border: 1px solid rgba(140, 224, 155, 0.4);
+  padding: 2px 9px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+}
+
+.tracker-header h3 {
+  font-size: 1.2rem;
+  color: #fff;
+  margin: 0;
+}
+
+.tracker-timer-box {
+  background: #150b0c;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 6px 12px;
+  text-align: center;
+  min-width: 82px;
+}
+
+.tracker-timer-label {
+  display: block;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.tracker-timer-box strong {
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.25rem;
+  color: var(--gold-soft);
+  letter-spacing: 1px;
+}
+
+.tracker-progress-wrap {
+  width: 100%;
+  height: 10px;
+  background: #150b0c;
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 10px;
+}
+
+.tracker-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-red) 0%, var(--gold-soft) 60%, var(--green-fresh) 100%);
+  border-radius: 99px;
+  transition: width 0.6s ease;
+}
+
+.tracker-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.t-step {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  padding: 4px 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.t-step.active {
+  color: #150b0c;
+  background: var(--green-fresh);
+  font-weight: 800;
+}
+
+.tracker-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.btn-tracker-dismiss {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.btn-tracker-dismiss:hover {
+  color: #fff;
+  border-color: var(--accent-red);
+}

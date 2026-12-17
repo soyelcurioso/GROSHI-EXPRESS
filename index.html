@@ -39,6 +39,35 @@
   </header>
 
   <main class="container">
+    <!-- BARRA DE PROCESO DE PREPARACIÓN, CRONÓMETRO Y FOLIO (SE ACTIVA AL ENVIAR PEDIDO) -->
+    <div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
+      <div class="tracker-header">
+        <div>
+          <span class="tracker-badge">🟢 Pedido en proceso</span>
+          <h3 id="trackerFolioTitle">Folio: —</h3>
+        </div>
+        <div class="tracker-timer-box">
+          <span class="tracker-timer-label">⏱️ Tiempo</span>
+          <strong id="trackerTimerDisplay">00:00</strong>
+        </div>
+      </div>
+
+      <div class="tracker-progress-wrap">
+        <div class="tracker-progress-bar" id="trackerProgressBar" style="width: 10%;"></div>
+      </div>
+
+      <div class="tracker-steps">
+        <span class="t-step active" id="tStep1">1. Recibido</span>
+        <span class="t-step" id="tStep2">2. En cocina</span>
+        <span class="t-step" id="tStep3">3. Empacando</span>
+        <span class="t-step" id="tStep4">4. Listo</span>
+      </div>
+
+      <div class="tracker-footer">
+        <span id="trackerEtaText">Tiempo estimado: 15–25 min</span>
+        <button type="button" class="btn-tracker-dismiss" onclick="dismissOrderTracker()">Ocultar</button>
+      </div>
+    </div>
     <!-- VISTA INICIO -->
     <section id="view-home" class="view active">
       <div class="hero-card">
