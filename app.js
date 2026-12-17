@@ -1051,30 +1051,29 @@ function getEstimatedTimeInfo() {
   const deliveryEl = document.getElementById("deliveryType");
   const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
   const hasSpec = hasSpecialtyItemsInCart();
-  const countdownMins = getOrderCountdownMinutes();
 
   if (isDelivery) {
     return {
-      shortLabel: "⏱️ Entrega estimada: 20–40 min (cuenta regresiva: 30 min)",
-      msgLine: "20–40 min aprox. · Regresiva 30 min"
+      shortLabel: "⏱️ Entrega estimada: 20–40 min (desde sucursal)",
+      msgLine: "20–40 min aprox. (desde sucursal)"
     };
   }
   if (pickupTimingMode === "scheduled") {
     const tVal = document.getElementById("pickupSpecificTime")?.value || "";
     return {
-      shortLabel: tVal ? `⏱️ Recoger a las ${tVal} · Regresiva: ${countdownMins} min` : `⏱️ Hora específica · Regresiva: ${countdownMins} min`,
+      shortLabel: tVal ? `⏱️ Recoger a las ${tVal} (preparación al momento)` : "⏱️ Recoger a hora específica (preparación al momento)",
       msgLine: tVal ? `Recoger a las ${tVal}` : "Hora específica (por confirmar)"
     };
   }
   if (hasSpec) {
     return {
-      shortLabel: "⏱️ Sucursal con especialidades: cuenta regresiva de 25 min",
-      msgLine: "25 min · Especialidades al momento"
+      shortLabel: "⏱️ Prep. estimada: 20–30 min (especialidades al momento)",
+      msgLine: "20–30 min aprox. (especialidades al momento)"
     };
   }
   return {
-    shortLabel: "⏱️ Sucursal: cuenta regresiva de 20 min",
-    msgLine: "20 min · Al momento"
+    shortLabel: "⏱️ Prep. estimada: 15–25 min (al momento)",
+    msgLine: "15–25 min aprox. (al momento)"
   };
 }
 
@@ -1329,9 +1328,12 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
       showOrderValidationError("Escribe tu dirección completa (calle, número, colonia) para el envío.", addressInput);
       return null;
     }
-    if (!isDelivery && pickupTimingMode === "scheduled" && !specTime) {
-      showOrderValidationError("Selecciona la hora específica en que pasarás a recoger tu pedido.", specTimeInput);
-      return null;
+    if (!isDelivery && pickupTimingMode === "scheduled") {
+      const schedCheck = evaluateScheduledPickupTime(specTime);
+      if (!schedCheck.valid) {
+        showOrderValidationError(schedCheck.error, specTimeInput);
+        return null;
+      }
     }
   }
 
@@ -1352,12 +1354,20 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   if (name) message += `👤 ${name}\n`;
 
   if (isDelivery) {
-    message += `🛵 Domicilio (${etaInfo.msgLine})\n`;
+    const estDeliveryDate = new Date(Date.now() + 30 * 60 * 1000);
+    const estDeliveryClock = estDeliveryDate.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+    message += `🛵 Domicilio (${etaInfo.msgLine} · Est. ${estDeliveryClock})\n`;
     if (address) message += `📍 ${address}${reference ? ` · Ref: ${reference}` : ""}\n`;
   } else {
-    const timingText = pickupTimingMode === "scheduled"
-      ? (specTime ? `Hora: ${specTime}` : "Hora específica")
-      : "⚡ Lo más pronto posible";
+    let timingText = "⚡ Lo más pronto posible";
+    if (pickupTimingMode === "scheduled") {
+      timingText = specTime ? `Hora: ${specTime}` : "Hora específica";
+    } else {
+      const prepMins = hasSpecialtyItemsInCart() ? 25 : 20;
+      const estPickupDate = new Date(Date.now() + prepMins * 60 * 1000);
+      const estPickupClock = estPickupDate.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      timingText = `⚡ Lo más pronto posible (Est. ${estPickupClock})`;
+    }
     message += `🏪 Recoger · ${timingText}\n`;
   }
 
@@ -1423,13 +1433,40 @@ function fallbackCopyText(text) {
   document.body.removeChild(ta);
 }
 
-function getOrderCountdownMinutes() {
-  const deliveryEl = document.getElementById("deliveryType");
-  const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
-  if (isDelivery) {
-    return 30; // Dentro del rango estimado de 20–40 min
+function evaluateScheduledPickupTime(timeStr) {
+  if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr.trim())) {
+    return { valid: false, error: "Selecciona una hora válida para recoger tu pedido." };
   }
-  return hasSpecialtyItemsInCart() ? 25 : 20; // Sucursal: 20 min, o 25 min con especialidades
+  const [hh, mm] = timeStr.trim().split(":").map(Number);
+  if (Number.isNaN(hh) || Number.isNaN(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) {
+    return { valid: false, error: "Selecciona una hora válida para recoger tu pedido." };
+  }
+
+  const totalMins = hh * 60 + mm;
+  const serviceStartMins = 13 * 60; // 1:00 pm
+  const serviceEndMins = 20 * 60;   // 8:00 pm
+  if (totalMins < serviceStartMins || totalMins > serviceEndMins) {
+    return {
+      valid: false,
+      error: "La hora de recolección debe estar dentro del horario de servicio (1:00 pm a 8:00 pm)."
+    };
+  }
+
+  const now = new Date();
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh, mm, 0, 0);
+  if (target.getTime() <= now.getTime()) {
+    return {
+      valid: false,
+      error: `La hora ${timeStr.trim()} ya pasó hoy. Elige una hora posterior a la hora actual.`
+    };
+  }
+
+  return { valid: true, targetMs: target.getTime() };
+}
+
+function computeScheduledTargetTimestamp(timeStr) {
+  const res = evaluateScheduledPickupTime(timeStr);
+  return res.valid ? res.targetMs : null;
 }
 
 function sendOrderWhatsApp() {
@@ -1440,12 +1477,27 @@ function sendOrderWhatsApp() {
   if (!message) return;
 
   const isDelivery = document.getElementById("deliveryType").value === "Servicio a domicilio";
-  const durationMins = getOrderCountdownMinutes();
-  const modeLabel = isDelivery
-    ? `Servicio a domicilio (${durationMins} min · rango 20–40 min)`
-    : `Pasar a sucursal (${durationMins} min${hasSpecialtyItemsInCart() ? " · incluye especialidades" : ""})`;
+  const specTime = !isDelivery && pickupTimingMode === "scheduled"
+    ? (document.getElementById("pickupSpecificTime")?.value || "").trim()
+    : "";
 
-  startOrderTracker(currentOrderFolio, durationMins, modeLabel, isDelivery);
+  let durationMins = isDelivery ? 30 : (hasSpecialtyItemsInCart() ? 25 : 20);
+  let customEndsAtMs = null;
+  let modeLabel = isDelivery
+    ? `A domicilio (${durationMins} min)`
+    : `Pasar a sucursal (${durationMins} min)`;
+
+  if (!isDelivery && pickupTimingMode === "scheduled" && specTime) {
+    const targetMs = computeScheduledTargetTimestamp(specTime);
+    if (targetMs) {
+      const diffMs = Math.max(0, targetMs - Date.now());
+      durationMins = Math.max(1, Math.ceil(diffMs / 60000));
+      customEndsAtMs = targetMs;
+      modeLabel = `Recoger a las ${specTime} (${durationMins} min)`;
+    }
+  }
+
+  startOrderTracker(currentOrderFolio, durationMins, modeLabel, isDelivery, customEndsAtMs);
 
   const phone = "5214425833586";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -2316,7 +2368,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V29: CUENTA REGRESIVA REAL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V32: HORA ESTIMADA EN POS Y AVISO DE CIERRE EN TRACKER (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
@@ -2365,15 +2417,21 @@ function triggerOrderReadyAlert(folio, isDelivery) {
   }
 }
 
-function startOrderTracker(folio, durationMinutes, etaLabel, isDelivery = false) {
-  const minsNum = Number(durationMinutes) || 20;
+function startOrderTracker(folio, durationMinutes, etaLabel, isDelivery = false, customEndsAtMs = null) {
+  const minsNum = Math.max(1, Number(durationMinutes) || 20);
   const nowMs = Date.now();
+  const endsAtMs = (typeof customEndsAtMs === "number" && customEndsAtMs > 0)
+    ? customEndsAtMs
+    : (nowMs + minsNum * 60 * 1000);
+  const computedMins = (typeof customEndsAtMs === "number" && customEndsAtMs > 0)
+    ? Math.max(1, Math.ceil((endsAtMs - nowMs) / 60000))
+    : minsNum;
   const trackerData = {
     folio,
     startedAt: nowMs,
-    endsAt: nowMs + minsNum * 60 * 1000,
-    durationMinutes: minsNum,
-    etaLabel: etaLabel || `${minsNum} min`,
+    endsAt: endsAtMs,
+    durationMinutes: computedMins,
+    etaLabel: etaLabel || `${computedMins} min`,
     isDelivery: Boolean(isDelivery),
     readyAlertSent: false
   };
@@ -2408,14 +2466,30 @@ function renderOrderTracker(trackerData) {
   const readyBoxEl = document.getElementById("trackerReadyAlertBox");
   const hideCountEl = document.getElementById("trackerAutoHideCountdown");
 
-  const durationMins = Number(trackerData.durationMinutes) || 20;
-  const totalMs = durationMins * 60 * 1000;
   const startedAt = Number(trackerData.startedAt) || Date.now();
-  const endsAt = Number(trackerData.endsAt) || (startedAt + totalMs);
+  const endsAt = Number(trackerData.endsAt) || (startedAt + (Number(trackerData.durationMinutes) || 20) * 60 * 1000);
+  const liveRemainingMins = Math.max(1, Math.ceil((endsAt - Date.now()) / 60000));
+  const durationMins = endsAt > Date.now() ? liveRemainingMins : (Number(trackerData.durationMinutes) || 20);
+  const totalMs = Math.max(60 * 1000, endsAt - startedAt);
   const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de terminar la cuenta regresiva
 
   if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
-  if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel} · Cuenta regresiva desde ${durationMins} min`;
+  if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel} · Restantes aprox.: ${durationMins} min`;
+
+  const closingBoxEl = document.getElementById("trackerClosingNoticeBox");
+  if (closingBoxEl) {
+    const endDt = new Date(endsAt);
+    const endMinsOfDay = endDt.getHours() * 60 + endDt.getMinutes();
+    const buffetEndMins = 19 * 60 + 30; // 7:30 pm
+    const serviceEndMins = 20 * 60;   // 8:00 pm
+    if (endMinsOfDay >= buffetEndMins - 30 && endMinsOfDay <= serviceEndMins + 15) {
+      const endClock = endDt.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      closingBoxEl.innerHTML = `⏰ <strong>Aviso de horario:</strong> Tu hora objetivo (${endClock}) está cerca del cierre (Buffet 7:30 pm · Servicio 8:00 pm).`;
+      closingBoxEl.style.display = "block";
+    } else {
+      closingBoxEl.style.display = "none";
+    }
+  }
 
   const updateTick = () => {
     const nowMs = Date.now();

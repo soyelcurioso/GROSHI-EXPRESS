@@ -2699,3 +2699,14 @@ h1, h2, h3, .promo-title, .accordion-header {
   font-size: 0.84rem;
   margin-bottom: 10px;
 }
+
+.tracker-closing-notice {
+  background: rgba(243, 178, 103, 0.14);
+  border: 1px solid rgba(243, 178, 103, 0.55);
+  color: #ffe2bd;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  margin-bottom: 10px;
+  line-height: 1.35;
+}
