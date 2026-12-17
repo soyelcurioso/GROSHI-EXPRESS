@@ -1051,29 +1051,30 @@ function getEstimatedTimeInfo() {
   const deliveryEl = document.getElementById("deliveryType");
   const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
   const hasSpec = hasSpecialtyItemsInCart();
+  const countdownMins = getOrderCountdownMinutes();
 
   if (isDelivery) {
     return {
-      shortLabel: "⏱️ Entrega estimada: 20–40 min (desde sucursal)",
-      msgLine: "20–40 min aprox. (desde sucursal)"
+      shortLabel: "⏱️ Entrega estimada: 20–40 min (cuenta regresiva: 30 min)",
+      msgLine: "20–40 min aprox. · Regresiva 30 min"
     };
   }
   if (pickupTimingMode === "scheduled") {
     const tVal = document.getElementById("pickupSpecificTime")?.value || "";
     return {
-      shortLabel: tVal ? `⏱️ Recoger a las ${tVal} (preparación al momento)` : "⏱️ Recoger a hora específica (preparación al momento)",
+      shortLabel: tVal ? `⏱️ Recoger a las ${tVal} · Regresiva: ${countdownMins} min` : `⏱️ Hora específica · Regresiva: ${countdownMins} min`,
       msgLine: tVal ? `Recoger a las ${tVal}` : "Hora específica (por confirmar)"
     };
   }
   if (hasSpec) {
     return {
-      shortLabel: "⏱️ Prep. estimada: 20–30 min (especialidades al momento)",
-      msgLine: "20–30 min aprox. (especialidades al momento)"
+      shortLabel: "⏱️ Sucursal con especialidades: cuenta regresiva de 25 min",
+      msgLine: "25 min · Especialidades al momento"
     };
   }
   return {
-    shortLabel: "⏱️ Prep. estimada: 15–25 min (al momento)",
-    msgLine: "15–25 min aprox. (al momento)"
+    shortLabel: "⏱️ Sucursal: cuenta regresiva de 20 min",
+    msgLine: "20 min · Al momento"
   };
 }
 
@@ -1422,6 +1423,15 @@ function fallbackCopyText(text) {
   document.body.removeChild(ta);
 }
 
+function getOrderCountdownMinutes() {
+  const deliveryEl = document.getElementById("deliveryType");
+  const isDelivery = deliveryEl && deliveryEl.value === "Servicio a domicilio";
+  if (isDelivery) {
+    return 30; // Dentro del rango estimado de 20–40 min
+  }
+  return hasSpecialtyItemsInCart() ? 25 : 20; // Sucursal: 20 min, o 25 min con especialidades
+}
+
 function sendOrderWhatsApp() {
   const nameInput = document.getElementById("customerName");
   const name = nameInput ? nameInput.value.trim() : "";
@@ -1430,11 +1440,10 @@ function sendOrderWhatsApp() {
   if (!message) return;
 
   const isDelivery = document.getElementById("deliveryType").value === "Servicio a domicilio";
-  // Cuenta regresiva según elección: Domicilio = 30 min (20-40 min), Sucursal = 20 min (o 25 min con especialidades)
-  const durationMins = isDelivery ? 30 : (hasSpecialtyItemsInCart() ? 25 : 20);
+  const durationMins = getOrderCountdownMinutes();
   const modeLabel = isDelivery
-    ? `A domicilio (${durationMins} min)`
-    : `Pasar a sucursal (${durationMins} min)`;
+    ? `Servicio a domicilio (${durationMins} min · rango 20–40 min)`
+    : `Pasar a sucursal (${durationMins} min${hasSpecialtyItemsInCart() ? " · incluye especialidades" : ""})`;
 
   startOrderTracker(currentOrderFolio, durationMins, modeLabel, isDelivery);
 
@@ -2307,8 +2316,8 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V28: FOLIO CON NOMBRE DEL CLIENTE, CUENTA REGRESIVA POR MODALIDAD,
-// ALERTA CUANDO ESTÁ LISTO Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
+// V29: CUENTA REGRESIVA REAL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
 let orderTrackerInterval = null;
@@ -2357,11 +2366,14 @@ function triggerOrderReadyAlert(folio, isDelivery) {
 }
 
 function startOrderTracker(folio, durationMinutes, etaLabel, isDelivery = false) {
+  const minsNum = Number(durationMinutes) || 20;
+  const nowMs = Date.now();
   const trackerData = {
     folio,
-    startedAt: Date.now(),
-    durationMinutes: durationMinutes || 20,
-    etaLabel: etaLabel || "Cuenta regresiva activa",
+    startedAt: nowMs,
+    endsAt: nowMs + minsNum * 60 * 1000,
+    durationMinutes: minsNum,
+    etaLabel: etaLabel || `${minsNum} min`,
     isDelivery: Boolean(isDelivery),
     readyAlertSent: false
   };
@@ -2392,26 +2404,34 @@ function renderOrderTracker(trackerData) {
   const etaEl = document.getElementById("trackerEtaText");
   const badgeEl = document.getElementById("trackerStatusBadge");
   const timerLabelEl = document.getElementById("trackerTimerLabel");
+  const timerEl = document.getElementById("trackerTimerDisplay");
   const readyBoxEl = document.getElementById("trackerReadyAlertBox");
   const hideCountEl = document.getElementById("trackerAutoHideCountdown");
 
-  if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
-  if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel}`;
+  const durationMins = Number(trackerData.durationMinutes) || 20;
+  const totalMs = durationMins * 60 * 1000;
+  const startedAt = Number(trackerData.startedAt) || Date.now();
+  const endsAt = Number(trackerData.endsAt) || (startedAt + totalMs);
+  const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de terminar la cuenta regresiva
 
-  const totalSec = (trackerData.durationMinutes || 20) * 60;
-  const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de estar listo
+  if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
+  if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel} · Cuenta regresiva desde ${durationMins} min`;
 
   const updateTick = () => {
-    const elapsedSec = Math.max(0, Math.floor((Date.now() - trackerData.startedAt) / 1000));
-    const remainingSec = Math.max(0, totalSec - elapsedSec);
+    const nowMs = Date.now();
+    const remainingMs = endsAt - nowMs;
+    const remainingSec = Math.max(0, Math.ceil(remainingMs / 1000));
+    const elapsedSec = Math.max(0, Math.floor((nowMs - startedAt) / 1000));
+    const totalSec = Math.max(1, Math.round(totalMs / 1000));
+    const overReadySec = Math.max(0, Math.floor((nowMs - endsAt) / 1000));
 
-    // Si ya pasaron 5 minutos desde que quedó listo, ocultar automáticamente
-    if (elapsedSec >= totalSec + postReadyHideSec) {
+    // Ocultar automáticamente 5 minutos (300s) después de llegar a 00:00
+    if (remainingMs <= 0 && overReadySec >= postReadyHideSec) {
       dismissOrderTracker();
       return;
     }
 
-    const isReady = elapsedSec >= totalSec;
+    const isReady = remainingMs <= 0;
     if (isReady && !trackerData.readyAlertSent) {
       trackerData.readyAlertSent = true;
       try {
@@ -2421,13 +2441,12 @@ function renderOrderTracker(trackerData) {
     }
 
     if (isReady) {
-      const leftToHide = Math.max(0, (totalSec + postReadyHideSec) - elapsedSec);
+      const leftToHide = Math.max(0, postReadyHideSec - overReadySec);
       const hMins = String(Math.floor(leftToHide / 60)).padStart(2, "0");
       const hSecs = String(leftToHide % 60).padStart(2, "0");
       if (timerLabelEl) timerLabelEl.textContent = "🔔 Oculta en";
       if (hideCountEl) hideCountEl.textContent = `${hMins}:${hSecs}`;
-      const timerEl = document.getElementById("trackerTimerDisplay");
-      if (timerEl) timerEl.textContent = "¡LISTO!";
+      if (timerEl) timerEl.textContent = "00:00";
       if (badgeEl) {
         badgeEl.textContent = "🔔 ¡Pedido listo!";
         badgeEl.classList.add("ready-state");
@@ -2436,11 +2455,11 @@ function renderOrderTracker(trackerData) {
         readyBoxEl.style.display = "block";
       }
     } else {
-      const rMins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
-      const rSecs = String(remainingSec % 60).padStart(2, "0");
-      if (timerLabelEl) timerLabelEl.textContent = "⏳ Cuenta regresiva";
-      const timerEl = document.getElementById("trackerTimerDisplay");
-      if (timerEl) timerEl.textContent = `${rMins}:${rSecs}`;
+      // Cuenta regresiva real: baja minuto y segundo hasta 00:00
+      const remMins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const remSecs = String(remainingSec % 60).padStart(2, "0");
+      if (timerLabelEl) timerLabelEl.textContent = `⏳ Regresiva (${durationMins}m)`;
+      if (timerEl) timerEl.textContent = `${remMins}:${remSecs}`;
       if (badgeEl) {
         badgeEl.textContent = "🟢 Pedido en proceso";
         badgeEl.classList.remove("ready-state");
@@ -2450,7 +2469,9 @@ function renderOrderTracker(trackerData) {
       }
     }
 
-    const pct = Math.min(100, Math.max(8, Math.round((elapsedSec / totalSec) * 100)));
+    const pct = isReady
+      ? 100
+      : Math.min(98, Math.max(6, Math.round((elapsedSec / totalSec) * 100)));
     const barEl = document.getElementById("trackerProgressBar");
     if (barEl) barEl.style.width = `${pct}%`;
 
@@ -2459,10 +2480,10 @@ function renderOrderTracker(trackerData) {
     const s3 = document.getElementById("tStep3");
     const s4 = document.getElementById("tStep4");
     if (s1 && s2 && s3 && s4) {
-      s1.classList.toggle("active", pct >= 0);
-      s2.classList.toggle("active", pct >= 20);
+      s1.classList.toggle("active", true);
+      s2.classList.toggle("active", pct >= 25);
       s3.classList.toggle("active", pct >= 70);
-      s4.classList.toggle("active", pct >= 100 || isReady);
+      s4.classList.toggle("active", isReady);
     }
   };
 
@@ -2476,14 +2497,16 @@ function restoreOrderTrackerIfActive() {
     const saved = localStorage.getItem("groshi_active_order");
     if (saved) {
       const data = JSON.parse(saved);
-      if (data && data.folio && data.startedAt) {
-        const totalSec = (data.durationMinutes || 20) * 60;
-        const postReadyHideSec = 5 * 60;
-        const elapsedSec = Math.max(0, Math.floor((Date.now() - data.startedAt) / 1000));
-        if (elapsedSec >= totalSec + postReadyHideSec) {
+      if (data && data.folio && (data.endsAt || data.startedAt)) {
+        const durationMins = Number(data.durationMinutes) || 20;
+        const startedAt = Number(data.startedAt) || Date.now();
+        const endsAt = Number(data.endsAt) || (startedAt + durationMins * 60 * 1000);
+        const overReadySec = Math.floor((Date.now() - endsAt) / 1000);
+        if (overReadySec >= 5 * 60) {
           localStorage.removeItem("groshi_active_order");
           return;
         }
+        data.endsAt = endsAt;
         renderOrderTracker(data);
       }
     }
