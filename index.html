@@ -39,17 +39,21 @@
   </header>
 
   <main class="container">
-    <!-- BARRA DE PROCESO DE PREPARACIÓN, CRONÓMETRO Y FOLIO (SE ACTIVA AL ENVIAR PEDIDO) -->
+    <!-- BARRA DE PROCESO DE PREPARACIÓN, CUENTA REGRESIVA Y FOLIO (SE ACTIVA AL ENVIAR PEDIDO) -->
     <div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
       <div class="tracker-header">
         <div>
-          <span class="tracker-badge">🟢 Pedido en proceso</span>
+          <span class="tracker-badge" id="trackerStatusBadge">🟢 Pedido en proceso</span>
           <h3 id="trackerFolioTitle">Folio: —</h3>
         </div>
         <div class="tracker-timer-box">
-          <span class="tracker-timer-label">⏱️ Tiempo</span>
-          <strong id="trackerTimerDisplay">00:00</strong>
+          <span class="tracker-timer-label" id="trackerTimerLabel">⏳ Cuenta regresiva</span>
+          <strong id="trackerTimerDisplay">20:00</strong>
         </div>
+      </div>
+
+      <div id="trackerReadyAlertBox" class="tracker-ready-alert" style="display:none;">
+        <span>🔔 <strong>¡Tu pedido ya está listo!</strong> Se ocultará automáticamente en <strong id="trackerAutoHideCountdown">05:00</strong>.</span>
       </div>
 
       <div class="tracker-progress-wrap">
@@ -64,7 +68,7 @@
       </div>
 
       <div class="tracker-footer">
-        <span id="trackerEtaText">Tiempo estimado: 15–25 min</span>
+        <span id="trackerEtaText">Modalidad · Cuenta regresiva</span>
         <button type="button" class="btn-tracker-dismiss" onclick="dismissOrderTracker()">Ocultar</button>
       </div>
     </div>

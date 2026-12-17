@@ -1429,10 +1429,14 @@ function sendOrderWhatsApp() {
   const message = buildFormattedOrderMessage(true);
   if (!message) return;
 
-  const etaInfo = getEstimatedTimeInfo();
   const isDelivery = document.getElementById("deliveryType").value === "Servicio a domicilio";
+  // Cuenta regresiva según elección: Domicilio = 30 min (20-40 min), Sucursal = 20 min (o 25 min con especialidades)
   const durationMins = isDelivery ? 30 : (hasSpecialtyItemsInCart() ? 25 : 20);
-  startOrderTracker(currentOrderFolio, durationMins, etaInfo.msgLine);
+  const modeLabel = isDelivery
+    ? `A domicilio (${durationMins} min)`
+    : `Pasar a sucursal (${durationMins} min)`;
+
+  startOrderTracker(currentOrderFolio, durationMins, modeLabel, isDelivery);
 
   const phone = "5214425833586";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -2303,47 +2307,63 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V26: FOLIO ÚNICO (NOMBRE + 4 DÍGITOS) Y BARRA DE PROGRESO + CRONÓMETRO
+// V28: FOLIO CON NOMBRE DEL CLIENTE, CUENTA REGRESIVA POR MODALIDAD,
+// ALERTA CUANDO ESTÁ LISTO Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
 let orderTrackerInterval = null;
 
 function generateUniqueFolio(customerName) {
-  const cleanName = (customerName || "Cliente")
+  const fullCleanName = (customerName || "Cliente")
     .trim()
-    .split(/\s+/)[0]
-    .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]/g, "")
-    .slice(0, 12) || "Cliente";
-
-  let used = [];
-  try {
-    used = JSON.parse(localStorage.getItem("groshi_used_folios") || "[]");
-  } catch (_) {
-    used = [];
-  }
-
-  let digits = "";
-  let tries = 0;
-  do {
-    digits = String(Math.floor(1000 + Math.random() * 9000));
-    tries++;
-  } while (used.includes(digits) && tries < 200);
-
-  used.push(digits);
-  if (used.length > 500) used = used.slice(-500);
-  try {
-    localStorage.setItem("groshi_used_folios", JSON.stringify(used));
-  } catch (_) {}
-
-  return `${cleanName}-${digits}`;
+    .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]+/g, "")
+    .replace(/\s+/g, " ")
+    .slice(0, 28) || "Cliente";
+  return fullCleanName;
 }
 
-function startOrderTracker(folio, durationMinutes, etaLabel) {
+function triggerOrderReadyAlert(folio, isDelivery) {
+  if (navigator.vibrate) {
+    try { navigator.vibrate([250, 120, 250, 120, 300]); } catch (_) {}
+  }
+
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+    }
+  } catch (_) {}
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    try {
+      new Notification("Groshi Express — ¡Tu pedido está listo!", {
+        body: isDelivery
+          ? `Folio ${folio}: tu pedido está listo para salir a domicilio.`
+          : `Folio ${folio}: ya puedes pasar a recogerlo en sucursal.`,
+        icon: "icon-192.png",
+        vibrate: [200, 100, 200]
+      });
+    } catch (_) {}
+  }
+}
+
+function startOrderTracker(folio, durationMinutes, etaLabel, isDelivery = false) {
   const trackerData = {
     folio,
     startedAt: Date.now(),
     durationMinutes: durationMinutes || 20,
-    etaLabel: etaLabel || "15–25 min aprox."
+    etaLabel: etaLabel || "Cuenta regresiva activa",
+    isDelivery: Boolean(isDelivery),
+    readyAlertSent: false
   };
   try {
     localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
@@ -2370,17 +2390,65 @@ function renderOrderTracker(trackerData) {
   card.style.display = "block";
   const folioEl = document.getElementById("trackerFolioTitle");
   const etaEl = document.getElementById("trackerEtaText");
+  const badgeEl = document.getElementById("trackerStatusBadge");
+  const timerLabelEl = document.getElementById("trackerTimerLabel");
+  const readyBoxEl = document.getElementById("trackerReadyAlertBox");
+  const hideCountEl = document.getElementById("trackerAutoHideCountdown");
+
   if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
-  if (etaEl) etaEl.textContent = `Tiempo estimado: ${trackerData.etaLabel}`;
+  if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel}`;
+
+  const totalSec = (trackerData.durationMinutes || 20) * 60;
+  const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de estar listo
 
   const updateTick = () => {
     const elapsedSec = Math.max(0, Math.floor((Date.now() - trackerData.startedAt) / 1000));
-    const totalSec = trackerData.durationMinutes * 60;
-    const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
-    const secs = String(elapsedSec % 60).padStart(2, "0");
+    const remainingSec = Math.max(0, totalSec - elapsedSec);
 
-    const timerEl = document.getElementById("trackerTimerDisplay");
-    if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+    // Si ya pasaron 5 minutos desde que quedó listo, ocultar automáticamente
+    if (elapsedSec >= totalSec + postReadyHideSec) {
+      dismissOrderTracker();
+      return;
+    }
+
+    const isReady = elapsedSec >= totalSec;
+    if (isReady && !trackerData.readyAlertSent) {
+      trackerData.readyAlertSent = true;
+      try {
+        localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
+      } catch (_) {}
+      triggerOrderReadyAlert(trackerData.folio, trackerData.isDelivery);
+    }
+
+    if (isReady) {
+      const leftToHide = Math.max(0, (totalSec + postReadyHideSec) - elapsedSec);
+      const hMins = String(Math.floor(leftToHide / 60)).padStart(2, "0");
+      const hSecs = String(leftToHide % 60).padStart(2, "0");
+      if (timerLabelEl) timerLabelEl.textContent = "🔔 Oculta en";
+      if (hideCountEl) hideCountEl.textContent = `${hMins}:${hSecs}`;
+      const timerEl = document.getElementById("trackerTimerDisplay");
+      if (timerEl) timerEl.textContent = "¡LISTO!";
+      if (badgeEl) {
+        badgeEl.textContent = "🔔 ¡Pedido listo!";
+        badgeEl.classList.add("ready-state");
+      }
+      if (readyBoxEl) {
+        readyBoxEl.style.display = "block";
+      }
+    } else {
+      const rMins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+      const rSecs = String(remainingSec % 60).padStart(2, "0");
+      if (timerLabelEl) timerLabelEl.textContent = "⏳ Cuenta regresiva";
+      const timerEl = document.getElementById("trackerTimerDisplay");
+      if (timerEl) timerEl.textContent = `${rMins}:${rSecs}`;
+      if (badgeEl) {
+        badgeEl.textContent = "🟢 Pedido en proceso";
+        badgeEl.classList.remove("ready-state");
+      }
+      if (readyBoxEl) {
+        readyBoxEl.style.display = "none";
+      }
+    }
 
     const pct = Math.min(100, Math.max(8, Math.round((elapsedSec / totalSec) * 100)));
     const barEl = document.getElementById("trackerProgressBar");
@@ -2394,7 +2462,7 @@ function renderOrderTracker(trackerData) {
       s1.classList.toggle("active", pct >= 0);
       s2.classList.toggle("active", pct >= 20);
       s3.classList.toggle("active", pct >= 70);
-      s4.classList.toggle("active", pct >= 100);
+      s4.classList.toggle("active", pct >= 100 || isReady);
     }
   };
 
@@ -2409,6 +2477,13 @@ function restoreOrderTrackerIfActive() {
     if (saved) {
       const data = JSON.parse(saved);
       if (data && data.folio && data.startedAt) {
+        const totalSec = (data.durationMinutes || 20) * 60;
+        const postReadyHideSec = 5 * 60;
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - data.startedAt) / 1000));
+        if (elapsedSec >= totalSec + postReadyHideSec) {
+          localStorage.removeItem("groshi_active_order");
+          return;
+        }
         renderOrderTracker(data);
       }
     }
