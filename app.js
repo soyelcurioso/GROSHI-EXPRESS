@@ -176,7 +176,7 @@ const MENU_CATEGORIES = [
   },
   {
     id: "paquetes-charolas",
-    title: "Paquetes Charolas",
+    title: "Paquetes para Eventos",
     note: "Charolas para tus eventos · Elige tus variedades y se envían con su complemento exacto por WhatsApp",
     isPaquetesCharolasCategory: true,
     items: [
@@ -671,6 +671,41 @@ function initAllCharolaSlots() {
 }
 
 
+function getPaquetesEventosItems() {
+  const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
+  return cat && Array.isArray(cat.items) ? cat.items : [];
+}
+
+function syncPaqueteSlotProtein(itemIdx, slotIdx) {
+  const rollSel = document.getElementById(`paquete-roll-${itemIdx}-${slotIdx}`);
+  const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${slotIdx}`);
+  const protLbl = document.getElementById(`paquete-prot-lbl-${itemIdx}-${slotIdx}`);
+  const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${slotIdx}`);
+  if (!rollSel || !protBox || !protLbl || !protSel) return;
+
+  const rollObj = findRollByName(rollSel.value);
+  const optConfig = rollObj ? getRollChoiceOptions(rollObj.category) : null;
+  if (optConfig) {
+    protLbl.textContent = `${optConfig.label}`;
+    protSel.innerHTML = optConfig.choices.map(c => `<option value="${c}">${c}</option>`).join("");
+    protBox.style.display = "flex";
+  } else {
+    protSel.innerHTML = "";
+    protBox.style.display = "none";
+  }
+}
+
+function initAllPaqueteSlots() {
+  const items = getPaquetesEventosItems();
+  items.forEach((item, itemIdx) => {
+    if (item && item.varietiesCount) {
+      for (let v = 0; v < item.varietiesCount; v++) {
+        syncPaqueteSlotProtein(itemIdx, v);
+      }
+    }
+  });
+}
+
 function addPaqueteCharolaToCart(itemIdx) {
   const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
   const item = cat && cat.items ? cat.items[itemIdx] : null;
@@ -678,10 +713,14 @@ function addPaqueteCharolaToCart(itemIdx) {
   const picked = [];
   for (let v = 0; v < item.varietiesCount; v++) {
     const sel = document.getElementById(`paquete-roll-${itemIdx}-${v}`);
+    const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${v}`);
+    const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${v}`);
     const rName = sel ? sel.value : "";
-    if (rName) picked.push(`${item.rollsPerVariety}x ${rName}`);
+    const hasProt = protBox && protBox.style.display !== "none" && protSel && protSel.value;
+    const fullRoll = hasProt ? `${rName} (${protSel.value})` : rName;
+    if (fullRoll) picked.push(`${item.rollsPerVariety}x ${fullRoll}`);
   }
-  const detail = `Paquetes Charolas · Rollos (${item.rollsPerVariety} de cada variedad elegida): ${picked.join(", ")} · Complemento: ${item.complementText}`;
+  const detail = `Paquetes para Eventos · Rollos (${item.rollsPerVariety} de cada variedad elegida): ${picked.join(", ")} · Complemento: ${item.complementText}`;
   addToCart(item.name, item.price, detail, 1, "ala-carta");
 }
 
@@ -801,16 +840,22 @@ function renderMenuAccordions() {
           let pSlots = "";
           for (let v = 0; v < item.varietiesCount; v++) {
             const pSelId = `paquete-roll-${idx}-${v}`;
+            const pProtBoxId = `paquete-prot-box-${idx}-${v}`;
+            const pProtSelId = `paquete-prot-sel-${idx}-${v}`;
             pSlots += `
               <div class="charola-roll-slot">
-                <label for="${pSelId}">Variedad ${v + 1} (${item.rollsPerVariety} rollos de este tipo):</label>
-                <select id="${pSelId}" class="styled-select full-select">${allRollOpts}</select>
+                <label for="${pSelId}">Rollo ${v + 1} (${item.rollsPerVariety} de este tipo):</label>
+                <select id="${pSelId}" class="styled-select full-select" onchange="syncPaqueteSlotProtein(${idx}, ${v})">${allRollOpts}</select>
+                <div id="${pProtBoxId}" class="charola-slot-protein" style="display:none;">
+                  <label id="paquete-prot-lbl-${idx}-${v}" for="${pProtSelId}">Proteína:</label>
+                  <select id="${pProtSelId}" class="styled-select roll-option-select"></select>
+                </div>
               </div>
             `;
           }
           charolaChoicesHTML = `
             <div class="charola-choices-box">
-              <div class="charola-choices-title">Elige ${item.varietiesCount} variedades (${item.rollsPerVariety} rollos de cada una = ${item.totalRolls} rollos):</div>
+              <div class="charola-choices-title">Elige ${item.varietiesCount} rollos (${item.rollsPerVariety} de cada variedad = ${item.totalRolls} rollos):</div>
               <div class="charola-slots-grid">${pSlots}</div>
             </div>
           `;
@@ -2392,6 +2437,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo" });
   renderMenuAccordions();
   initAllCharolaSlots();
+  initAllPaqueteSlots();
   populateInlinePromo2x170Rolls();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();
@@ -2535,7 +2581,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V35: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V36: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
