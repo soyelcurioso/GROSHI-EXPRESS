@@ -1509,6 +1509,28 @@ function sendOrderWhatsApp() {
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
   currentOrderFolio = null;
+  const waBtn = document.getElementById("btnSendWhatsApp") || document.querySelector(".btn-whatsapp-send");
+  if (waBtn) {
+    waBtn.disabled = false;
+    waBtn.style.display = "";
+    waBtn.style.visibility = "visible";
+    waBtn.style.opacity = "1";
+  }
+}
+
+
+function resetPromo2x170Selectors() {
+  const sel1 = document.getElementById("inlinePromoRoll1");
+  const sel2 = document.getElementById("inlinePromoRoll2");
+  if (sel1 && sel1.options.length > 0) sel1.selectedIndex = 0;
+  if (sel2 && sel2.options.length > 0) sel2.selectedIndex = 0;
+  if (typeof syncInlinePromo2x170Choices === "function") syncInlinePromo2x170Choices();
+}
+
+function resetPaqueteMixSelector() {
+  const sel = document.getElementById("paqueteMixRoll");
+  if (sel && sel.options.length > 0) sel.selectedIndex = 0;
+  if (typeof syncPaqueteMixChoiceUI === "function") syncPaqueteMixChoiceUI();
 }
 
 // ==========================================
@@ -1619,6 +1641,7 @@ function addInlinePromo2x170ToCart() {
     "promo",
     true
   );
+  resetPromo2x170Selectors();
   markActionAdded(document.getElementById("btnAddInlinePromo2x170"));
   openExtrasUpsellModal(
     `Promo 2×$170 (${r1} + ${r2}) agregada`,
@@ -1641,6 +1664,7 @@ function addPaqueteMixToCart() {
     "promo",
     true
   );
+  resetPaqueteMixSelector();
   markActionAdded(document.getElementById("btnAddPaqueteMix"));
   openExtrasUpsellModal(
     `Paquete Mix (${chosenRoll}) agregado`,
@@ -2383,9 +2407,7 @@ function addDemoSampleToCart() {
 // ==========================================
 function requestOrderReadyNotification() {
   const btn = document.getElementById("btnEnableNotify");
-  if (navigator.vibrate) {
-    try { navigator.vibrate([120, 60, 120]); } catch (_) {}
-  }
+  /* V35: vibración de orden lista deshabilitada */
 
   if (!("Notification" in window)) {
     if (btn) {
@@ -2423,7 +2445,7 @@ function showReadyNotificationTest() {
     new Notification("Groshi Express — Aviso activado", {
       body: "Así vibrará y te avisará tu celular cuando tu orden esté lista para recoger.",
       icon: "icon-192.png",
-      vibrate: [200, 100, 200]
+      
     });
   } catch (_) {}
 }
@@ -2445,9 +2467,7 @@ function generateUniqueFolio(customerName) {
 }
 
 function triggerOrderReadyAlert(folio, isDelivery) {
-  if (navigator.vibrate) {
-    try { navigator.vibrate([250, 120, 250, 120, 300]); } catch (_) {}
-  }
+  /* V35: vibración de orden lista deshabilitada */
 
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2472,7 +2492,7 @@ function triggerOrderReadyAlert(folio, isDelivery) {
           ? `Folio ${folio}: tu pedido está listo para salir a domicilio.`
           : `Folio ${folio}: ya puedes pasar a recogerlo en sucursal.`,
         icon: "icon-192.png",
-        vibrate: [200, 100, 200]
+        
       });
     } catch (_) {}
   }
@@ -2576,7 +2596,7 @@ function renderOrderTracker(trackerData) {
         localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
       } catch (_) {}
       try {
-        if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+        /* V35: vibración de orden lista deshabilitada */
       } catch (_) {}
       try {
         if ("Notification" in window && Notification.permission === "granted") {
