@@ -700,6 +700,7 @@ function initAllPaqueteSlots() {
     for (let v = 0; v < count; v++) {
       syncPaqueteSlotProtein(itemIdx, v);
     }
+    updatePaqueteProteinSummary(itemIdx);
   });
 }
 
@@ -1299,6 +1300,8 @@ function renderCart() {
   updateEstimatedTimeUI();
 
   updateMenuInCartBadges();
+  updateCashChangeFeedback();
+  refreshLastOrderRepeatUI();
 
   if (cart.length === 0) {
     cancelClearCart();
@@ -1601,6 +1604,7 @@ function sendOrderWhatsApp() {
     }
   }
 
+  try { localStorage.setItem('groshi_last_order', JSON.stringify({ savedAt: Date.now(), items: cart })); } catch (_) {}
   startOrderTracker(currentOrderFolio, durationMins, modeLabel, isDelivery, customEndsAtMs);
 
   const phone = "5214425833586";
@@ -2578,7 +2582,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V36: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V37: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
@@ -2819,148 +2823,124 @@ function restoreOrderTrackerIfActive() {
   } catch (_) {}
 }
 
-/* Groshi Express v37 Enhancements */
-(function () {
-  const LAST_ORDER_KEY = "groshi_v37_last_order";
+// ==========================================
+// V37: BUSCADOR, REPETIR ÚLTIMO PEDIDO, CAMBIO EFECTIVO Y RESUMEN CHAROLAS
+// ==========================================
+function filterMenuSearch() {
+  const input = document.getElementById("menuSearchInput");
+  const clearBtn = document.getElementById("menuSearchClearBtn");
+  const q = (input ? input.value : "").trim().toLowerCase();
+  if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
 
-  function saveLastOrderSnapshot() {
-    try {
-      const cartItems = window.cart || window.state?.cart || null;
-      if (Array.isArray(cartItems) && cartItems.length > 0) {
-        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ ts: Date.now(), items: cartItems }));
-        return;
-      }
-      const rows = document.querySelectorAll(".cart-item, [data-cart-item]");
-      if (rows.length > 0) {
-        const snapshot = Array.from(rows).map((r) => ({ text: r.innerText.trim() }));
-        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ ts: Date.now(), rows: snapshot }));
-      }
-    } catch (_) {}
-  }
-
-  function injectSearchBar() {
-    if (document.getElementById("gxV37SearchInput")) return;
-    const target =
-      document.querySelector("#menuView, #menu-section, .menu-section, main") || document.body;
-    if (!target) return;
-
-    const bar = document.createElement("div");
-    bar.className = "gx-v37-search-bar";
-    bar.setAttribute("role", "search");
-    bar.innerHTML = `
-      <span aria-hidden="true">🔎</span>
-      <input id="gxV37SearchInput" type="search" placeholder="Buscar rollos, charolas o promos..." autocomplete="off" />
-      <button id="gxV37SearchClear" class="gx-v37-search-clear" type="button" aria-label="Limpiar búsqueda">Limpiar</button>
-    `;
-    target.prepend(bar);
-
-    const input = bar.querySelector("#gxV37SearchInput");
-    const clearBtn = bar.querySelector("#gxV37SearchClear");
-
-    const applyFilter = () => {
-      const q = (input.value || "").trim().toLowerCase();
-      const cards = document.querySelectorAll(".menu-card, .product-card, .item-card, .card, article");
-      cards.forEach((card) => {
-        if (card.closest(".cart-drawer, .modal, #gxV37SearchInput")) return;
-        const text = (card.innerText || "").toLowerCase();
-        const matches = !q || text.includes(q);
-        card.style.display = matches ? "" : "none";
-      });
-    };
-
-    input.addEventListener("input", applyFilter);
-    clearBtn.addEventListener("click", () => {
-      input.value = "";
-      applyFilter();
-      input.focus();
-    });
-  }
-
-  function injectRepeatLastOrder() {
-    const raw = localStorage.getItem(LAST_ORDER_KEY);
-    if (!raw) return;
-    const cartContainer =
-      document.querySelector(".cart-items, #cartItems, .cart-drawer .drawer-body, .cart-drawer, #cartDrawer") || null;
-    if (!cartContainer || document.getElementById("gxV37RepeatBtn")) return;
-
-    const btn = document.createElement("button");
-    btn.id = "gxV37RepeatBtn";
-    btn.type = "button";
-    btn.className = "gx-v37-repeat-btn";
-    btn.textContent = "↻ Repetir último pedido";
-    btn.addEventListener("click", () => {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.items) && Array.isArray(window.cart)) {
-          window.cart.splice(0, window.cart.length, ...parsed.items);
-          if (typeof window.renderCart === "function") window.renderCart();
-          if (typeof window.updateCartUI === "function") window.updateCartUI();
-          btn.textContent = "✓ Último pedido cargado";
-          setTimeout(() => (btn.textContent = "↻ Repetir último pedido"), 1800);
-        }
-      } catch (_) {}
-    });
-    cartContainer.prepend(btn);
-  }
-
-  function monitorCashChange() {
-    const inputs = Array.from(document.querySelectorAll('input[type="number"], input[id*="cash" i], input[id*="billete" i], input[id*="pago" i], input[placeholder*="billete" i], input[placeholder*="efectivo" i]'));
-    inputs.forEach((inp) => {
-      if (inp.dataset.gxV37Bound) return;
-      inp.dataset.gxV37Bound = "1";
-      const alertEl = document.createElement("div");
-      alertEl.className = "gx-v37-cash-alert";
-      alertEl.style.display = "none";
-      inp.insertAdjacentElement("afterend", alertEl);
-
-      const validate = () => {
-        const cashVal = parseFloat((inp.value || "").replace(/[^0-9.]/g, ""));
-        const totalMatch = (document.body.innerText || "").match(/Total[^0-9$]*\$?\s*([0-9]+(?:\.[0-9]+)?)/i);
-        const totalVal = totalMatch ? parseFloat(totalMatch[1]) : NaN;
-        if (!Number.isNaN(cashVal) && cashVal > 0 && !Number.isNaN(totalVal) && cashVal < totalVal) {
-          const faltante = (totalVal - cashVal).toFixed(2);
-          alertEl.textContent = `El monto ingresado es menor al total (faltan $${faltante}).`;
-          alertEl.style.display = "block";
-        } else {
-          alertEl.style.display = "none";
-        }
-      };
-      inp.addEventListener("input", validate);
-      inp.addEventListener("change", validate);
-    });
-  }
-
-  function updateCharolaCounter() {
-    const checked = document.querySelectorAll('input[type="checkbox"]:checked, .protein-option.selected, .selected[data-protein]');
-    const count = checked.length;
-    let badge = document.getElementById("gxV37CharolaBadge");
-    const host = document.querySelector(".charola-builder, #charolaBuilder, .modal-body, .modal-content");
-    if (!host) return;
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.id = "gxV37CharolaBadge";
-      badge.className = "gx-v37-charola-badge";
-      host.prepend(badge);
+  const accordions = document.querySelectorAll("#menu-accordions .accordion-item");
+  accordions.forEach(acc => {
+    if (!q) {
+      acc.style.display = "";
+      acc.querySelectorAll(".item-card").forEach(card => { card.style.display = ""; });
+      return;
     }
-    badge.textContent = `Proteínas seleccionadas: ${count}`;
-  }
-
-  document.addEventListener("click", (e) => {
-    const btn = e.target.closest("button");
-    if (btn && /enviar|confirmar|pedir|whatsapp|checkout/i.test(btn.innerText || "")) {
-      saveLastOrderSnapshot();
+    const cards = acc.querySelectorAll(".item-card");
+    let anyMatch = false;
+    cards.forEach(card => {
+      const txt = (card.innerText || "").toLowerCase();
+      const match = txt.includes(q);
+      card.style.display = match ? "" : "none";
+      if (match) anyMatch = true;
+    });
+    const titleMatch = (acc.querySelector(".accordion-header")?.innerText || "").toLowerCase().includes(q);
+    acc.style.display = (anyMatch || titleMatch) ? "" : "none";
+    if (anyMatch) {
+      acc.classList.add("open");
+      const arrow = acc.querySelector(".arrow");
+      if (arrow) arrow.textContent = "▲";
     }
-    setTimeout(() => {
-      injectRepeatLastOrder();
-      monitorCashChange();
-      updateCharolaCounter();
-    }, 80);
   });
+}
 
-  window.addEventListener("DOMContentLoaded", () => {
-    injectSearchBar();
-    injectRepeatLastOrder();
-    monitorCashChange();
-    updateCharolaCounter();
-  });
-})();
+function clearMenuSearch() {
+  const input = document.getElementById("menuSearchInput");
+  if (input) input.value = "";
+  filterMenuSearch();
+}
+
+function parseCashAmount(rawStr) {
+  if (!rawStr) return null;
+  const cleaned = String(rawStr).replace(/[^0-9.]/g, "");
+  if (!cleaned) return null;
+  const val = Number(cleaned);
+  return Number.isFinite(val) && val > 0 ? val : null;
+}
+
+function updateCashChangeFeedback() {
+  const pmEl = document.getElementById("paymentMethod");
+  const cashInp = document.getElementById("cashWithAmount");
+  const fbEl = document.getElementById("cashChangeFeedback");
+  if (!pmEl || !cashInp || !fbEl) return;
+
+  if (pmEl.value !== "Efectivo" || cart.length === 0) {
+    fbEl.style.display = "none";
+    return;
+  }
+  const raw = cashInp.value.trim().toLowerCase();
+  if (!raw || raw.includes("exacto")) {
+    fbEl.style.display = "none";
+    return;
+  }
+  const bill = parseCashAmount(raw);
+  if (bill === null) {
+    fbEl.style.display = "none";
+    return;
+  }
+  const { grandTotal } = getCartTotalsBreakdown();
+  if (bill < grandTotal) {
+    fbEl.className = "cash-feedback-msg warn";
+    fbEl.textContent = `⚠️ El monto ($${bill.toFixed(2)}) es menor al total ($${grandTotal.toFixed(2)}).`;
+    fbEl.style.display = "block";
+  } else {
+    const change = bill - grandTotal;
+    fbEl.className = "cash-feedback-msg ok";
+    fbEl.textContent = `✓ Cambio aproximado: $${change.toFixed(2)}`;
+    fbEl.style.display = "block";
+  }
+}
+
+function refreshLastOrderRepeatUI() {
+  const box = document.getElementById("lastOrderRepeatBox");
+  const btn = document.getElementById("btnRepeatLastOrder");
+  if (!box || !btn) return;
+  try {
+    const saved = JSON.parse(localStorage.getItem("groshi_last_order") || "null");
+    if (saved && Array.isArray(saved.items) && saved.items.length > 0 && cart.length === 0) {
+      box.style.display = "block";
+      btn.textContent = `♻️ Repetir último pedido (${saved.items.length} concepto${saved.items.length === 1 ? "" : "s"})`;
+    } else {
+      box.style.display = "none";
+    }
+  } catch (_) {
+    box.style.display = "none";
+  }
+}
+
+function repeatLastOrder() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("groshi_last_order") || "null");
+    if (!saved || !Array.isArray(saved.items) || saved.items.length === 0) return;
+    cart = saved.items.map(it => ({ ...it }));
+    saveCart();
+  } catch (_) {}
+}
+
+function updatePaqueteProteinSummary(itemIdx) {
+  const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
+  const item = cat && cat.items ? cat.items[itemIdx] : null;
+  const chip = document.getElementById(`paquete-prot-summary-${itemIdx}`);
+  if (!item || !chip) return;
+  let protCount = 0;
+  for (let v = 0; v < (item.varietiesCount || 0); v++) {
+    const box = document.getElementById(`paquete-prot-box-${itemIdx}-${v}`);
+    if (box && box.style.display !== "none") protCount++;
+  }
+  chip.textContent = protCount > 0
+    ? `Proteínas configurables: ${protCount} de ${item.varietiesCount} rollos`
+    : `Sin selección extra de proteína requerida`;
+}
