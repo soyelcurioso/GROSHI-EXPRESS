@@ -37,26 +37,28 @@
       </nav>
     </div>
   </header>
+    <div id="menuQuickSearchWrap" class="menu-search-wrap" aria-label="Buscador rápido">
+      <div class="menu-search-box">
+        <span class="menu-search-icon" aria-hidden="true">🔎</span>
+        <input type="search" id="menuSearchInput" class="menu-search-input" placeholder="Buscar rollo, charola o platillo..." autocomplete="off" />
+        <button type="button" id="menuSearchClear" class="menu-search-clear" title="Limpiar búsqueda" style="display:none;">✕</button>
+      </div>
+      <div id="menuSearchMeta" class="menu-search-meta" style="display:none;"></div>
+    </div>
+
 
   <main class="container">
-    <!-- BARRA DE PROCESO DE PREPARACIÓN, CUENTA REGRESIVA Y FOLIO (SE ACTIVA AL ENVIAR PEDIDO) -->
-    <div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
+<div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
       <div class="tracker-header">
         <div>
           <span class="tracker-badge" id="trackerStatusBadge">🟢 Pedido en proceso</span>
-          <h3 id="trackerFolioTitle">Folio: —</h3>
-        </div>
+</div>
         <div class="tracker-timer-box">
           <span class="tracker-timer-label" id="trackerTimerLabel">⏳ Cuenta regresiva</span>
           <strong id="trackerTimerDisplay">20:00</strong>
         </div>
       </div>
-
-      <div id="trackerReadyAlertBox" class="tracker-ready-alert" style="display:none;">
-        <span>🔔 <strong>¡Tu pedido ya está listo!</strong> Se ocultará automáticamente en <strong id="trackerAutoHideCountdown">05:00</strong>.</span>
-      </div>
-
-      <div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
+<div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
 
       <div class="tracker-progress-wrap">
         <div class="tracker-progress-bar" id="trackerProgressBar" style="width: 10%;"></div>
@@ -80,13 +82,7 @@
         <span class="badge">Promoción #20AniversarioGroshi</span>
         <h2>BIENVENIDO A GROSHI EXPRESS</h2>
         <p class="subtitle">Disfruta de nuestro Buffet de Sushi y cocina caliente, o pide tus rollos y charolas favoritos a domicilio.</p>
-              <div class="home-quick-picks" aria-label="Accesos rápidos para ordenar">
-        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('rollos')">🍣 Rollos populares</button>
-        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('charolas')">🍱 Charolas</button>
-        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('entradas')">🥟 Entradas</button>
-        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('bebidas')">🥤 Bebidas</button>
-      </div>
-      <div class="home-actions">
+        <div class="home-actions">
           <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
           <button class="btn-outline" onclick="switchSection('menu')">Explorar Menú</button>
           <button class="btn-outline" onclick="switchSection('promos')">Promociones</button>
@@ -190,18 +186,7 @@
         </div>
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
-            <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
-      <div class="search-bar-box">
-        <input type="search" id="menuSearchInput" class="search-input" placeholder="🔍 Buscar rollo, entrada, charola o ingrediente..." oninput="filterMenuSearch()" />
-        <button type="button" class="search-clear-btn" id="menuSearchClearBtn" onclick="clearMenuSearch()" style="display:none;">✕</button>
-      </div>
-      <div class="menu-quick-chips" aria-label="Filtros rápidos de menú">
-        <button type="button" class="quick-filter-chip active" data-qf="all" onclick="applyMenuQuickFilter('all', this)">Todo</button>
-        <button type="button" class="quick-filter-chip" data-qf="rollos" onclick="applyMenuQuickFilter('rollos', this)">🍣 Rollos</button>
-        <button type="button" class="quick-filter-chip" data-qf="charolas" onclick="applyMenuQuickFilter('charolas', this)">🍱 Charolas</button>
-        <button type="button" class="quick-filter-chip" data-qf="entradas" onclick="applyMenuQuickFilter('entradas', this)">🥟 Entradas</button>
-        <button type="button" class="quick-filter-chip" data-qf="bebidas" onclick="applyMenuQuickFilter('bebidas', this)">🥤 Bebidas</button>
-      </div>
+      <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>
 
@@ -240,7 +225,7 @@
               <label id="inlinePromoRoll2ChoiceLabel" for="inlinePromoRoll2Choice">Elige proteína:</label>
               <select id="inlinePromoRoll2Choice" class="styled-select promo-select"></select>
             </div>
-          </div>
+            <div id="cashChangeFeedback" class="cash-change-feedback" style="display:none;"></div>
         </div>
 
         <div class="promo-included-note">
@@ -344,39 +329,7 @@
         <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
           ⏱️ Tiempo estimado: 15–25 min en sucursal
         </div>
-        <div id="readyNotifyBox" class="ready-notify-box">
-          <div class="ready-notify-info">
-            <span class="ready-notify-title">🔔 Aviso de orden lista (vibración)</span>
-            <span class="ready-notify-sub">Te avisamos por WhatsApp y puedes activar alerta de prueba en tu cel.</span>
-          </div>
-          <button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
-            Activar
-          </button>
-        </div>
-
-        <label for="deliveryType">Tipo de entrega:</label>
-        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
-          <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
-          <option value="Servicio a domicilio">Servicio a domicilio</option>
-        </select>
-
-        <div id="pickupTimingBar" class="pickup-timing-bar">
-          <span class="pickup-timing-label">¿Para cuándo lo quieres?</span>
-          <div class="pickup-timing-segmented" role="group" aria-label="Hora de recolección">
-            <button type="button" class="timing-seg-btn active" id="btnTimingAsap" onclick="setPickupTimingMode('asap')">
-              ⚡ Lo más pronto posible
-            </button>
-            <button type="button" class="timing-seg-btn" id="btnTimingScheduled" onclick="setPickupTimingMode('scheduled')">
-              🕒 Hora específica
-            </button>
-          </div>
-          <div id="pickupSpecificTimeBox" class="pickup-specific-time-box" style="display:none;">
-            <label for="pickupSpecificTime">Hora de recolección:</label>
-            <input type="time" id="pickupSpecificTime" onchange="clearOrderValidationError()" />
-          </div>
-        </div>
-
-        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
+<input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
         <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
         <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
 
@@ -391,8 +344,7 @@
         </div>
 
         <div id="cashChangeBox">
-          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" oninput="updateCashChangeFeedback()" />
-          <div id="cashChangeFeedback" class="cash-feedback-msg" style="display:none;"></div>
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
         </div>
 
         <div id="alaCartaNoteBox" style="display:none;">
@@ -400,11 +352,6 @@
           <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
         </div>
 
-                <div id="lastOrderRepeatBox" class="last-order-repeat-box" style="display:none;">
-          <button type="button" class="btn-repeat-order" id="btnRepeatLastOrder" onclick="repeatLastOrder()">
-            ♻️ Repetir último pedido
-          </button>
-        </div>
         <div id="orderValidationMsg" class="order-validation-msg" style="display:none;"></div>
       </div>
 

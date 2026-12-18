@@ -700,7 +700,6 @@ function initAllPaqueteSlots() {
     for (let v = 0; v < count; v++) {
       syncPaqueteSlotProtein(itemIdx, v);
     }
-    updatePaqueteProteinSummary(itemIdx);
   });
 }
 
@@ -1300,8 +1299,6 @@ function renderCart() {
   updateEstimatedTimeUI();
 
   updateMenuInCartBadges();
-  updateCashChangeFeedback();
-  refreshLastOrderRepeatUI();
 
   if (cart.length === 0) {
     cancelClearCart();
@@ -1454,10 +1451,10 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const promoItems = cart.filter(i => i.source === "promo");
   const extraItems = cart.filter(i => i.source === "extra");
 
-  const folio = currentOrderFolio || generateUniqueFolio(name);
+  const ;
   currentOrderFolio = folio;
   let message = `🍣 *GROSHI POS* · ${timeStamp}\n`;
-  message += `🧾 *Folio:* ${folio}\n`;
+  message += `🧾 ** ${folio}\n`;
   if (name) message += `👤 ${name}\n`;
 
   if (isDelivery) {
@@ -1604,7 +1601,6 @@ function sendOrderWhatsApp() {
     }
   }
 
-  try { localStorage.setItem('groshi_last_order', JSON.stringify({ savedAt: Date.now(), items: cart })); } catch (_) {}
   startOrderTracker(currentOrderFolio, durationMins, modeLabel, isDelivery, customEndsAtMs);
 
   const phone = "5214425833586";
@@ -2445,8 +2441,6 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCart();
   restoreOrderTrackerIfActive();
   initScrollUIEnhancements();
-  initRevealObserver();
-  initCustomerPrefsPersistence();
 });
 
 // Sincronizar reloj de seguimiento al volver a la pestaña/app desde segundo plano
@@ -2584,7 +2578,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V38: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V36: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
@@ -2691,7 +2685,7 @@ function renderOrderTracker(trackerData) {
   const totalMs = Math.max(60 * 1000, endsAt - startedAt);
   const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de terminar la cuenta regresiva
 
-  if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
+  if (folioEl) folioEl.textContent = `${trackerData.folio}`;
   if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel} · Restantes aprox.: ${durationMins} min`;
 
   const closingBoxEl = document.getElementById("trackerClosingNoticeBox");
@@ -2824,195 +2818,159 @@ function restoreOrderTrackerIfActive() {
     }
   } catch (_) {}
 }
+// === GROSHI EXPRESS V37 IMPROVEMENTS ===
+(function initGroshiV37() {
+  const LAST_ORDER_KEY = "groshi_v37_last_order";
 
-// ==========================================
-// V38: BUSCADOR, REPETIR ÚLTIMO PEDIDO, CAMBIO EFECTIVO Y RESUMEN CHAROLAS
-// ==========================================
-function filterMenuSearch() {
-  const input = document.getElementById("menuSearchInput");
-  const clearBtn = document.getElementById("menuSearchClearBtn");
-  const q = (input ? input.value : "").trim().toLowerCase();
-  if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
-
-  const accordions = document.querySelectorAll("#menu-accordions .accordion-item");
-  accordions.forEach(acc => {
-    if (!q) {
-      acc.style.display = "";
-      acc.querySelectorAll(".item-card").forEach(card => { card.style.display = ""; });
-      return;
-    }
-    const cards = acc.querySelectorAll(".item-card");
-    let anyMatch = false;
-    cards.forEach(card => {
-      const txt = (card.innerText || "").toLowerCase();
-      const match = txt.includes(q);
-      card.style.display = match ? "" : "none";
-      if (match) anyMatch = true;
+  // Remove any leftover folio / ready-notify DOM elements safely
+  function cleanupRemovedSections() {
+    ["trackerFolioTitle", "trackerReadyAlertBox", "readyNotifyBox"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
     });
-    const titleMatch = (acc.querySelector(".accordion-header")?.innerText || "").toLowerCase().includes(q);
-    acc.style.display = (anyMatch || titleMatch) ? "" : "none";
-    if (anyMatch) {
-      acc.classList.add("open");
-      const arrow = acc.querySelector(".arrow");
-      if (arrow) arrow.textContent = "▲";
-    }
-  });
-}
-
-function clearMenuSearch() {
-  const input = document.getElementById("menuSearchInput");
-  if (input) input.value = "";
-  filterMenuSearch();
-}
-
-function parseCashAmount(rawStr) {
-  if (!rawStr) return null;
-  const cleaned = String(rawStr).replace(/[^0-9.]/g, "");
-  if (!cleaned) return null;
-  const val = Number(cleaned);
-  return Number.isFinite(val) && val > 0 ? val : null;
-}
-
-function updateCashChangeFeedback() {
-  const pmEl = document.getElementById("paymentMethod");
-  const cashInp = document.getElementById("cashWithAmount");
-  const fbEl = document.getElementById("cashChangeFeedback");
-  if (!pmEl || !cashInp || !fbEl) return;
-
-  if (pmEl.value !== "Efectivo" || cart.length === 0) {
-    fbEl.style.display = "none";
-    return;
+    document.querySelectorAll("[data-folio], .tracker-folio, .folio-badge, .ready-notify-box, .tracker-ready-alert").forEach((el) => {
+      el.remove();
+    });
   }
-  const raw = cashInp.value.trim().toLowerCase();
-  if (!raw || raw.includes("exacto")) {
-    fbEl.style.display = "none";
-    return;
-  }
-  const bill = parseCashAmount(raw);
-  if (bill === null) {
-    fbEl.style.display = "none";
-    return;
-  }
-  const { grandTotal } = getCartTotalsBreakdown();
-  if (bill < grandTotal) {
-    fbEl.className = "cash-feedback-msg warn";
-    fbEl.textContent = `⚠️ El monto ($${bill.toFixed(2)}) es menor al total ($${grandTotal.toFixed(2)}).`;
-    fbEl.style.display = "block";
-  } else {
-    const change = bill - grandTotal;
-    fbEl.className = "cash-feedback-msg ok";
-    fbEl.textContent = `✓ Cambio aproximado: $${change.toFixed(2)}`;
-    fbEl.style.display = "block";
-  }
-}
 
-function refreshLastOrderRepeatUI() {
-  const box = document.getElementById("lastOrderRepeatBox");
-  const btn = document.getElementById("btnRepeatLastOrder");
-  if (!box || !btn) return;
-  try {
-    const saved = JSON.parse(localStorage.getItem("groshi_last_order") || "null");
-    if (saved && Array.isArray(saved.items) && saved.items.length > 0 && cart.length === 0) {
-      box.style.display = "block";
-      btn.textContent = `♻️ Repetir último pedido (${saved.items.length} concepto${saved.items.length === 1 ? "" : "s"})`;
-    } else {
-      box.style.display = "none";
-    }
-  } catch (_) {
-    box.style.display = "none";
-  }
-}
+  // Quick search filter across menu cards & promo items
+  function bindQuickSearch() {
+    const input = document.getElementById("menuSearchInput");
+    const clearBtn = document.getElementById("menuSearchClear");
+    const meta = document.getElementById("menuSearchMeta");
+    if (!input) return;
 
-function repeatLastOrder() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("groshi_last_order") || "null");
-    if (!saved || !Array.isArray(saved.items) || saved.items.length === 0) return;
-    cart = saved.items.map(it => ({ ...it }));
-    saveCart();
-  } catch (_) {}
-}
+    const applyFilter = () => {
+      const q = (input.value || "").trim().toLowerCase();
+      if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
 
-function updatePaqueteProteinSummary(itemIdx) {
-  const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
-  const item = cat && cat.items ? cat.items[itemIdx] : null;
-  const chip = document.getElementById(`paquete-prot-summary-${itemIdx}`);
-  if (!item || !chip) return;
-  let protCount = 0;
-  for (let v = 0; v < (item.varietiesCount || 0); v++) {
-    const box = document.getElementById(`paquete-prot-box-${itemIdx}-${v}`);
-    if (box && box.style.display !== "none") protCount++;
-  }
-  chip.textContent = protCount > 0
-    ? `Proteínas configurables: ${protCount} de ${item.varietiesCount} rollos`
-    : `Sin selección extra de proteína requerida`;
-}
-
-
-// ==========================================
-// V38: NAVEGACIÓN RÁPIDA, CHIPS DE MENÚ, REVEAL Y PREFERENCIAS
-// ==========================================
-function quickOpenCategory(catId) {
-  switchSection("menu");
-  setTimeout(() => {
-    const acc = document.getElementById(`acc-${catId}`);
-    if (!acc) return;
-    document.querySelectorAll("#menu-accordions .accordion-item").forEach(item => {
-      if (item !== acc) {
-        item.classList.remove("open");
-        const arr = item.querySelector(".arrow");
-        if (arr) arr.textContent = "▼";
+      const cards = Array.from(document.querySelectorAll(".menu-card, .item-card, .promo-card, .charola-card"));
+      if (!q) {
+        cards.forEach((c) => { c.style.display = ""; });
+        if (meta) meta.style.display = "none";
+        return;
       }
-    });
-    acc.classList.add("open");
-    const arr = acc.querySelector(".arrow");
-    if (arr) arr.textContent = "▲";
-    acc.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 80);
-}
-
-function applyMenuQuickFilter(filterKey, btnEl) {
-  document.querySelectorAll(".menu-quick-chips .quick-filter-chip").forEach(b => b.classList.remove("active"));
-  if (btnEl) btnEl.classList.add("active");
-
-  const accordions = document.querySelectorAll("#menu-accordions .accordion-item");
-  accordions.forEach(acc => {
-    const id = acc.id.replace("acc-", "");
-    const show = filterKey === "all" || id === filterKey;
-    acc.style.display = show ? "" : "none";
-    if (filterKey !== "all" && show) {
-      acc.classList.add("open");
-      const arr = acc.querySelector(".arrow");
-      if (arr) arr.textContent = "▲";
-    }
-  });
-}
-
-function initRevealObserver() {
-  if (!("IntersectionObserver" in window)) return;
-  const targets = document.querySelectorAll(".info-box, .buffet-starter-card, .buffet-promos-box, .promo-banner-card");
-  targets.forEach(el => el.classList.add("reveal-ready"));
-
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("is-visible");
-        obs.unobserve(entry.target);
+      let shown = 0;
+      cards.forEach((c) => {
+        const text = (c.textContent || "").toLowerCase();
+        const match = text.includes(q);
+        c.style.display = match ? "" : "none";
+        if (match) shown++;
+      });
+      if (meta) {
+        meta.style.display = "block";
+        meta.textContent = shown === 0
+          ? `Sin resultados para "${input.value.trim()}"`
+          : `${shown} resultado${shown === 1 ? "" : "s"} para "${input.value.trim()}"`;
       }
-    });
-  }, { threshold: 0.08 });
+    };
 
-  targets.forEach(el => obs.observe(el));
-}
-
-function initCustomerPrefsPersistence() {
-  try {
-    const savedName = localStorage.getItem("groshi_customer_name");
-    const nameEl = document.getElementById("customerName");
-    if (savedName && nameEl && !nameEl.value) nameEl.value = savedName;
-    if (nameEl) {
-      nameEl.addEventListener("input", () => {
-        try { localStorage.setItem("groshi_customer_name", nameEl.value.trim()); } catch (_) {}
+    input.addEventListener("input", applyFilter);
+    if (clearBtn) {
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        applyFilter();
+        input.focus();
       });
     }
-  } catch (_) {}
-}
+  }
+
+  // Cash change validation helper
+  function parseCartTotal() {
+    const totalEl = document.getElementById("cartTotal") || document.querySelector(".cart-total-amount, #checkoutTotal");
+    if (!totalEl) return 0;
+    const num = parseFloat((totalEl.textContent || "").replace(/[^0-9.]/g, ""));
+    return Number.isFinite(num) ? num : 0;
+  }
+
+  function bindCashValidation() {
+    const cashInput = document.getElementById("cashWithAmount");
+    const feedback = document.getElementById("cashChangeFeedback");
+    const methodSel = document.getElementById("paymentMethod");
+    if (!cashInput || !feedback) return;
+
+    const updateFeedback = () => {
+      const isCash = !methodSel || /efectivo|cash/i.test(methodSel.value || "");
+      const raw = (cashInput.value || "").trim().toLowerCase();
+      if (!isCash || !raw) {
+        feedback.style.display = "none";
+        feedback.textContent = "";
+        return;
+      }
+      if (/exacto|exact/.test(raw)) {
+        feedback.style.display = "block";
+        feedback.className = "cash-change-feedback ok";
+        feedback.textContent = "Pago exacto seleccionado.";
+        return;
+      }
+      const bill = parseFloat(raw.replace(/[^0-9.]/g, ""));
+      const total = parseCartTotal();
+      if (!Number.isFinite(bill) || bill <= 0) {
+        feedback.style.display = "none";
+        return;
+      }
+      if (total > 0 && bill < total) {
+        const diff = (total - bill).toFixed(2);
+        feedback.style.display = "block";
+        feedback.className = "cash-change-feedback warn";
+        feedback.textContent = `El billete ($${bill.toFixed(2)}) es menor al total. Faltan $${diff}.`;
+      } else if (total > 0) {
+        const change = (bill - total).toFixed(2);
+        feedback.style.display = "block";
+        feedback.className = "cash-change-feedback ok";
+        feedback.textContent = `Cambio estimado: $${change}`;
+      } else {
+        feedback.style.display = "none";
+      }
+    };
+
+    cashInput.addEventListener("input", updateFeedback);
+    if (methodSel) methodSel.addEventListener("change", updateFeedback);
+  }
+
+  // Save & repeat last order
+  function syncRepeatButton() {
+    const btn = document.getElementById("btnRepeatLastOrder");
+    if (!btn) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "null");
+      btn.style.display = Array.isArray(saved) && saved.length > 0 ? "inline-flex" : "none";
+    } catch (_) {
+      btn.style.display = "none";
+    }
+  }
+
+  window.repeatLastOrder = function repeatLastOrder() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "null");
+      if (!Array.isArray(saved) || saved.length === 0) return;
+      if (Array.isArray(window.cart)) {
+        window.cart = JSON.parse(JSON.stringify(saved));
+        if (typeof window.renderCart === "function") window.renderCart();
+        if (typeof window.saveCart === "function") window.saveCart();
+      }
+    } catch (_) {}
+  };
+
+  // Hook checkout submit to store last order without folio
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form && (form.id === "checkoutForm" || form.closest("#checkoutModal"))) {
+      try {
+        if (Array.isArray(window.cart) && window.cart.length > 0) {
+          localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(window.cart));
+          syncRepeatButton();
+        }
+      } catch (_) {}
+    }
+  }, true);
+
+  window.requestOrderReadyNotification = function () {};
+
+  document.addEventListener("DOMContentLoaded", () => {
+    cleanupRemovedSections();
+    bindQuickSearch();
+    bindCashValidation();
+    syncRepeatButton();
+  });
+})();
