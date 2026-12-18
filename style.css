@@ -2885,18 +2885,14 @@ h1, h2, h3, .promo-title, .accordion-header {
   color: #ffffff;
 }
 
-/* V34: Confirmación de vaciar carrito más visible */
 .clear-confirm-bar {
-  background: rgba(200, 30, 50, 0.32);
-  border: 2px solid #ff6b7d;
-  box-shadow: 0 6px 18px rgba(200, 30, 50, 0.35);
-  padding: 10px 12px;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #ffffff;
+  background: rgba(200, 30, 50, 0.35) !important;
+  border: 2px solid #ff6b7d !important;
+  padding: 12px !important;
+  font-size: 0.9rem !important;
 }
 .btn-confirm-yes {
-  background: #ff2e47;
-  padding: 7px 14px;
-  font-size: 0.84rem;
+  background: #e0243b !important;
+  padding: 8px 14px !important;
+  font-weight: 800 !important;
 }

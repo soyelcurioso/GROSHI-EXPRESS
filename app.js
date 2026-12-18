@@ -1243,8 +1243,8 @@ function extractCompactDetail(item) {
 
   // 1. Promo Rollos 2x170 (keep the 2 chosen rolls)
   if (item.name === "Promo Rollos 2×$170") {
-    const beforeIncluye = item.detail.split("· Incluye:")[0].replace(/^Rollos:\s*/i, "").replace(/\s*\+\s*/g, ", ").trim();
-    if (beforeIncluye) parts.push(`Rollos: ${beforeIncluye}`);
+    const beforeIncluye = item.detail.split("· Incluye:")[0].trim();
+    if (beforeIncluye) parts.push(beforeIncluye);
   }
 
   // 2. Charola Fiestera (5 fixed rolls separated, just like Charola Especial)
@@ -1355,6 +1355,7 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const folio = currentOrderFolio || generateUniqueFolio(name);
   currentOrderFolio = folio;
   let message = `🍣 *GROSHI POS* · ${timeStamp}\n`;
+  message += `🧾 *Folio:* ${folio}\n`;
   if (name) message += `👤 ${name}\n`;
 
   if (isDelivery) {
@@ -1476,7 +1477,6 @@ function computeScheduledTargetTimestamp(timeStr) {
 function sendOrderWhatsApp() {
   const nameInput = document.getElementById("customerName");
   const name = nameInput ? nameInput.value.trim() : "";
-  currentOrderFolio = generateUniqueFolio(name);
   const message = buildFormattedOrderMessage(true);
   if (!message) return;
 
@@ -1505,8 +1505,8 @@ function sendOrderWhatsApp() {
 
   const phone = "5214425833586";
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank");
-  currentOrderFolio = null;
+  const win = window.open(url, "_blank", "noopener,noreferrer"); if (win) win.opener = null;
+  
 }
 
 // ==========================================
@@ -1556,11 +1556,9 @@ function syncMixPackageChoice() {
 function populateMixPackageRolls() {
   const sel = document.getElementById("paqueteMixRoll");
   if (!sel) return;
-  const placeholder = `<option value="">-- Elige un rollo --</option>`;
-  sel.innerHTML = placeholder + ROLLS_DATA
+  sel.innerHTML = ROLLS_DATA
     .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
     .join("");
-  sel.value = "";
   syncMixPackageChoice();
 }
 
@@ -1568,12 +1566,11 @@ function populateInlinePromo2x170Rolls() {
   const sel1 = document.getElementById("inlinePromoRoll1");
   const sel2 = document.getElementById("inlinePromoRoll2");
   if (!sel1 || !sel2) return;
-  const placeholder = `<option value="">-- Elige un rollo --</option>`;
-  const options = ROLLS_DATA
+  const options = `<option value="" selected disabled>— Elige un rollo —</option>` + ROLLS_DATA
     .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
     .join("");
-  sel1.innerHTML = placeholder + options;
-  sel2.innerHTML = placeholder + options;
+  sel1.innerHTML = options;
+  sel2.innerHTML = options;
   sel1.value = "";
   sel2.value = "";
   syncInlinePromo2x170Choices();
@@ -1603,10 +1600,12 @@ function syncInlinePromo2x170Choices() {
 }
 
 function addInlinePromo2x170ToCart() {
-  const rawR1 = document.getElementById("inlinePromoRoll1").value;
-  const rawR2 = document.getElementById("inlinePromoRoll2").value;
+  const sel1 = document.getElementById("inlinePromoRoll1");
+  const sel2 = document.getElementById("inlinePromoRoll2");
+  const rawR1 = sel1 ? sel1.value : "";
+  const rawR2 = sel2 ? sel2.value : "";
   if (!rawR1 || !rawR2) {
-    alert("Por favor elige ambos rollos para armar la promo 2×$170.");
+    alert("Selecciona ambos rollos para armar la promoción 2×$170.");
     return;
   }
   const opt1 = document.getElementById("inlinePromoRoll1Choice").value || "";
@@ -1618,17 +1617,16 @@ function addInlinePromo2x170ToCart() {
   addToCart(
     "Promo Rollos 2×$170",
     170,
-    `Rollos: ${r1}, ${r2} · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados`,
+    `${r1} + ${r2} · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados`,
     1,
     "promo",
     true
   );
-  markActionAdded(document.getElementById("btnAddInlinePromo2x170"));
-  populateInlinePromo2x170Rolls();
-  openExtrasUpsellModal(
-    `Promo 2×$170 (${r1} + ${r2}) agregada`,
-    "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados."
-  );
+  const btn = document.getElementById("btnAddInlinePromo2x170");
+  markActionAdded(btn);
+  if (sel1) sel1.value = "";
+  if (sel2) sel2.value = "";
+  syncInlinePromo2x170Choices();
 }
 
 function addPaqueteMixToCart() {
@@ -1679,7 +1677,7 @@ function syncPromo2x170Choices() {
 function openPromo2x170Modal() {
   const sel1 = document.getElementById("promoRoll1");
   const sel2 = document.getElementById("promoRoll2");
-  const options = ROLLS_DATA
+  const options = `<option value="" selected disabled>— Elige un rollo —</option>` + ROLLS_DATA
     .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
     .join("");
   sel1.innerHTML = options;
@@ -1726,41 +1724,25 @@ let rcQuickExtrasQtys = {};
 let standaloneQuickExtrasQtys = {};
 let upsellToastTimer = null;
 
-function getAvailableExtrasForContext(isNonBreadedRoll = false) {
-  const list = EXTRAS_ITEMS.slice();
-  if (isNonBreadedRoll) {
-    list.unshift({ name: "Empanizado de Rollo", price: 30 });
-  }
-  return list;
-}
-
-function addExtraOneClick(extName, extPrice, btnEl) {
-  addToCart(`${extName} (Extra)`, extPrice, `Extra · $${extPrice.toFixed(2)} c/u`, 1, "extra", true);
+function addExtraOneClick(idx, btnEl) {
+  const ext = EXTRAS_ITEMS[idx];
+  if (!ext) return;
+  addToCart(`${ext.name} (Extra)`, ext.price, `Extra · $${ext.price.toFixed(2)} c/u`, 1, "extra", true);
   markActionAdded(btnEl);
 }
 
-function renderQuickExtrasList(containerId, qtyMap, onChangeFnName, includeBreadedOption = false) {
+function renderQuickExtrasList(containerId, qtyMap, onChangeFnName) {
   const container = document.getElementById(containerId);
   if (!container) return;
-  const list = getAvailableExtrasForContext(includeBreadedOption);
-  container.innerHTML = list.map((ext, idx) => {
-    const q = qtyMap[idx] || 0;
-    const inCartQty = getProductQtyInCart(`${ext.name} (Extra)`);
-    const safeName = ext.name.replace(/'/g, "\'");
-    const badge = inCartQty > 0 ? `<span class="added-badge-inline">✓ Agregado (${inCartQty})</span>` : "";
+  container.innerHTML = EXTRAS_ITEMS.map((ext, idx) => {
     return `
       <div class="rc-extra-item">
         <div>
-          <span class="rc-extra-name">${ext.name}</span>${badge}
+          <span class="rc-extra-name">${ext.name}</span>
           <span class="rc-extra-price">$${ext.price.toFixed(2)}</span>
         </div>
         <div class="extra-controls-cluster">
-          <button type="button" class="btn-add" onclick="addExtraOneClick('${safeName}', ${ext.price}, this)">+ Agregar</button>
-          <div class="piece-qty-box">
-            <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, -1)">-</button>
-            <span class="piece-val">${q}</span>
-            <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, 1)">+</button>
-          </div>
+          <button type="button" class="btn-add" onclick="addExtraOneClick(${idx}, this)">+ Agregar</button>
         </div>
       </div>
     `;
@@ -1769,7 +1751,7 @@ function renderQuickExtrasList(containerId, qtyMap, onChangeFnName, includeBread
 
 function adjustRcQuickExtra(idx, delta) {
   rcQuickExtrasQtys[idx] = Math.max(0, (rcQuickExtrasQtys[idx] || 0) + delta);
-  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra", roll.category !== "Empanizados");
+  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
   updateRollCustomTotal();
 }
 
@@ -1840,9 +1822,16 @@ function openRollCustomModal(rollIndex, preselectedProtein = "", source = "ala-c
   document.getElementById("rcCustomNote").value = "";
   updateKitchenLimitBar();
 
-  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra", roll.category !== "Empanizados");
+  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
   updateRollCustomTotal();
 
+  const isBreadedRoll = roll.category === "Empanizados" || /empaniz/i.test(roll.outside || "");
+  const breadSec = document.getElementById("rcBreadingSection");
+  const breadCb = document.getElementById("rcBreadingCheckbox");
+  if (breadCb) breadCb.checked = false;
+  if (breadSec) {
+    breadSec.style.display = (!isBreadedRoll && source === "ala-carta") ? "block" : "none";
+  }
   document.getElementById("rollCustomModal").classList.add("open");
   pushNavState({ type: "modal", modalId: "rollCustomModal" });
 }
@@ -1852,8 +1841,11 @@ function closeRollCustomModal() {
 }
 
 function computeRollCustomPricing() {
-  if (!currentCustomRoll) return { rollUnitPrice: 0, extrasTotal: 0, grandTotal: 0 };
+  if (!currentCustomRoll) return { rollUnitPrice: 0, breadingPrice: 0, extrasTotal: 0, grandTotal: 0 };
   const rollUnitPrice = currentCustomRoll.price;
+  const breadCb = document.getElementById("rcBreadingCheckbox");
+  const breadSec = document.getElementById("rcBreadingSection");
+  const breadingPrice = (breadCb && breadCb.checked && breadSec && breadSec.style.display !== "none") ? 30 : 0;
   let extrasTotal = 0;
   EXTRAS_ITEMS.forEach((ext, idx) => {
     const q = rcQuickExtrasQtys[idx] || 0;
@@ -1861,8 +1853,9 @@ function computeRollCustomPricing() {
   });
   return {
     rollUnitPrice,
+    breadingPrice,
     extrasTotal,
-    grandTotal: rollUnitPrice + extrasTotal
+    grandTotal: rollUnitPrice + breadingPrice + extrasTotal
   };
 }
 
@@ -1876,7 +1869,7 @@ function updateRollCustomTotal() {
 
 function confirmRollCustomModal() {
   if (!currentCustomRoll) return;
-  const { rollUnitPrice } = computeRollCustomPricing();
+  const { rollUnitPrice, breadingPrice } = computeRollCustomPricing();
 
   const optConfig = getRollChoiceOptions(currentCustomRoll.category);
   const chosenProtein = optConfig ? document.getElementById("rcProteinSelect").value : "";
@@ -1884,13 +1877,14 @@ function confirmRollCustomModal() {
 
   const detailParts = [`Rollo 10 pzas · ${currentCustomRoll.category} · Incl. 1 Chiles Toreados y 1 Salsa de Soya`];
   if (chosenProtein) detailParts.push(`Opción: ${chosenProtein}`);
+  if (breadingPrice > 0) detailParts.push("Empanizado (+$30)");
 
   const kitchenSelections = getSelectedKitchenOptions().slice(0, 2);
   if (kitchenSelections.length > 0) {
     detailParts.push(`Cocina (máx. 2): ${kitchenSelections.join(", ")}`);
   }
 
-  addToCart(rollTitle, rollUnitPrice, detailParts.join(" · "), 1, currentCustomSource, true);
+  addToCart(rollTitle, rollUnitPrice + breadingPrice, detailParts.join(" · "), 1, currentCustomSource, true);
 
   EXTRAS_ITEMS.forEach((ext, idx) => {
     const q = rcQuickExtrasQtys[idx] || 0;
@@ -2257,13 +2251,16 @@ function renderBuffetPromos() {
   }).join("");
 
   const current = BUFFET_PROMOS_DATA.find(p => p.id === activeBuffetPromoId) || BUFFET_PROMOS_DATA[0];
-detailEl.innerHTML = `
+  const mediaHTML = "";
+
+  detailEl.innerHTML = `
     <div class="buffet-promo-detail-head">
       <h4>${current.title}</h4>
       <span class="buffet-days-chip">${current.days}</span>
     </div>
     <p class="buffet-promo-detail-desc">${current.desc}</p>
     <div class="buffet-promo-highlight">${current.highlight}</div>
+    
   `;
 }
 
@@ -2431,17 +2428,7 @@ function showReadyNotificationTest() {
 // V33: PERSISTENCIA TRACKER, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
-let currentOrderFolio = null;
 let orderTrackerInterval = null;
-
-function generateUniqueFolio(customerName) {
-  const fullCleanName = (customerName || "Cliente")
-    .trim()
-    .replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]+/g, "")
-    .replace(/\s+/g, " ")
-    .slice(0, 28) || "Cliente";
-  return fullCleanName;
-}
 
 function triggerOrderReadyAlert(folio, isDelivery) {
   if (navigator.vibrate) {
@@ -2560,8 +2547,8 @@ function renderOrderTracker(trackerData) {
     const totalSec = Math.max(1, Math.round(totalMs / 1000));
     const overReadySec = Math.max(0, Math.floor((nowMs - endsAt) / 1000));
 
-    // Aviso y vibración 5 minutos (300s) antes de terminar
-    if (remainingMs > 0 && remainingSec <= 300 && !trackerData.fiveMinAlertSent) {
+    // Aviso / vibración 5 minutos (300s) antes de terminar
+    if (remainingMs > 0 && remainingMs <= 5 * 60 * 1000 && !trackerData.fiveMinAlertSent) {
       trackerData.fiveMinAlertSent = true;
       try { localStorage.setItem("groshi_active_order", JSON.stringify(trackerData)); } catch (_) {}
       if (navigator.vibrate) {
@@ -2569,21 +2556,29 @@ function renderOrderTracker(trackerData) {
       }
       if ("Notification" in window && Notification.permission === "granted") {
         try {
-          new Notification("Groshi Express", {
-            body: "Faltan aprox. 5 minutos para que termine el tiempo estimado de tu pedido.",
+          new Notification("Groshi Express — Faltan 5 minutos", {
+            body: "Tu pedido está por terminar de prepararse.",
             icon: "icon-192.png"
           });
         } catch (_) {}
       }
     }
 
-    // Ocultar únicamente al llegar a 00:00
+    // Ocultar únicamente al terminar el tiempo (00:00)
     if (remainingMs <= 0) {
+      triggerOrderReadyAlert(trackerData.isDelivery);
       dismissOrderTracker();
       return;
     }
 
-    const isReady = false;
+    const isReady = remainingMs <= 0;
+    if (isReady && !trackerData.readyAlertSent) {
+      trackerData.readyAlertSent = true;
+      try {
+        localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
+      } catch (_) {}
+      triggerOrderReadyAlert(trackerData.folio, trackerData.isDelivery);
+    }
 
     if (isReady) {
       const leftToHide = Math.max(0, postReadyHideSec - overReadySec);
