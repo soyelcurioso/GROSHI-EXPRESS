@@ -85,7 +85,6 @@ const EXTRAS_ITEMS = [
   { name: "Aguacate", price: 30 },
   { name: "Camarón", price: 40 },
   { name: "Chiles Toreados", price: 20 },
-  { name: "Empanizado de Rollo", price: 30 },
   { name: "Jengibre", price: 20 },
   { name: "Wasabi", price: 20 },
   { name: "Salsa Kushiague", price: 20 },
@@ -1244,8 +1243,8 @@ function extractCompactDetail(item) {
 
   // 1. Promo Rollos 2x170 (keep the 2 chosen rolls)
   if (item.name === "Promo Rollos 2×$170") {
-    const beforeIncluye = item.detail.split("· Incluye:")[0].trim();
-    if (beforeIncluye) parts.push(beforeIncluye);
+    const beforeIncluye = item.detail.split("· Incluye:")[0].replace(/^Rollos:\s*/i, "").replace(/\s*\+\s*/g, ", ").trim();
+    if (beforeIncluye) parts.push(`Rollos: ${beforeIncluye}`);
   }
 
   // 2. Charola Fiestera (5 fixed rolls separated, just like Charola Especial)
@@ -1356,7 +1355,6 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const folio = currentOrderFolio || generateUniqueFolio(name);
   currentOrderFolio = folio;
   let message = `🍣 *GROSHI POS* · ${timeStamp}\n`;
-  message += `🧾 *Folio:* ${folio}\n`;
   if (name) message += `👤 ${name}\n`;
 
   if (isDelivery) {
@@ -1509,28 +1507,6 @@ function sendOrderWhatsApp() {
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");
   currentOrderFolio = null;
-  const waBtn = document.getElementById("btnSendWhatsApp") || document.querySelector(".btn-whatsapp-send");
-  if (waBtn) {
-    waBtn.disabled = false;
-    waBtn.style.display = "";
-    waBtn.style.visibility = "visible";
-    waBtn.style.opacity = "1";
-  }
-}
-
-
-function resetPromo2x170Selectors() {
-  const sel1 = document.getElementById("inlinePromoRoll1");
-  const sel2 = document.getElementById("inlinePromoRoll2");
-  if (sel1 && sel1.options.length > 0) sel1.selectedIndex = 0;
-  if (sel2 && sel2.options.length > 0) sel2.selectedIndex = 0;
-  if (typeof syncInlinePromo2x170Choices === "function") syncInlinePromo2x170Choices();
-}
-
-function resetPaqueteMixSelector() {
-  const sel = document.getElementById("paqueteMixRoll");
-  if (sel && sel.options.length > 0) sel.selectedIndex = 0;
-  if (typeof syncPaqueteMixChoiceUI === "function") syncPaqueteMixChoiceUI();
 }
 
 // ==========================================
@@ -1580,9 +1556,11 @@ function syncMixPackageChoice() {
 function populateMixPackageRolls() {
   const sel = document.getElementById("paqueteMixRoll");
   if (!sel) return;
-  sel.innerHTML = ROLLS_DATA
+  const placeholder = `<option value="">-- Elige un rollo --</option>`;
+  sel.innerHTML = placeholder + ROLLS_DATA
     .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
     .join("");
+  sel.value = "";
   syncMixPackageChoice();
 }
 
@@ -1590,14 +1568,14 @@ function populateInlinePromo2x170Rolls() {
   const sel1 = document.getElementById("inlinePromoRoll1");
   const sel2 = document.getElementById("inlinePromoRoll2");
   if (!sel1 || !sel2) return;
+  const placeholder = `<option value="">-- Elige un rollo --</option>`;
   const options = ROLLS_DATA
     .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
     .join("");
-  sel1.innerHTML = options;
-  sel2.innerHTML = options;
-  if (ROLLS_DATA.length > 1) {
-    sel2.selectedIndex = 1;
-  }
+  sel1.innerHTML = placeholder + options;
+  sel2.innerHTML = placeholder + options;
+  sel1.value = "";
+  sel2.value = "";
   syncInlinePromo2x170Choices();
 }
 
@@ -1627,6 +1605,10 @@ function syncInlinePromo2x170Choices() {
 function addInlinePromo2x170ToCart() {
   const rawR1 = document.getElementById("inlinePromoRoll1").value;
   const rawR2 = document.getElementById("inlinePromoRoll2").value;
+  if (!rawR1 || !rawR2) {
+    alert("Por favor elige ambos rollos para armar la promo 2×$170.");
+    return;
+  }
   const opt1 = document.getElementById("inlinePromoRoll1Choice").value || "";
   const opt2 = document.getElementById("inlinePromoRoll2Choice").value || "";
 
@@ -1636,16 +1618,16 @@ function addInlinePromo2x170ToCart() {
   addToCart(
     "Promo Rollos 2×$170",
     170,
-    `${r1} + ${r2} · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados`,
+    `Rollos: ${r1}, ${r2} · Incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados`,
     1,
     "promo",
     true
   );
-  resetPromo2x170Selectors();
   markActionAdded(document.getElementById("btnAddInlinePromo2x170"));
+  populateInlinePromo2x170Rolls();
   openExtrasUpsellModal(
     `Promo 2×$170 (${r1} + ${r2}) agregada`,
-    "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados (y topping aparte si elegiste rollo empanizado)."
+    "🥢 Ya incluye: 2 Ord. Salsa Soya y 2 Ord. Chiles toreados."
   );
 }
 
@@ -1664,7 +1646,6 @@ function addPaqueteMixToCart() {
     "promo",
     true
   );
-  resetPaqueteMixSelector();
   markActionAdded(document.getElementById("btnAddPaqueteMix"));
   openExtrasUpsellModal(
     `Paquete Mix (${chosenRoll}) agregado`,
@@ -1745,44 +1726,41 @@ let rcQuickExtrasQtys = {};
 let standaloneQuickExtrasQtys = {};
 let upsellToastTimer = null;
 
-function isRollAlreadyEmpanizado(roll) {
-  if (!roll) return false;
-  const cat = String(roll.category || "").toLowerCase();
-  const name = String(roll.name || "").toLowerCase();
-  const desc = String(roll.desc || "").toLowerCase();
-  return cat.includes("empaniz") || name.includes("empaniz") || desc.includes("empanizado");
+function getAvailableExtrasForContext(isNonBreadedRoll = false) {
+  const list = EXTRAS_ITEMS.slice();
+  if (isNonBreadedRoll) {
+    list.unshift({ name: "Empanizado de Rollo", price: 30 });
+  }
+  return list;
 }
 
-function renderQuickExtrasList(containerId, qtyMap, onChangeFnName, options = {}) {
+function addExtraOneClick(extName, extPrice, btnEl) {
+  addToCart(`${extName} (Extra)`, extPrice, `Extra · $${extPrice.toFixed(2)} c/u`, 1, "extra", true);
+  markActionAdded(btnEl);
+}
+
+function renderQuickExtrasList(containerId, qtyMap, onChangeFnName, includeBreadedOption = false) {
   const container = document.getElementById(containerId);
   if (!container) return;
-  const hideEmpanizado = options.hideEmpanizado !== undefined
-    ? options.hideEmpanizado
-    : (containerId === "rcQuickExtrasList" && currentCustomRoll ? isRollAlreadyEmpanizado(currentCustomRoll) : true);
-
-  container.innerHTML = EXTRAS_ITEMS.map((ext, idx) => {
-    if (ext.name.toLowerCase().includes("empanizado de rollo") && hideEmpanizado) {
-      return "";
-    }
+  const list = getAvailableExtrasForContext(includeBreadedOption);
+  container.innerHTML = list.map((ext, idx) => {
     const q = qtyMap[idx] || 0;
-    const isAdded = q > 0;
+    const inCartQty = getProductQtyInCart(`${ext.name} (Extra)`);
+    const safeName = ext.name.replace(/'/g, "\'");
+    const badge = inCartQty > 0 ? `<span class="added-badge-inline">✓ Agregado (${inCartQty})</span>` : "";
     return `
-      <div class="rc-extra-item ${isAdded ? "is-added" : ""}">
+      <div class="rc-extra-item">
         <div>
-          <span class="rc-extra-name">${ext.name}</span>
+          <span class="rc-extra-name">${ext.name}</span>${badge}
           <span class="rc-extra-price">$${ext.price.toFixed(2)}</span>
         </div>
         <div class="extra-controls-cluster">
-          <button type="button" class="btn-extra-quick-add ${isAdded ? "added" : ""}" onclick="${onChangeFnName}(${idx}, 1)">
-            ${isAdded ? `✓ Agregado (${q})` : "+ Agregar"}
-          </button>
-          ${isAdded ? `
+          <button type="button" class="btn-add" onclick="addExtraOneClick('${safeName}', ${ext.price}, this)">+ Agregar</button>
           <div class="piece-qty-box">
             <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, -1)">-</button>
             <span class="piece-val">${q}</span>
             <button type="button" class="piece-btn" onclick="${onChangeFnName}(${idx}, 1)">+</button>
           </div>
-          ` : ""}
         </div>
       </div>
     `;
@@ -1791,7 +1769,7 @@ function renderQuickExtrasList(containerId, qtyMap, onChangeFnName, options = {}
 
 function adjustRcQuickExtra(idx, delta) {
   rcQuickExtrasQtys[idx] = Math.max(0, (rcQuickExtrasQtys[idx] || 0) + delta);
-  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
+  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra", roll.category !== "Empanizados");
   updateRollCustomTotal();
 }
 
@@ -1862,7 +1840,7 @@ function openRollCustomModal(rollIndex, preselectedProtein = "", source = "ala-c
   document.getElementById("rcCustomNote").value = "";
   updateKitchenLimitBar();
 
-  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra");
+  renderQuickExtrasList("rcQuickExtrasList", rcQuickExtrasQtys, "adjustRcQuickExtra", roll.category !== "Empanizados");
   updateRollCustomTotal();
 
   document.getElementById("rollCustomModal").classList.add("open");
@@ -2279,16 +2257,13 @@ function renderBuffetPromos() {
   }).join("");
 
   const current = BUFFET_PROMOS_DATA.find(p => p.id === activeBuffetPromoId) || BUFFET_PROMOS_DATA[0];
-  const mediaHTML = "";
-
-  detailEl.innerHTML = `
+detailEl.innerHTML = `
     <div class="buffet-promo-detail-head">
       <h4>${current.title}</h4>
       <span class="buffet-days-chip">${current.days}</span>
     </div>
     <p class="buffet-promo-detail-desc">${current.desc}</p>
     <div class="buffet-promo-highlight">${current.highlight}</div>
-    ${mediaHTML}
   `;
 }
 
@@ -2407,7 +2382,9 @@ function addDemoSampleToCart() {
 // ==========================================
 function requestOrderReadyNotification() {
   const btn = document.getElementById("btnEnableNotify");
-  /* V35: vibración de orden lista deshabilitada */
+  if (navigator.vibrate) {
+    try { navigator.vibrate([120, 60, 120]); } catch (_) {}
+  }
 
   if (!("Notification" in window)) {
     if (btn) {
@@ -2445,7 +2422,7 @@ function showReadyNotificationTest() {
     new Notification("Groshi Express — Aviso activado", {
       body: "Así vibrará y te avisará tu celular cuando tu orden esté lista para recoger.",
       icon: "icon-192.png",
-      
+      vibrate: [200, 100, 200]
     });
   } catch (_) {}
 }
@@ -2467,7 +2444,9 @@ function generateUniqueFolio(customerName) {
 }
 
 function triggerOrderReadyAlert(folio, isDelivery) {
-  /* V35: vibración de orden lista deshabilitada */
+  if (navigator.vibrate) {
+    try { navigator.vibrate([250, 120, 250, 120, 300]); } catch (_) {}
+  }
 
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2492,7 +2471,7 @@ function triggerOrderReadyAlert(folio, isDelivery) {
           ? `Folio ${folio}: tu pedido está listo para salir a domicilio.`
           : `Folio ${folio}: ya puedes pasar a recogerlo en sucursal.`,
         icon: "icon-192.png",
-        
+        vibrate: [200, 100, 200]
       });
     } catch (_) {}
   }
@@ -2556,7 +2535,6 @@ function renderOrderTracker(trackerData) {
   const totalMs = Math.max(60 * 1000, endsAt - startedAt);
   const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de terminar la cuenta regresiva
 
-  if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
   if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel} · Restantes aprox.: ${durationMins} min`;
 
   const closingBoxEl = document.getElementById("trackerClosingNoticeBox");
@@ -2582,42 +2560,30 @@ function renderOrderTracker(trackerData) {
     const totalSec = Math.max(1, Math.round(totalMs / 1000));
     const overReadySec = Math.max(0, Math.floor((nowMs - endsAt) / 1000));
 
-    // Mantener SIEMPRE visible la barra de proceso hasta que termine el tiempo
-    // (solo se oculta cuando el tiempo llega a 00:00 y pasa el aviso final)
-    if (remainingMs <= 0 && overReadySec >= postReadyHideSec) {
+    // Aviso y vibración 5 minutos (300s) antes de terminar
+    if (remainingMs > 0 && remainingSec <= 300 && !trackerData.fiveMinAlertSent) {
+      trackerData.fiveMinAlertSent = true;
+      try { localStorage.setItem("groshi_active_order", JSON.stringify(trackerData)); } catch (_) {}
+      if (navigator.vibrate) {
+        try { navigator.vibrate([180, 90, 180]); } catch (_) {}
+      }
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          new Notification("Groshi Express", {
+            body: "Faltan aprox. 5 minutos para que termine el tiempo estimado de tu pedido.",
+            icon: "icon-192.png"
+          });
+        } catch (_) {}
+      }
+    }
+
+    // Ocultar únicamente al llegar a 00:00
+    if (remainingMs <= 0) {
       dismissOrderTracker();
       return;
     }
 
-    // Alerta de notificación y vibración exactamente 5 minutos (300s) antes de terminar
-    if (remainingMs > 0 && remainingSec <= 300 && !trackerData.fiveMinAlertSent) {
-      trackerData.fiveMinAlertSent = true;
-      try {
-        localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
-      } catch (_) {}
-      try {
-        /* V35: vibración de orden lista deshabilitada */
-      } catch (_) {}
-      try {
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification("⏳ ¡Tu pedido Groshi está por estar listo!", {
-            body: `Faltan aproximadamente 5 minutos para tu pedido (Folio: ${trackerData.folio}).`
-          });
-        }
-      } catch (_) {}
-      if (typeof showToast === "function") {
-        showToast("⏳ Faltan ~5 minutos para que tu pedido esté listo.");
-      }
-    }
-
-    const isReady = remainingMs <= 0;
-    if (isReady && !trackerData.readyAlertSent) {
-      trackerData.readyAlertSent = true;
-      try {
-        localStorage.setItem("groshi_active_order", JSON.stringify(trackerData));
-      } catch (_) {}
-      triggerOrderReadyAlert(trackerData.folio, trackerData.isDelivery);
-    }
+    const isReady = false;
 
     if (isReady) {
       const leftToHide = Math.max(0, postReadyHideSec - overReadySec);
@@ -2650,7 +2616,6 @@ function renderOrderTracker(trackerData) {
         badgeEl.textContent = "🟢 Pedido en proceso";
         badgeEl.classList.remove("ready-state");
       }
-      if (card) card.style.display = "block";
       if (readyBoxEl) {
         readyBoxEl.style.display = "none";
       }
