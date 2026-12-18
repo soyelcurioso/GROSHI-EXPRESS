@@ -177,15 +177,15 @@ const MENU_CATEGORIES = [
   {
     id: "paquetes-charolas",
     title: "Paquetes para Eventos",
-    note: "Charolas para tus eventos · Elige tus variedades y se envían con su complemento exacto por WhatsApp",
+    note: "Charolas para tus eventos · Elige tus variedades (2x de cada una) y se envían con su complemento exacto por WhatsApp",
     isPaquetesCharolasCategory: true,
     items: [
       {
         name: "Paquete 1",
         price: 3300,
-        varietiesCount: 10,
+        varietiesCount: 5,
         rollsPerVariety: 2,
-        totalRolls: 20,
+        totalRolls: 10,
         complementText: "10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso",
         desc: "Aprox. 20–25 personas · 200 piezas de sushi (20 rollos: 2 de cada una de las 10 variedades a elegir), 10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso"
       },
@@ -660,6 +660,18 @@ function syncCharolaSlotProtein(itemIdx, slotIdx) {
 }
 
 function initAllCharolaSlots() {
+  const paqCat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
+  if (paqCat && Array.isArray(paqCat.items)) {
+    paqCat.items.forEach((item, idx) => {
+      if (item.varietiesCount) {
+        for (let v = 0; v < item.varietiesCount; v++) {
+          syncPaqueteSlotProtein(idx, v);
+        }
+        updatePaqueteProgress(idx, item.varietiesCount, item.rollsPerVariety);
+      }
+    });
+  }
+
   const charolas = getCharolasCategoryItems();
   charolas.forEach((item, itemIdx) => {
     if (typeof item.choiceCount === "number" && item.choiceCount > 0) {
@@ -671,10 +683,6 @@ function initAllCharolaSlots() {
 }
 
 
-function getPaquetesEventosItems() {
-  const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
-  return cat && Array.isArray(cat.items) ? cat.items : [];
-}
 
 function syncPaqueteSlotProtein(itemIdx, slotIdx) {
   const rollSel = document.getElementById(`paquete-roll-${itemIdx}-${slotIdx}`);
@@ -695,15 +703,19 @@ function syncPaqueteSlotProtein(itemIdx, slotIdx) {
   }
 }
 
-function initAllPaqueteSlots() {
-  const items = getPaquetesEventosItems();
-  items.forEach((item, itemIdx) => {
-    if (item && item.varietiesCount) {
-      for (let v = 0; v < item.varietiesCount; v++) {
-        syncPaqueteSlotProtein(itemIdx, v);
-      }
-    }
-  });
+function updatePaqueteProgress(itemIdx, varietiesCount, rollsPerVariety) {
+  let chosenSlots = 0;
+  for (let v = 0; v < varietiesCount; v++) {
+    const sel = document.getElementById(`paquete-roll-${itemIdx}-${v}`);
+    if (sel && sel.value) chosenSlots++;
+  }
+  const totalRolls = varietiesCount * rollsPerVariety;
+  const chosenRolls = chosenSlots * rollsPerVariety;
+  const pct = Math.min(100, Math.round((chosenSlots / Math.max(1, varietiesCount)) * 100));
+  const bar = document.getElementById(`paquete-prog-bar-${itemIdx}`);
+  const txt = document.getElementById(`paquete-prog-txt-${itemIdx}`);
+  if (bar) bar.style.width = `${pct}%`;
+  if (txt) txt.textContent = `${chosenRolls} / ${totalRolls} rollos (${chosenSlots}/${varietiesCount} 2×)`;
 }
 
 function addPaqueteCharolaToCart(itemIdx) {
@@ -713,12 +725,14 @@ function addPaqueteCharolaToCart(itemIdx) {
   const picked = [];
   for (let v = 0; v < item.varietiesCount; v++) {
     const sel = document.getElementById(`paquete-roll-${itemIdx}-${v}`);
-    const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${v}`);
     const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${v}`);
+    const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${v}`);
     const rName = sel ? sel.value : "";
-    const hasProt = protBox && protBox.style.display !== "none" && protSel && protSel.value;
-    const fullRoll = hasProt ? `${rName} (${protSel.value})` : rName;
-    if (fullRoll) picked.push(`${item.rollsPerVariety}x ${fullRoll}`);
+    if (rName) {
+      const hasProt = protBox && protBox.style.display !== "none" && protSel && protSel.value;
+      const fullRoll = hasProt ? `${rName} (${protSel.value})` : rName;
+      picked.push(`${item.rollsPerVariety}× ${fullRoll}`);
+    }
   }
   const detail = `Paquetes para Eventos · Rollos (${item.rollsPerVariety} de cada variedad elegida): ${picked.join(", ")} · Complemento: ${item.complementText}`;
   addToCart(item.name, item.price, detail, 1, "ala-carta");
@@ -844,8 +858,8 @@ function renderMenuAccordions() {
             const pProtSelId = `paquete-prot-sel-${idx}-${v}`;
             pSlots += `
               <div class="charola-roll-slot">
-                <label for="${pSelId}">Rollo ${v + 1} (${item.rollsPerVariety} de este tipo):</label>
-                <select id="${pSelId}" class="styled-select full-select" onchange="syncPaqueteSlotProtein(${idx}, ${v})">${allRollOpts}</select>
+                <label for="${pSelId}">Selección ${v + 1} (${item.rollsPerVariety}× rollo):</label>
+                <select id="${pSelId}" class="styled-select full-select" onchange="syncPaqueteSlotProtein(${idx}, ${v}); updatePaqueteProgress(${idx}, ${item.varietiesCount}, ${item.rollsPerVariety})">${allRollOpts}</select>
                 <div id="${pProtBoxId}" class="charola-slot-protein" style="display:none;">
                   <label id="paquete-prot-lbl-${idx}-${v}" for="${pProtSelId}">Proteína:</label>
                   <select id="${pProtSelId}" class="styled-select roll-option-select"></select>
@@ -855,7 +869,13 @@ function renderMenuAccordions() {
           }
           charolaChoicesHTML = `
             <div class="charola-choices-box">
-              <div class="charola-choices-title">Elige ${item.varietiesCount} rollos (${item.rollsPerVariety} de cada variedad = ${item.totalRolls} rollos):</div>
+              <div class="charola-choices-title-row">
+                <span class="charola-choices-title">Elige ${item.varietiesCount} selecciones (${item.rollsPerVariety}× cada una = ${item.totalRolls} rollos):</span>
+                <span class="rc-tag-free" id="paquete-prog-txt-${idx}">0 / ${item.totalRolls} rollos</span>
+              </div>
+              <div class="kitchen-limit-bar-wrap">
+                <div class="kitchen-limit-bar" id="paquete-prog-bar-${idx}" style="width: 0%;"></div>
+              </div>
               <div class="charola-slots-grid">${pSlots}</div>
             </div>
           `;
@@ -2437,7 +2457,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupRollsWidget("promo-pills", "promo-rolls-container", { allowBuy: true, source: "promo" });
   renderMenuAccordions();
   initAllCharolaSlots();
-  initAllPaqueteSlots();
   populateInlinePromo2x170Rolls();
   populateMixPackageRolls();
   syncAlaCartaNoteVisibility();

@@ -2884,3 +2884,12 @@ h1, h2, h3, .promo-title, .accordion-header {
   background: rgba(232, 196, 136, 0.16);
   color: #ffffff;
 }
+
+.charola-choices-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
