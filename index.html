@@ -44,7 +44,8 @@
       <div class="tracker-header">
         <div>
           <span class="tracker-badge" id="trackerStatusBadge">🟢 Pedido en proceso</span>
-          <h3>Pedido en curso</h3></div>
+          <h3 id="trackerFolioTitle">Folio: —</h3>
+        </div>
         <div class="tracker-timer-box">
           <span class="tracker-timer-label" id="trackerTimerLabel">⏳ Cuenta regresiva</span>
           <strong id="trackerTimerDisplay">20:00</strong>
@@ -136,9 +137,7 @@
           <li><strong>Guiso del día</strong></li>
           <li><strong>Agua Refill del Día</strong></li>
         </ul>
-
-        
-      </div>
+</div>
 
       <div class="buffet-promos-box">
         <div class="buffet-promos-top">
@@ -161,7 +160,7 @@
       </div>
 
       <div class="notice-card">
-        <p><strong>🎉 #20AniversarioGroshi:</strong> 2027 (no aplica con otras promociones).</p>
+        <p><strong>🎉 #20AniversarioGroshi:</strong> Válido 2027 (no aplica con otras promociones).</p>
         <p><strong>⚠️ Nota importante:</strong> Para conservar precio y calidad, ordena únicamente lo que vas a consumir; si se deja producto, se cobra extra. Los productos marcados como "ahumado" (salmón o atún) no están totalmente cocidos y su consumo es bajo responsabilidad del cliente.</p>
       </div>
 
@@ -328,7 +327,37 @@
         <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
           ⏱️ Tiempo estimado: 15–25 min en sucursal
         </div>
-        
+        <div id="readyNotifyBox" class="ready-notify-box">
+          <div class="ready-notify-info">
+            <span class="ready-notify-title">🔔 Aviso de orden lista (vibración)</span>
+            <span class="ready-notify-sub">Te avisamos por WhatsApp y puedes activar alerta de prueba en tu cel.</span>
+          </div>
+          <button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
+            Activar
+          </button>
+        </div>
+
+        <label for="deliveryType">Tipo de entrega:</label>
+        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
+          <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
+          <option value="Servicio a domicilio">Servicio a domicilio</option>
+        </select>
+
+        <div id="pickupTimingBar" class="pickup-timing-bar">
+          <span class="pickup-timing-label">¿Para cuándo lo quieres?</span>
+          <div class="pickup-timing-segmented" role="group" aria-label="Hora de recolección">
+            <button type="button" class="timing-seg-btn active" id="btnTimingAsap" onclick="setPickupTimingMode('asap')">
+              ⚡ Lo más pronto posible
+            </button>
+            <button type="button" class="timing-seg-btn" id="btnTimingScheduled" onclick="setPickupTimingMode('scheduled')">
+              🕒 Hora específica
+            </button>
+          </div>
+          <div id="pickupSpecificTimeBox" class="pickup-specific-time-box" style="display:none;">
+            <label for="pickupSpecificTime">Hora de recolección:</label>
+            <input type="time" id="pickupSpecificTime" onchange="clearOrderValidationError()" />
+          </div>
+        </div>
 
         <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
         <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
@@ -532,25 +561,13 @@
           <input type="text" id="rcCustomNote" class="rc-text-input" placeholder="Otra indicación (cuenta como opción de cocina si eliges hasta máx. 2)" oninput="updateKitchenLimitBar()" />
         </div>
 
-        <!-- Empanizado de rollo: solo visible para rollos sin empanizar a la carta -->
-        <div id="rcBreadingSection" class="rc-section" style="display:none;">
-          <div class="rc-section-title">
-            <span>🍤 Empanizado de rollo</span>
-            <span class="rc-tag-paid">+$30.00</span>
-          </div>
-          <label class="rc-upgrade-row">
-            <span class="rc-upgrade-info">
-              <input type="checkbox" id="rcBreadingCheckbox" onchange="updateRollCustomTotal()" />
-              <span>Agregar empanizado a este rollo</span>
-            </span>
-            <span class="rc-upgrade-price">+$30.00</span>
-          </label>
-        </div>
+        <!-- Opciones dinámicas según el rollo: Empanizado (si no está empanizado) y Extra de proteína -->
+        <div id="rcDynamicRollOptions" class="rc-section" style="display:none;"></div>
 
-        <!-- Extras adicionales sin duplicar: cada extra aparece en un solo lugar -->
+        <!-- Extras adicionales con 1 clic (estado Agregado igual que el menú) -->
         <div class="rc-section rc-upsell-section">
-          <div class="rc-section-title">✨ Extras adicionales para tu rollo <span class="rc-tag-paid">Sin duplicar</span></div>
-          <p class="rc-section-hint">Elige por pieza o cantidad los extras que desees sumar:</p>
+          <div class="rc-section-title">✨ Extras adicionales para tu rollo <span class="rc-tag-paid">1 clic</span></div>
+          <p class="rc-section-hint">Toca + Agregar en cualquier extra para sumarlo directo al carrito:</p>
           <div id="rcQuickExtrasList" class="rc-quick-extras-list"></div>
         </div>
       </div>

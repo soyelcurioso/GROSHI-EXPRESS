@@ -2884,15 +2884,3 @@ h1, h2, h3, .promo-title, .accordion-header {
   background: rgba(232, 196, 136, 0.16);
   color: #ffffff;
 }
-
-.clear-confirm-bar {
-  background: rgba(200, 30, 50, 0.35) !important;
-  border: 2px solid #ff6b7d !important;
-  padding: 12px !important;
-  font-size: 0.9rem !important;
-}
-.btn-confirm-yes {
-  background: #e0243b !important;
-  padding: 8px 14px !important;
-  font-weight: 800 !important;
-}
