@@ -80,7 +80,13 @@
         <span class="badge">Promoción #20AniversarioGroshi</span>
         <h2>BIENVENIDO A GROSHI EXPRESS</h2>
         <p class="subtitle">Disfruta de nuestro Buffet de Sushi y cocina caliente, o pide tus rollos y charolas favoritos a domicilio.</p>
-        <div class="home-actions">
+              <div class="home-quick-picks" aria-label="Accesos rápidos para ordenar">
+        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('rollos')">🍣 Rollos populares</button>
+        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('charolas')">🍱 Charolas</button>
+        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('entradas')">🥟 Entradas</button>
+        <button type="button" class="quick-pick-chip" onclick="quickOpenCategory('bebidas')">🥤 Bebidas</button>
+      </div>
+      <div class="home-actions">
           <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
           <button class="btn-outline" onclick="switchSection('menu')">Explorar Menú</button>
           <button class="btn-outline" onclick="switchSection('promos')">Promociones</button>
@@ -188,6 +194,13 @@
       <div class="search-bar-box">
         <input type="search" id="menuSearchInput" class="search-input" placeholder="🔍 Buscar rollo, entrada, charola o ingrediente..." oninput="filterMenuSearch()" />
         <button type="button" class="search-clear-btn" id="menuSearchClearBtn" onclick="clearMenuSearch()" style="display:none;">✕</button>
+      </div>
+      <div class="menu-quick-chips" aria-label="Filtros rápidos de menú">
+        <button type="button" class="quick-filter-chip active" data-qf="all" onclick="applyMenuQuickFilter('all', this)">Todo</button>
+        <button type="button" class="quick-filter-chip" data-qf="rollos" onclick="applyMenuQuickFilter('rollos', this)">🍣 Rollos</button>
+        <button type="button" class="quick-filter-chip" data-qf="charolas" onclick="applyMenuQuickFilter('charolas', this)">🍱 Charolas</button>
+        <button type="button" class="quick-filter-chip" data-qf="entradas" onclick="applyMenuQuickFilter('entradas', this)">🥟 Entradas</button>
+        <button type="button" class="quick-filter-chip" data-qf="bebidas" onclick="applyMenuQuickFilter('bebidas', this)">🥤 Bebidas</button>
       </div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>

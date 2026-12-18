@@ -2445,6 +2445,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCart();
   restoreOrderTrackerIfActive();
   initScrollUIEnhancements();
+  initRevealObserver();
+  initCustomerPrefsPersistence();
 });
 
 // Sincronizar reloj de seguimiento al volver a la pestaña/app desde segundo plano
@@ -2582,7 +2584,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V37: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V38: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
@@ -2824,7 +2826,7 @@ function restoreOrderTrackerIfActive() {
 }
 
 // ==========================================
-// V37: BUSCADOR, REPETIR ÚLTIMO PEDIDO, CAMBIO EFECTIVO Y RESUMEN CHAROLAS
+// V38: BUSCADOR, REPETIR ÚLTIMO PEDIDO, CAMBIO EFECTIVO Y RESUMEN CHAROLAS
 // ==========================================
 function filterMenuSearch() {
   const input = document.getElementById("menuSearchInput");
@@ -2943,4 +2945,74 @@ function updatePaqueteProteinSummary(itemIdx) {
   chip.textContent = protCount > 0
     ? `Proteínas configurables: ${protCount} de ${item.varietiesCount} rollos`
     : `Sin selección extra de proteína requerida`;
+}
+
+
+// ==========================================
+// V38: NAVEGACIÓN RÁPIDA, CHIPS DE MENÚ, REVEAL Y PREFERENCIAS
+// ==========================================
+function quickOpenCategory(catId) {
+  switchSection("menu");
+  setTimeout(() => {
+    const acc = document.getElementById(`acc-${catId}`);
+    if (!acc) return;
+    document.querySelectorAll("#menu-accordions .accordion-item").forEach(item => {
+      if (item !== acc) {
+        item.classList.remove("open");
+        const arr = item.querySelector(".arrow");
+        if (arr) arr.textContent = "▼";
+      }
+    });
+    acc.classList.add("open");
+    const arr = acc.querySelector(".arrow");
+    if (arr) arr.textContent = "▲";
+    acc.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 80);
+}
+
+function applyMenuQuickFilter(filterKey, btnEl) {
+  document.querySelectorAll(".menu-quick-chips .quick-filter-chip").forEach(b => b.classList.remove("active"));
+  if (btnEl) btnEl.classList.add("active");
+
+  const accordions = document.querySelectorAll("#menu-accordions .accordion-item");
+  accordions.forEach(acc => {
+    const id = acc.id.replace("acc-", "");
+    const show = filterKey === "all" || id === filterKey;
+    acc.style.display = show ? "" : "none";
+    if (filterKey !== "all" && show) {
+      acc.classList.add("open");
+      const arr = acc.querySelector(".arrow");
+      if (arr) arr.textContent = "▲";
+    }
+  });
+}
+
+function initRevealObserver() {
+  if (!("IntersectionObserver" in window)) return;
+  const targets = document.querySelectorAll(".info-box, .buffet-starter-card, .buffet-promos-box, .promo-banner-card");
+  targets.forEach(el => el.classList.add("reveal-ready"));
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  targets.forEach(el => obs.observe(el));
+}
+
+function initCustomerPrefsPersistence() {
+  try {
+    const savedName = localStorage.getItem("groshi_customer_name");
+    const nameEl = document.getElementById("customerName");
+    if (savedName && nameEl && !nameEl.value) nameEl.value = savedName;
+    if (nameEl) {
+      nameEl.addEventListener("input", () => {
+        try { localStorage.setItem("groshi_customer_name", nameEl.value.trim()); } catch (_) {}
+      });
+    }
+  } catch (_) {}
 }
