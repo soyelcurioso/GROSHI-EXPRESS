@@ -2885,72 +2885,82 @@ h1, h2, h3, .promo-title, .accordion-header {
   color: #ffffff;
 }
 
-/* === GROSHI EXPRESS V37 UX & CONTRAST === */
-.menu-search-wrap {
-  max-width: 960px;
-  margin: 10px auto 14px;
-  padding: 0 12px;
-}
-.menu-search-box {
+
+/* Groshi Express v37 UX & Polish */
+.gx-v37-search-bar {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.96);
-  color: #18181b;
-  border-radius: 12px;
+  margin: 10px 0 14px;
   padding: 8px 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.menu-search-input {
+.gx-v37-search-bar input {
   flex: 1;
-  border: none;
+  min-width: 0;
   background: transparent;
-  color: #18181b;
+  border: none;
+  color: inherit;
   font-size: 0.95rem;
   outline: none;
 }
-.menu-search-clear {
+.gx-v37-search-clear {
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
   border: none;
-  background: #e4e4e7;
-  color: #18181b;
   border-radius: 999px;
-  width: 24px;
-  height: 24px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
   cursor: pointer;
-  font-weight: 700;
 }
-.menu-search-meta {
-  margin-top: 6px;
-  font-size: 0.85rem;
-  color: #f4f4f5;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+.gx-v37-repeat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 200, 87, 0.45);
+  background: rgba(255, 200, 87, 0.14);
+  color: #ffe08a;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
 }
-.cash-change-feedback {
+.gx-v37-repeat-btn:hover {
+  background: rgba(255, 200, 87, 0.24);
+}
+.gx-v37-cash-alert {
   margin-top: 6px;
-  padding: 7px 10px;
+  padding: 8px 10px;
   border-radius: 8px;
   font-size: 0.85rem;
   font-weight: 600;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fecaca;
 }
-.cash-change-feedback.ok {
-  background: rgba(22, 163, 74, 0.14);
-  color: #15803d;
+.gx-v37-charola-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  margin: 8px 0;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #bbf7d0;
 }
-.cash-change-feedback.warn {
-  background: rgba(220, 38, 38, 0.14);
-  color: #b91c1c;
-}
-.btn-repeat-last-order {
-  margin-bottom: 8px;
-  width: 100%;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: #27272a;
-  color: #ffffff;
-  font-weight: 600;
-  cursor: pointer;
-}
-#readyNotifyBox, #trackerFolioTitle, #trackerReadyAlertBox {
-  display: none !important;
+@media (max-width: 600px) {
+  .cart-drawer, .drawer, [class*="drawer"], .modal-content, .modal-card {
+    max-height: 92dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }

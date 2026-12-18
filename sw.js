@@ -4,7 +4,9 @@ const ASSETS = [
   "./index.html",
   "./style.css",
   "./app.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -27,43 +29,25 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  const isCoreAsset =
-    url.origin === self.location.origin &&
-    (url.pathname.endsWith(".html") ||
-      url.pathname.endsWith(".js") ||
-      url.pathname.endsWith(".css") ||
-      url.pathname.endsWith(".json") ||
-      url.pathname === "/" ||
-      url.pathname.endsWith("/"));
+  const req = event.request;
+  const isCore = req.mode === "navigate" || /\.(html|js|css|json)$/i.test(new URL(req.url).pathname);
 
-  if (isCoreAsset) {
+  if (isCore) {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
           }
-          return response;
+          return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      return (
-        cachedResponse ||
-        fetch(event.request).then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-      );
-    })
+    caches.match(req).then((cached) => cached || fetch(req))
   );
 });

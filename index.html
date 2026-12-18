@@ -37,28 +37,26 @@
       </nav>
     </div>
   </header>
-    <div id="menuQuickSearchWrap" class="menu-search-wrap" aria-label="Buscador rápido">
-      <div class="menu-search-box">
-        <span class="menu-search-icon" aria-hidden="true">🔎</span>
-        <input type="search" id="menuSearchInput" class="menu-search-input" placeholder="Buscar rollo, charola o platillo..." autocomplete="off" />
-        <button type="button" id="menuSearchClear" class="menu-search-clear" title="Limpiar búsqueda" style="display:none;">✕</button>
-      </div>
-      <div id="menuSearchMeta" class="menu-search-meta" style="display:none;"></div>
-    </div>
-
 
   <main class="container">
-<div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
+    <!-- BARRA DE PROCESO DE PREPARACIÓN, CUENTA REGRESIVA Y FOLIO (SE ACTIVA AL ENVIAR PEDIDO) -->
+    <div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
       <div class="tracker-header">
         <div>
           <span class="tracker-badge" id="trackerStatusBadge">🟢 Pedido en proceso</span>
-</div>
+          <h3 id="trackerFolioTitle">Folio: —</h3>
+        </div>
         <div class="tracker-timer-box">
           <span class="tracker-timer-label" id="trackerTimerLabel">⏳ Cuenta regresiva</span>
           <strong id="trackerTimerDisplay">20:00</strong>
         </div>
       </div>
-<div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
+
+      <div id="trackerReadyAlertBox" class="tracker-ready-alert" style="display:none;">
+        <span>🔔 <strong>¡Tu pedido ya está listo!</strong> Se ocultará automáticamente en <strong id="trackerAutoHideCountdown">05:00</strong>.</span>
+      </div>
+
+      <div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
 
       <div class="tracker-progress-wrap">
         <div class="tracker-progress-bar" id="trackerProgressBar" style="width: 10%;"></div>
@@ -225,7 +223,7 @@
               <label id="inlinePromoRoll2ChoiceLabel" for="inlinePromoRoll2Choice">Elige proteína:</label>
               <select id="inlinePromoRoll2Choice" class="styled-select promo-select"></select>
             </div>
-            <div id="cashChangeFeedback" class="cash-change-feedback" style="display:none;"></div>
+          </div>
         </div>
 
         <div class="promo-included-note">
@@ -329,7 +327,39 @@
         <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
           ⏱️ Tiempo estimado: 15–25 min en sucursal
         </div>
-<input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
+        <div id="readyNotifyBox" class="ready-notify-box">
+          <div class="ready-notify-info">
+            <span class="ready-notify-title">🔔 Aviso de orden lista (vibración)</span>
+            <span class="ready-notify-sub">Te avisamos por WhatsApp y puedes activar alerta de prueba en tu cel.</span>
+          </div>
+          <button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
+            Activar
+          </button>
+        </div>
+
+        <label for="deliveryType">Tipo de entrega:</label>
+        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
+          <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
+          <option value="Servicio a domicilio">Servicio a domicilio</option>
+        </select>
+
+        <div id="pickupTimingBar" class="pickup-timing-bar">
+          <span class="pickup-timing-label">¿Para cuándo lo quieres?</span>
+          <div class="pickup-timing-segmented" role="group" aria-label="Hora de recolección">
+            <button type="button" class="timing-seg-btn active" id="btnTimingAsap" onclick="setPickupTimingMode('asap')">
+              ⚡ Lo más pronto posible
+            </button>
+            <button type="button" class="timing-seg-btn" id="btnTimingScheduled" onclick="setPickupTimingMode('scheduled')">
+              🕒 Hora específica
+            </button>
+          </div>
+          <div id="pickupSpecificTimeBox" class="pickup-specific-time-box" style="display:none;">
+            <label for="pickupSpecificTime">Hora de recolección:</label>
+            <input type="time" id="pickupSpecificTime" onchange="clearOrderValidationError()" />
+          </div>
+        </div>
+
+        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
         <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
         <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
 

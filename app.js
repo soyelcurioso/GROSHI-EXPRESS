@@ -1451,10 +1451,10 @@ function buildFormattedOrderMessage(requireCustomerFields = true) {
   const promoItems = cart.filter(i => i.source === "promo");
   const extraItems = cart.filter(i => i.source === "extra");
 
-  const ;
+  const folio = currentOrderFolio || generateUniqueFolio(name);
   currentOrderFolio = folio;
   let message = `🍣 *GROSHI POS* · ${timeStamp}\n`;
-  message += `🧾 ** ${folio}\n`;
+  message += `🧾 *Folio:* ${folio}\n`;
   if (name) message += `👤 ${name}\n`;
 
   if (isDelivery) {
@@ -2685,7 +2685,7 @@ function renderOrderTracker(trackerData) {
   const totalMs = Math.max(60 * 1000, endsAt - startedAt);
   const postReadyHideSec = 5 * 60; // Ocultar 5 minutos después de terminar la cuenta regresiva
 
-  if (folioEl) folioEl.textContent = `${trackerData.folio}`;
+  if (folioEl) folioEl.textContent = `Folio: ${trackerData.folio}`;
   if (etaEl) etaEl.textContent = `Modalidad: ${trackerData.etaLabel} · Restantes aprox.: ${durationMins} min`;
 
   const closingBoxEl = document.getElementById("trackerClosingNoticeBox");
@@ -2818,159 +2818,149 @@ function restoreOrderTrackerIfActive() {
     }
   } catch (_) {}
 }
-// === GROSHI EXPRESS V37 IMPROVEMENTS ===
-(function initGroshiV37() {
+
+/* Groshi Express v37 Enhancements */
+(function () {
   const LAST_ORDER_KEY = "groshi_v37_last_order";
 
-  // Remove any leftover folio / ready-notify DOM elements safely
-  function cleanupRemovedSections() {
-    ["trackerFolioTitle", "trackerReadyAlertBox", "readyNotifyBox"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.remove();
-    });
-    document.querySelectorAll("[data-folio], .tracker-folio, .folio-badge, .ready-notify-box, .tracker-ready-alert").forEach((el) => {
-      el.remove();
-    });
+  function saveLastOrderSnapshot() {
+    try {
+      const cartItems = window.cart || window.state?.cart || null;
+      if (Array.isArray(cartItems) && cartItems.length > 0) {
+        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ ts: Date.now(), items: cartItems }));
+        return;
+      }
+      const rows = document.querySelectorAll(".cart-item, [data-cart-item]");
+      if (rows.length > 0) {
+        const snapshot = Array.from(rows).map((r) => ({ text: r.innerText.trim() }));
+        localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({ ts: Date.now(), rows: snapshot }));
+      }
+    } catch (_) {}
   }
 
-  // Quick search filter across menu cards & promo items
-  function bindQuickSearch() {
-    const input = document.getElementById("menuSearchInput");
-    const clearBtn = document.getElementById("menuSearchClear");
-    const meta = document.getElementById("menuSearchMeta");
-    if (!input) return;
+  function injectSearchBar() {
+    if (document.getElementById("gxV37SearchInput")) return;
+    const target =
+      document.querySelector("#menuView, #menu-section, .menu-section, main") || document.body;
+    if (!target) return;
+
+    const bar = document.createElement("div");
+    bar.className = "gx-v37-search-bar";
+    bar.setAttribute("role", "search");
+    bar.innerHTML = `
+      <span aria-hidden="true">🔎</span>
+      <input id="gxV37SearchInput" type="search" placeholder="Buscar rollos, charolas o promos..." autocomplete="off" />
+      <button id="gxV37SearchClear" class="gx-v37-search-clear" type="button" aria-label="Limpiar búsqueda">Limpiar</button>
+    `;
+    target.prepend(bar);
+
+    const input = bar.querySelector("#gxV37SearchInput");
+    const clearBtn = bar.querySelector("#gxV37SearchClear");
 
     const applyFilter = () => {
       const q = (input.value || "").trim().toLowerCase();
-      if (clearBtn) clearBtn.style.display = q ? "inline-flex" : "none";
-
-      const cards = Array.from(document.querySelectorAll(".menu-card, .item-card, .promo-card, .charola-card"));
-      if (!q) {
-        cards.forEach((c) => { c.style.display = ""; });
-        if (meta) meta.style.display = "none";
-        return;
-      }
-      let shown = 0;
-      cards.forEach((c) => {
-        const text = (c.textContent || "").toLowerCase();
-        const match = text.includes(q);
-        c.style.display = match ? "" : "none";
-        if (match) shown++;
+      const cards = document.querySelectorAll(".menu-card, .product-card, .item-card, .card, article");
+      cards.forEach((card) => {
+        if (card.closest(".cart-drawer, .modal, #gxV37SearchInput")) return;
+        const text = (card.innerText || "").toLowerCase();
+        const matches = !q || text.includes(q);
+        card.style.display = matches ? "" : "none";
       });
-      if (meta) {
-        meta.style.display = "block";
-        meta.textContent = shown === 0
-          ? `Sin resultados para "${input.value.trim()}"`
-          : `${shown} resultado${shown === 1 ? "" : "s"} para "${input.value.trim()}"`;
-      }
     };
 
     input.addEventListener("input", applyFilter);
-    if (clearBtn) {
-      clearBtn.addEventListener("click", () => {
-        input.value = "";
-        applyFilter();
-        input.focus();
-      });
-    }
+    clearBtn.addEventListener("click", () => {
+      input.value = "";
+      applyFilter();
+      input.focus();
+    });
   }
 
-  // Cash change validation helper
-  function parseCartTotal() {
-    const totalEl = document.getElementById("cartTotal") || document.querySelector(".cart-total-amount, #checkoutTotal");
-    if (!totalEl) return 0;
-    const num = parseFloat((totalEl.textContent || "").replace(/[^0-9.]/g, ""));
-    return Number.isFinite(num) ? num : 0;
-  }
+  function injectRepeatLastOrder() {
+    const raw = localStorage.getItem(LAST_ORDER_KEY);
+    if (!raw) return;
+    const cartContainer =
+      document.querySelector(".cart-items, #cartItems, .cart-drawer .drawer-body, .cart-drawer, #cartDrawer") || null;
+    if (!cartContainer || document.getElementById("gxV37RepeatBtn")) return;
 
-  function bindCashValidation() {
-    const cashInput = document.getElementById("cashWithAmount");
-    const feedback = document.getElementById("cashChangeFeedback");
-    const methodSel = document.getElementById("paymentMethod");
-    if (!cashInput || !feedback) return;
-
-    const updateFeedback = () => {
-      const isCash = !methodSel || /efectivo|cash/i.test(methodSel.value || "");
-      const raw = (cashInput.value || "").trim().toLowerCase();
-      if (!isCash || !raw) {
-        feedback.style.display = "none";
-        feedback.textContent = "";
-        return;
-      }
-      if (/exacto|exact/.test(raw)) {
-        feedback.style.display = "block";
-        feedback.className = "cash-change-feedback ok";
-        feedback.textContent = "Pago exacto seleccionado.";
-        return;
-      }
-      const bill = parseFloat(raw.replace(/[^0-9.]/g, ""));
-      const total = parseCartTotal();
-      if (!Number.isFinite(bill) || bill <= 0) {
-        feedback.style.display = "none";
-        return;
-      }
-      if (total > 0 && bill < total) {
-        const diff = (total - bill).toFixed(2);
-        feedback.style.display = "block";
-        feedback.className = "cash-change-feedback warn";
-        feedback.textContent = `El billete ($${bill.toFixed(2)}) es menor al total. Faltan $${diff}.`;
-      } else if (total > 0) {
-        const change = (bill - total).toFixed(2);
-        feedback.style.display = "block";
-        feedback.className = "cash-change-feedback ok";
-        feedback.textContent = `Cambio estimado: $${change}`;
-      } else {
-        feedback.style.display = "none";
-      }
-    };
-
-    cashInput.addEventListener("input", updateFeedback);
-    if (methodSel) methodSel.addEventListener("change", updateFeedback);
-  }
-
-  // Save & repeat last order
-  function syncRepeatButton() {
-    const btn = document.getElementById("btnRepeatLastOrder");
-    if (!btn) return;
-    try {
-      const saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "null");
-      btn.style.display = Array.isArray(saved) && saved.length > 0 ? "inline-flex" : "none";
-    } catch (_) {
-      btn.style.display = "none";
-    }
-  }
-
-  window.repeatLastOrder = function repeatLastOrder() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || "null");
-      if (!Array.isArray(saved) || saved.length === 0) return;
-      if (Array.isArray(window.cart)) {
-        window.cart = JSON.parse(JSON.stringify(saved));
-        if (typeof window.renderCart === "function") window.renderCart();
-        if (typeof window.saveCart === "function") window.saveCart();
-      }
-    } catch (_) {}
-  };
-
-  // Hook checkout submit to store last order without folio
-  document.addEventListener("submit", (e) => {
-    const form = e.target;
-    if (form && (form.id === "checkoutForm" || form.closest("#checkoutModal"))) {
+    const btn = document.createElement("button");
+    btn.id = "gxV37RepeatBtn";
+    btn.type = "button";
+    btn.className = "gx-v37-repeat-btn";
+    btn.textContent = "↻ Repetir último pedido";
+    btn.addEventListener("click", () => {
       try {
-        if (Array.isArray(window.cart) && window.cart.length > 0) {
-          localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(window.cart));
-          syncRepeatButton();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.items) && Array.isArray(window.cart)) {
+          window.cart.splice(0, window.cart.length, ...parsed.items);
+          if (typeof window.renderCart === "function") window.renderCart();
+          if (typeof window.updateCartUI === "function") window.updateCartUI();
+          btn.textContent = "✓ Último pedido cargado";
+          setTimeout(() => (btn.textContent = "↻ Repetir último pedido"), 1800);
         }
       } catch (_) {}
+    });
+    cartContainer.prepend(btn);
+  }
+
+  function monitorCashChange() {
+    const inputs = Array.from(document.querySelectorAll('input[type="number"], input[id*="cash" i], input[id*="billete" i], input[id*="pago" i], input[placeholder*="billete" i], input[placeholder*="efectivo" i]'));
+    inputs.forEach((inp) => {
+      if (inp.dataset.gxV37Bound) return;
+      inp.dataset.gxV37Bound = "1";
+      const alertEl = document.createElement("div");
+      alertEl.className = "gx-v37-cash-alert";
+      alertEl.style.display = "none";
+      inp.insertAdjacentElement("afterend", alertEl);
+
+      const validate = () => {
+        const cashVal = parseFloat((inp.value || "").replace(/[^0-9.]/g, ""));
+        const totalMatch = (document.body.innerText || "").match(/Total[^0-9$]*\$?\s*([0-9]+(?:\.[0-9]+)?)/i);
+        const totalVal = totalMatch ? parseFloat(totalMatch[1]) : NaN;
+        if (!Number.isNaN(cashVal) && cashVal > 0 && !Number.isNaN(totalVal) && cashVal < totalVal) {
+          const faltante = (totalVal - cashVal).toFixed(2);
+          alertEl.textContent = `El monto ingresado es menor al total (faltan $${faltante}).`;
+          alertEl.style.display = "block";
+        } else {
+          alertEl.style.display = "none";
+        }
+      };
+      inp.addEventListener("input", validate);
+      inp.addEventListener("change", validate);
+    });
+  }
+
+  function updateCharolaCounter() {
+    const checked = document.querySelectorAll('input[type="checkbox"]:checked, .protein-option.selected, .selected[data-protein]');
+    const count = checked.length;
+    let badge = document.getElementById("gxV37CharolaBadge");
+    const host = document.querySelector(".charola-builder, #charolaBuilder, .modal-body, .modal-content");
+    if (!host) return;
+    if (!badge) {
+      badge = document.createElement("div");
+      badge.id = "gxV37CharolaBadge";
+      badge.className = "gx-v37-charola-badge";
+      host.prepend(badge);
     }
-  }, true);
+    badge.textContent = `Proteínas seleccionadas: ${count}`;
+  }
 
-  window.requestOrderReadyNotification = function () {};
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (btn && /enviar|confirmar|pedir|whatsapp|checkout/i.test(btn.innerText || "")) {
+      saveLastOrderSnapshot();
+    }
+    setTimeout(() => {
+      injectRepeatLastOrder();
+      monitorCashChange();
+      updateCharolaCounter();
+    }, 80);
+  });
 
-  document.addEventListener("DOMContentLoaded", () => {
-    cleanupRemovedSections();
-    bindQuickSearch();
-    bindCashValidation();
-    syncRepeatButton();
+  window.addEventListener("DOMContentLoaded", () => {
+    injectSearchBar();
+    injectRepeatLastOrder();
+    monitorCashChange();
+    updateCharolaCounter();
   });
 })();
