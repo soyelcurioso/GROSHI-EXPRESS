@@ -793,6 +793,7 @@ function renderMenuAccordions() {
 
         const hasRollChoices = typeof item.choiceCount === "number" && item.choiceCount > 0;
         const isPaqueteCharola = Boolean(cat.isPaquetesCharolasCategory && item.varietiesCount);
+        let charolaChoicesHTML = "";
         if (isPaqueteCharola) {
           const allRollOpts = ROLLS_DATA
             .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
@@ -813,9 +814,7 @@ function renderMenuAccordions() {
               <div class="charola-slots-grid">${pSlots}</div>
             </div>
           `;
-        }
-        let charolaChoicesHTML = "";
-        if (hasRollChoices) {
+        } else if (hasRollChoices) {
           const allRollOpts = ROLLS_DATA
             .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
             .join("");
@@ -847,10 +846,10 @@ function renderMenuAccordions() {
         const addBtnHTML = isPaqueteCharola
           ? `<button type="button" class="btn-add" onclick="addPaqueteCharolaToCart(${idx})">+ Agregar</button>`
           : (hasRollChoices
-          ? `<button type="button" class="btn-add" onclick="addCharolaToCart(${idx})">+ Agregar</button>`
-          : (hasFlavors
-            ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
-            : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`)
+            ? `<button type="button" class="btn-add" onclick="addCharolaToCart(${idx})">+ Agregar</button>`
+            : (hasFlavors
+              ? `<button type="button" class="btn-add" onclick="addDrinkWithFlavorToCart('${flavorSelectId}', '${safeName}', ${item.price}, '${cat.title}')">+ Agregar</button>`
+              : `<button type="button" class="btn-add" onclick="addToCart('${safeName}', ${item.price}, '${cat.title}', 1, 'ala-carta')">+ Agregar</button>`));
 
         const featuredClass = item.featured ? " item-card-featured" : "";
         const featuredBadgeHTML = item.badgeText
@@ -1297,42 +1296,40 @@ function extractCompactDetail(item) {
   if (!item || !item.detail) return "";
   const parts = [];
 
-  // 1. Promo Rollos 2x170 (keep the 2 chosen rolls)
   if (item.name === "Promo Rollos 2×$170") {
     const beforeIncluye = item.detail.split("· Incluye:")[0].trim();
     if (beforeIncluye) parts.push(beforeIncluye);
   }
 
-  // 2. Charola Fiestera (5 fixed rolls separated, just like Charola Especial)
   if (item.name === "Charola Fiestera") {
     parts.push("Rollos: California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll");
   }
 
-  // 2b. Charolas with chosen rolls (Charola Especial 6 rollos, Charola 1-A, 2-A, 3-A, 4-A, 5-A, etc.)
-  const rollosElegidosMatch = item.detail.match(/Rollos elegidos:\s*([^·]+)/i);
-  if (rollosElegidosMatch && rollosElegidosMatch[1].trim()) {
-    parts.push(`Rollos: ${rollosElegidosMatch[1].trim()}`);
+  const paqueteRollsMatch = item.detail.match(/Rollos \((\d+ de cada variedad elegida)\):\s*([^·]+)/i);
+  if (paqueteRollsMatch) {
+    parts.push(`Rollos (${paqueteRollsMatch[1]}): ${paqueteRollsMatch[2].trim()}`);
+  } else {
+    const rollosElegidosMatch = item.detail.match(/Rollos elegidos:\s*([^·]+)/i);
+    if (rollosElegidosMatch && rollosElegidosMatch[1].trim()) {
+      parts.push(`Rollos: ${rollosElegidosMatch[1].trim()}`);
+    }
   }
 
-  // 3. Paquete Mix or single chosen roll inside detail (if not already in item.name)
   const rolloSingleMatch = item.detail.match(/^Rollo:\s*([^·(]+)/i);
   if (rolloSingleMatch && rolloSingleMatch[1].trim() && !item.name.includes(rolloSingleMatch[1].trim())) {
     parts.push(`Rollo: ${rolloSingleMatch[1].trim()}`);
   }
 
-  // 4. Individual roll protein choice (Opción: Salmón / Atún / Pollo / Res)
   const opcionMatch = item.detail.match(/Opción:\s*([^·]+)/i);
   if (opcionMatch && opcionMatch[1].trim() && !item.name.includes(opcionMatch[1].trim())) {
     parts.push(opcionMatch[1].trim());
   }
 
-  // 5. Explicit kitchen instructions (Sin alga, Sin aguacate, etc.)
   const cocinaMatch = item.detail.match(/Cocina:\s*([^·]+)/i);
   if (cocinaMatch && cocinaMatch[1].trim()) {
     parts.push(cocinaMatch[1].trim());
   }
 
-  // 6. Paid upgrades (Extra aguacate +$30, Extra proteína +$35)
   const upgradeMatches = item.detail.match(/(Extra aguacate[^·,]+|Extra [^·,]+\(\+\$35\))/gi);
   if (upgradeMatches && upgradeMatches.length > 0) {
     parts.push(upgradeMatches.join(", "));
@@ -1340,7 +1337,7 @@ function extractCompactDetail(item) {
 
   const compMatch = item.detail.match(/Complemento:\s*([^·]+)/i);
   if (compMatch && compMatch[1].trim()) {
-    parts.push(`Incluye: ${compMatch[1].trim()}`);
+    parts.push(`Complemento: ${compMatch[1].trim()}`);
   }
   return parts.join(" · ");
 }
@@ -2538,7 +2535,7 @@ function showReadyNotificationTest() {
 }
 
 // ==========================================
-// V34: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
+// V35: HARDENING, EMPANIZADO DINÁMICO, PAQUETES CHAROLAS Y ALERTA 5M, PILL FLOTANTE, MEJORAS VISUALES Y SCROLL (RESTA HASTA 00:00), FOLIO CON NOMBRE,
 // ALERTA AL TERMINAR Y AUTO-OCULTAR A LOS 5 MINUTOS (300s)
 // ==========================================
 let currentOrderFolio = null;
