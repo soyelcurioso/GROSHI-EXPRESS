@@ -1,4 +1,4 @@
-const CACHE_NAME = "groshi-express-v36";
+const CACHE_NAME = "miscelanea-don-paco-v2";
 const ASSETS = [
   "./",
   "./index.html",
