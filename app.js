@@ -176,19 +176,30 @@ const MENU_CATEGORIES = [
   },
   {
     id: "paquetes-charolas",
-    title: "Paquetes para Eventos",
-    note: "Charolas para tus eventos · Elige tus variedades (2x de cada una) y se envían con su complemento exacto por WhatsApp",
+    title: "Paquetes Charolas",
+    note: "Charolas para tus eventos · Elige tus 5 rollos (se entiende 2x cada uno) · Se envían con su complemento por WhatsApp",
     isPaquetesCharolasCategory: true,
     items: [
       {
         name: "Paquete 1",
         price: 3300,
-        varietiesCount: 5,
+        choiceCount: 5,
         rollsPerVariety: 2,
-        totalRolls: 10,
+        choiceLabel: "Elige 5 rollos (2× cada uno = 10 rollos / 100 pzs):",
         complementText: "10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso",
-        desc: "Aprox. 20–25 personas · 200 piezas de sushi (20 rollos: 2 de cada una de las 10 variedades a elegir), 10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso"
+        desc: "Aprox. 20–25 personas · Elige 5 rollos (2× cada uno) · 10 órdenes de yakimeshi de verduras y pollo, 20 piezas kushiague de queso"
       },
+      {
+        name: "Paquete 2",
+        price: 1600,
+        choiceCount: 5,
+        rollsPerVariety: 2,
+        choiceLabel: "Elige 5 rollos (2× cada uno = 10 rollos / 100 pzs):",
+        complementText: "5 órdenes de yakimeshi de verduras y pollo, 10 piezas kushiague de queso",
+        desc: "100 piezas de sushi · Elige 5 rollos (2× cada uno) · 5 órdenes de yakimeshi de verduras y pollo, 10 piezas kushiague de queso"
+      }
+    ]
+  },
       {
         name: "Paquete 2",
         price: 1600,
@@ -640,6 +651,46 @@ function getCharolasCategoryItems() {
   return cat && Array.isArray(cat.items) ? cat.items : [];
 }
 
+function getPaquetesCharolasItems() {
+  const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
+  return cat && Array.isArray(cat.items) ? cat.items : [];
+}
+
+function updatePaqueteProgress(itemIdx, totalCount) {
+  const barEl = document.getElementById(`paquete-progress-bar-${itemIdx}`);
+  const txtEl = document.getElementById(`paquete-progress-text-${itemIdx}`);
+  let selectedCount = 0;
+  for (let s = 0; s < totalCount; s++) {
+    const sel = document.getElementById(`paquete-roll-${itemIdx}-${s}`);
+    if (sel && sel.value && sel.value.trim() !== "") {
+      selectedCount++;
+    }
+  }
+  const pct = totalCount > 0 ? Math.round((selectedCount / totalCount) * 100) : 0;
+  if (barEl) barEl.style.width = `${pct}%`;
+  if (txtEl) txtEl.textContent = `${selectedCount} / ${totalCount} elegidos (2× cada uno)`;
+}
+
+function syncPaqueteSlotProtein(itemIdx, slotIdx, totalCount = 5) {
+  const rollSel = document.getElementById(`paquete-roll-${itemIdx}-${slotIdx}`);
+  const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${slotIdx}`);
+  const protLbl = document.getElementById(`paquete-prot-lbl-${itemIdx}-${slotIdx}`);
+  const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${slotIdx}`);
+  if (rollSel && protBox && protLbl && protSel) {
+    const rollObj = findRollByName(rollSel.value);
+    const optConfig = rollObj ? getRollChoiceOptions(rollObj.category) : null;
+    if (optConfig) {
+      protLbl.textContent = `${optConfig.label}`;
+      protSel.innerHTML = optConfig.choices.map(c => `<option value="${c}">${c}</option>`).join("");
+      protBox.style.display = "flex";
+    } else {
+      protSel.innerHTML = "";
+      protBox.style.display = "none";
+    }
+  }
+  updatePaqueteProgress(itemIdx, totalCount);
+}
+
 function syncCharolaSlotProtein(itemIdx, slotIdx) {
   const rollSel = document.getElementById(`charola-roll-${itemIdx}-${slotIdx}`);
   const protBox = document.getElementById(`charola-prot-box-${itemIdx}-${slotIdx}`);
@@ -660,18 +711,6 @@ function syncCharolaSlotProtein(itemIdx, slotIdx) {
 }
 
 function initAllCharolaSlots() {
-  const paqCat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
-  if (paqCat && Array.isArray(paqCat.items)) {
-    paqCat.items.forEach((item, idx) => {
-      if (item.varietiesCount) {
-        for (let v = 0; v < item.varietiesCount; v++) {
-          syncPaqueteSlotProtein(idx, v);
-        }
-        updatePaqueteProgress(idx, item.varietiesCount, item.rollsPerVariety);
-      }
-    });
-  }
-
   const charolas = getCharolasCategoryItems();
   charolas.forEach((item, itemIdx) => {
     if (typeof item.choiceCount === "number" && item.choiceCount > 0) {
@@ -680,61 +719,35 @@ function initAllCharolaSlots() {
       }
     }
   });
+  const paquetes = getPaquetesCharolasItems();
+  paquetes.forEach((item, itemIdx) => {
+    const count = item.choiceCount || 0;
+    for (let s = 0; s < count; s++) {
+      syncPaqueteSlotProtein(itemIdx, s, count);
+    }
+    updatePaqueteProgress(itemIdx, count);
+  });
 }
 
-
-
-function syncPaqueteSlotProtein(itemIdx, slotIdx) {
-  const rollSel = document.getElementById(`paquete-roll-${itemIdx}-${slotIdx}`);
-  const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${slotIdx}`);
-  const protLbl = document.getElementById(`paquete-prot-lbl-${itemIdx}-${slotIdx}`);
-  const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${slotIdx}`);
-  if (!rollSel || !protBox || !protLbl || !protSel) return;
-
-  const rollObj = findRollByName(rollSel.value);
-  const optConfig = rollObj ? getRollChoiceOptions(rollObj.category) : null;
-  if (optConfig) {
-    protLbl.textContent = `${optConfig.label}`;
-    protSel.innerHTML = optConfig.choices.map(c => `<option value="${c}">${c}</option>`).join("");
-    protBox.style.display = "flex";
-  } else {
-    protSel.innerHTML = "";
-    protBox.style.display = "none";
-  }
-}
-
-function updatePaqueteProgress(itemIdx, varietiesCount, rollsPerVariety) {
-  let chosenSlots = 0;
-  for (let v = 0; v < varietiesCount; v++) {
-    const sel = document.getElementById(`paquete-roll-${itemIdx}-${v}`);
-    if (sel && sel.value) chosenSlots++;
-  }
-  const totalRolls = varietiesCount * rollsPerVariety;
-  const chosenRolls = chosenSlots * rollsPerVariety;
-  const pct = Math.min(100, Math.round((chosenSlots / Math.max(1, varietiesCount)) * 100));
-  const bar = document.getElementById(`paquete-prog-bar-${itemIdx}`);
-  const txt = document.getElementById(`paquete-prog-txt-${itemIdx}`);
-  if (bar) bar.style.width = `${pct}%`;
-  if (txt) txt.textContent = `${chosenRolls} / ${totalRolls} rollos (${chosenSlots}/${varietiesCount} 2×)`;
-}
 
 function addPaqueteCharolaToCart(itemIdx) {
-  const cat = MENU_CATEGORIES.find(c => c.id === "paquetes-charolas");
-  const item = cat && cat.items ? cat.items[itemIdx] : null;
+  const paquetes = getPaquetesCharolasItems();
+  const item = paquetes[itemIdx];
   if (!item) return;
+  const count = item.choiceCount || 5;
+  const mult = item.rollsPerVariety || 2;
   const picked = [];
-  for (let v = 0; v < item.varietiesCount; v++) {
-    const sel = document.getElementById(`paquete-roll-${itemIdx}-${v}`);
-    const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${v}`);
-    const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${v}`);
-    const rName = sel ? sel.value : "";
-    if (rName) {
-      const hasProt = protBox && protBox.style.display !== "none" && protSel && protSel.value;
-      const fullRoll = hasProt ? `${rName} (${protSel.value})` : rName;
-      picked.push(`${item.rollsPerVariety}× ${fullRoll}`);
-    }
+  for (let s = 0; s < count; s++) {
+    const rollSel = document.getElementById(`paquete-roll-${itemIdx}-${s}`);
+    const protSel = document.getElementById(`paquete-prot-sel-${itemIdx}-${s}`);
+    const protBox = document.getElementById(`paquete-prot-box-${itemIdx}-${s}`);
+    const rName = rollSel ? rollSel.value : "";
+    if (!rName) continue;
+    const hasProt = protBox && protBox.style.display !== "none" && protSel && protSel.value;
+    const label = hasProt ? `${rName} (${protSel.value})` : rName;
+    picked.push(`${mult}x ${label}`);
   }
-  const detail = `Paquetes para Eventos · Rollos (${item.rollsPerVariety} de cada variedad elegida): ${picked.join(", ")} · Complemento: ${item.complementText}`;
+  const detail = `Paquetes Charolas · Rollos elegidos (${mult}× cada uno): ${picked.join(", ")} · Complemento: ${item.complementText}`;
   addToCart(item.name, item.price, detail, 1, "ala-carta");
 }
 
@@ -845,23 +858,25 @@ function renderMenuAccordions() {
         }
 
         const hasRollChoices = typeof item.choiceCount === "number" && item.choiceCount > 0;
-        const isPaqueteCharola = Boolean(cat.isPaquetesCharolasCategory && item.varietiesCount);
+        const isPaqueteCharola = Boolean(cat.isPaquetesCharolasCategory && item.choiceCount);
         let charolaChoicesHTML = "";
         if (isPaqueteCharola) {
           const allRollOpts = ROLLS_DATA
             .map(r => `<option value="${r.name.replace(/"/g, "&quot;")}">${r.name} (${r.category})</option>`)
             .join("");
           let pSlots = "";
-          for (let v = 0; v < item.varietiesCount; v++) {
-            const pSelId = `paquete-roll-${idx}-${v}`;
-            const pProtBoxId = `paquete-prot-box-${idx}-${v}`;
-            const pProtSelId = `paquete-prot-sel-${idx}-${v}`;
+          const pCount = item.choiceCount || 5;
+          const pMult = item.rollsPerVariety || 2;
+          for (let s = 0; s < pCount; s++) {
+            const pSelId = `paquete-roll-${idx}-${s}`;
+            const pProtBoxId = `paquete-prot-box-${idx}-${s}`;
+            const pProtSelId = `paquete-prot-sel-${idx}-${s}`;
             pSlots += `
               <div class="charola-roll-slot">
-                <label for="${pSelId}">Selección ${v + 1} (${item.rollsPerVariety}× rollo):</label>
-                <select id="${pSelId}" class="styled-select full-select" onchange="syncPaqueteSlotProtein(${idx}, ${v}); updatePaqueteProgress(${idx}, ${item.varietiesCount}, ${item.rollsPerVariety})">${allRollOpts}</select>
+                <label for="${pSelId}">Rollo ${s + 1} (${pMult}×):</label>
+                <select id="${pSelId}" class="styled-select full-select" onchange="syncPaqueteSlotProtein(${idx}, ${s}, ${pCount})">${allRollOpts}</select>
                 <div id="${pProtBoxId}" class="charola-slot-protein" style="display:none;">
-                  <label id="paquete-prot-lbl-${idx}-${v}" for="${pProtSelId}">Proteína:</label>
+                  <label id="paquete-prot-lbl-${idx}-${s}" for="${pProtSelId}">Proteína:</label>
                   <select id="${pProtSelId}" class="styled-select roll-option-select"></select>
                 </div>
               </div>
@@ -870,11 +885,11 @@ function renderMenuAccordions() {
           charolaChoicesHTML = `
             <div class="charola-choices-box">
               <div class="charola-choices-title-row">
-                <span class="charola-choices-title">Elige ${item.varietiesCount} selecciones (${item.rollsPerVariety}× cada una = ${item.totalRolls} rollos):</span>
-                <span class="rc-tag-free" id="paquete-prog-txt-${idx}">0 / ${item.totalRolls} rollos</span>
+                <span class="charola-choices-title">${item.choiceLabel || "Elige 5 rollos (2× cada uno):"}</span>
+                <span class="paquete-progress-text" id="paquete-progress-text-${idx}">${pCount} / ${pCount} elegidos (2× cada uno)</span>
               </div>
-              <div class="kitchen-limit-bar-wrap">
-                <div class="kitchen-limit-bar" id="paquete-prog-bar-${idx}" style="width: 0%;"></div>
+              <div class="paquete-progress-wrap">
+                <div class="paquete-progress-bar" id="paquete-progress-bar-${idx}" style="width: 100%;"></div>
               </div>
               <div class="charola-slots-grid">${pSlots}</div>
             </div>
@@ -1370,7 +1385,7 @@ function extractCompactDetail(item) {
     parts.push("Rollos: California Especial, Filadelfia Roll, Chilly Roll, Express Roll, Plátano Roll");
   }
 
-  const paqueteRollsMatch = item.detail.match(/Rollos \((\d+ de cada variedad elegida)\):\s*([^·]+)/i);
+  const paqueteRollsMatch = item.detail.match(/Rollos elegidos \((\d+× cada uno)\):\s*([^·]+)/i);
   if (paqueteRollsMatch) {
     parts.push(`Rollos (${paqueteRollsMatch[1]}): ${paqueteRollsMatch[2].trim()}`);
   } else {
