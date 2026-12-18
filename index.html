@@ -184,11 +184,7 @@
         </div>
         <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
-            <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
-      <div class="search-bar-box">
-        <input type="search" id="menuSearchInput" class="search-input" placeholder="🔍 Buscar rollo, entrada, charola o ingrediente..." oninput="filterMenuSearch()" />
-        <button type="button" class="search-clear-btn" id="menuSearchClearBtn" onclick="clearMenuSearch()" style="display:none;">✕</button>
-      </div>
+      <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
       <div class="accordion-list" id="menu-accordions"></div>
     </section>
 
@@ -378,8 +374,7 @@
         </div>
 
         <div id="cashChangeBox">
-          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" oninput="updateCashChangeFeedback()" />
-          <div id="cashChangeFeedback" class="cash-feedback-msg" style="display:none;"></div>
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
         </div>
 
         <div id="alaCartaNoteBox" style="display:none;">
@@ -387,11 +382,6 @@
           <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
         </div>
 
-                <div id="lastOrderRepeatBox" class="last-order-repeat-box" style="display:none;">
-          <button type="button" class="btn-repeat-order" id="btnRepeatLastOrder" onclick="repeatLastOrder()">
-            ♻️ Repetir último pedido
-          </button>
-        </div>
         <div id="orderValidationMsg" class="order-validation-msg" style="display:none;"></div>
       </div>
 
