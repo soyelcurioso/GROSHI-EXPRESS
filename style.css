@@ -2884,19 +2884,3 @@ h1, h2, h3, .promo-title, .accordion-header {
   background: rgba(232, 196, 136, 0.16);
   color: #ffffff;
 }
-
-/* V34: Confirmación de vaciar carrito más visible */
-.clear-confirm-bar {
-  background: rgba(200, 30, 50, 0.32);
-  border: 2px solid #ff6b7d;
-  box-shadow: 0 6px 18px rgba(200, 30, 50, 0.35);
-  padding: 10px 12px;
-  font-size: 0.86rem;
-  font-weight: 700;
-  color: #ffffff;
-}
-.btn-confirm-yes {
-  background: #ff2e47;
-  padding: 7px 14px;
-  font-size: 0.84rem;
-}

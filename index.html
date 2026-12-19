@@ -44,14 +44,19 @@
       <div class="tracker-header">
         <div>
           <span class="tracker-badge" id="trackerStatusBadge">🟢 Pedido en proceso</span>
-          <h3 id="trackerFolioTitle">Pedido en curso</h3>
+          <h3 id="trackerFolioTitle">Folio: —</h3>
         </div>
         <div class="tracker-timer-box">
           <span class="tracker-timer-label" id="trackerTimerLabel">⏳ Cuenta regresiva</span>
           <strong id="trackerTimerDisplay">20:00</strong>
         </div>
       </div>
-<div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
+
+      <div id="trackerReadyAlertBox" class="tracker-ready-alert" style="display:none;">
+        <span>🔔 <strong>¡Tu pedido ya está listo!</strong> Se ocultará automáticamente en <strong id="trackerAutoHideCountdown">05:00</strong>.</span>
+      </div>
+
+      <div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
 
       <div class="tracker-progress-wrap">
         <div class="tracker-progress-bar" id="trackerProgressBar" style="width: 10%;"></div>
@@ -322,7 +327,12 @@
         <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
           ⏱️ Tiempo estimado: 15–25 min en sucursal
         </div>
-<button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
+        <div id="readyNotifyBox" class="ready-notify-box">
+          <div class="ready-notify-info">
+            <span class="ready-notify-title">🔔 Aviso de orden lista (vibración)</span>
+            <span class="ready-notify-sub">Te avisamos por WhatsApp y puedes activar alerta de prueba en tu cel.</span>
+          </div>
+          <button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
             Activar
           </button>
         </div>
@@ -551,10 +561,13 @@
           <input type="text" id="rcCustomNote" class="rc-text-input" placeholder="Otra indicación (cuenta como opción de cocina si eliges hasta máx. 2)" oninput="updateKitchenLimitBar()" />
         </div>
 
-        <!-- Extras adicionales para tu rollo: 1 clic + estado Agregado -->
+        <!-- Opciones dinámicas según el rollo: Empanizado (si no está empanizado) y Extra de proteína -->
+        <div id="rcDynamicRollOptions" class="rc-section" style="display:none;"></div>
+
+        <!-- Extras adicionales con 1 clic (estado Agregado igual que el menú) -->
         <div class="rc-section rc-upsell-section">
           <div class="rc-section-title">✨ Extras adicionales para tu rollo <span class="rc-tag-paid">1 clic</span></div>
-          <p class="rc-section-hint">Toca + Agregar o cantidades rápidas para sumar directo al carrito:</p>
+          <p class="rc-section-hint">Toca + Agregar en cualquier extra para sumarlo directo al carrito:</p>
           <div id="rcQuickExtrasList" class="rc-quick-extras-list"></div>
         </div>
       </div>
