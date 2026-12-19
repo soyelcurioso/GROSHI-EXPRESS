@@ -1,11 +1,11 @@
 {
-  "name": "Miscelánea Don Paco",
-  "short_name": "Don Paco",
-  "description": "Catálogo, disponibilidad en stock y apartados para recoger en Miscelánea Don Paco",
+  "name": "Groshi Express — Sushi Buffet",
+  "short_name": "Groshi Sushi",
+  "description": "Menú, Buffet y pedidos a domicilio de Groshi Express",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f1613",
-  "theme_color": "#1f8a5b",
+  "background_color": "#150b0c",
+  "theme_color": "#c81e32",
   "orientation": "portrait",
   "icons": [
     {

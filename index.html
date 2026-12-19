@@ -3,13 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Miscelánea Don Paco — Catálogo y Pedidos para Recoger</title>
+  <title>Groshi Express — Menú</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#1f6f4a" />
+  <meta name="theme-color" content="#c81e32" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Don Paco" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="Groshi Sushi" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,143 +21,598 @@
     <div class="header-inner">
       <div class="brand" onclick="switchSection('home')">
         <div class="logo-circle">
-          <span>🏪</span>
+          <span>🍣</span>
         </div>
         <div class="brand-text">
-          <h1>MISCELÁNEA DON PACO</h1>
-          <p>BOTANAS · PAN DULCE · BEBIDAS</p>
+          <h1>GROSHI EXPRESS</h1>
+          <p>SUSHI BUFFET</p>
         </div>
       </div>
 
       <nav class="main-nav" id="mainNav">
-        <button class="nav-btn active" data-target="home" onclick="switchSection('home')">Inicio</button>
-        <button class="nav-btn" data-target="catalogo" onclick="switchSection('catalogo')">Catálogo</button>
-        <button class="nav-btn" data-target="ofertas" onclick="switchSection('ofertas')">Ofertas</button>
+        <button class="nav-btn" data-target="buffet" onclick="switchSection('buffet')">Buffet</button>
+        <button class="nav-btn" data-target="menu" onclick="switchSection('menu')">Menú</button>
+        <button class="nav-btn" data-target="promos" onclick="switchSection('promos')">Promociones</button>
+        <button type="button" class="nav-btn guide-nav-btn" onclick="openGuideModal()">❓ ¿Cómo ordenar?</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
+    <!-- BARRA DE PROCESO DE PREPARACIÓN, CUENTA REGRESIVA Y FOLIO (SE ACTIVA AL ENVIAR PEDIDO) -->
+    <div id="orderTrackerCard" class="order-tracker-card" style="display:none;" aria-live="polite">
+      <div class="tracker-header">
+        <div>
+          <span class="tracker-badge" id="trackerStatusBadge">🟢 Pedido en proceso</span>
+          <h3 id="trackerFolioTitle">Folio: —</h3>
+        </div>
+        <div class="tracker-timer-box">
+          <span class="tracker-timer-label" id="trackerTimerLabel">⏳ Cuenta regresiva</span>
+          <strong id="trackerTimerDisplay">20:00</strong>
+        </div>
+      </div>
+
+      <div id="trackerReadyAlertBox" class="tracker-ready-alert" style="display:none;">
+        <span>🔔 <strong>¡Tu pedido ya está listo!</strong> Se ocultará automáticamente en <strong id="trackerAutoHideCountdown">05:00</strong>.</span>
+      </div>
+
+      <div id="trackerClosingNoticeBox" class="tracker-closing-notice" style="display:none;"></div>
+
+      <div class="tracker-progress-wrap">
+        <div class="tracker-progress-bar" id="trackerProgressBar" style="width: 10%;"></div>
+      </div>
+
+      <div class="tracker-steps">
+        <span class="t-step active" id="tStep1">1. Recibido</span>
+        <span class="t-step" id="tStep2">2. En cocina</span>
+        <span class="t-step" id="tStep3">3. Empacando</span>
+        <span class="t-step" id="tStep4">4. Listo</span>
+      </div>
+
+      <div class="tracker-footer">
+        <span id="trackerEtaText">Modalidad · Cuenta regresiva</span>
+        <button type="button" class="btn-tracker-dismiss" onclick="dismissOrderTracker()">Ocultar</button>
+      </div>
+    </div>
     <!-- VISTA INICIO -->
     <section id="view-home" class="view active">
       <div class="hero-card">
-        <span class="badge">🛒 Aparta tu pedido y pasa a recoger</span>
-        <h2>BIENVENIDO A MISCELÁNEA DON PACO</h2>
-        <p class="subtitle">Consulta nuestro catálogo organizado de botanas Sabritas y Barcel, pan dulce Bimbo y bebidas/lácteos, arma tu lista y pasa a recoger en tienda.</p>
+        <span class="badge">Promoción #20AniversarioGroshi</span>
+        <h2>BIENVENIDO A GROSHI EXPRESS</h2>
+        <p class="subtitle">Disfruta de nuestro Buffet de Sushi y cocina caliente, o pide tus rollos y charolas favoritos a domicilio.</p>
         <div class="home-actions">
-          <button class="btn-primary" onclick="switchSection('catalogo')">Ver Catálogo Completo</button>
-          <button class="btn-outline" onclick="switchSection('ofertas')">Combos y Ofertas</button>
+          <button class="btn-primary" onclick="switchSection('buffet')">Ver Buffet</button>
+          <button class="btn-outline" onclick="switchSection('menu')">Explorar Menú</button>
+          <button class="btn-outline" onclick="switchSection('promos')">Promociones</button>
+          <button type="button" class="btn-outline guide-cta-btn" onclick="openGuideModal()">❓ ¿Cómo ordenar?</button>
         </div>
       </div>
 
       <div class="info-grid">
         <div class="info-box">
-          <h3>🕒 Horario de Tienda</h3>
-          <p>Lunes a domingo de 8:00 am a 10:00 pm</p>
+          <h3>🕒 Horario Buffet</h3>
+          <p>Lunes a domingo · Buffet 1:00 pm a 7:30 pm (Servicio 1:00 pm a 8:00 pm)</p>
         </div>
         <div class="info-box">
-          <h3>🛍️ Modalidad de Entrega</h3>
-          <p>Por el momento <strong>solo pasar a recoger en tienda</strong> (sin servicio a domicilio).</p>
+          <h3>📍 Ubicación</h3>
+          <p>Plaza Lecaroz Local 1, Av. Constituyentes 7</p>
+          <a href="https://goo.gl/maps/kihiJ32TNrG2" target="_blank" class="text-link">Ver en Google Maps →</a>
         </div>
         <div class="info-box">
-          <h3>💳 Formas de Pago</h3>
-          <p>Aceptamos <strong>Efectivo</strong> y <strong>Pago con tarjeta</strong> al recoger en mostrador.</p>
+          <h3>📞 Pedidos y Reservaciones</h3>
+          <p>Tel: 442 673 4230</p>
+          <a href="https://wa.me/5214425833586" target="_blank" class="text-link">Enviar WhatsApp →</a>
         </div>
       </div>
     </section>
 
-    <!-- VISTA CATÁLOGO -->
-    <section id="view-catalogo" class="view">
-      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
+    <!-- VISTA BUFFET (SOLO CONSULTA, SIN BOTONES DE COMPRA) -->
+    <section id="view-buffet" class="view">
+      <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
       <div class="section-header">
-        <h2>CATÁLOGO ORGANIZADO</h2>
-        <p class="section-sub">Filtra por marca/línea, busca por nombre o gramaje y agrega directo al carrito</p>
+        <h2>BUFFET DE SUSHI</h2>
+        <p class="section-sub">Consulta las variedades de rollos disponibles en buffet · Buffet 1:00 pm a 7:30 pm · Servicio 1:00 pm a 8:00 pm</p>
       </div>
 
-      <div class="search-filter-bar">
-        <input
-          type="text"
-          id="catalogSearchInput"
-          class="search-input"
-          placeholder="Buscar producto (ej. Sabritas, Takis, Conchas, Coca Zero, Ciel, Santa Clara...)"
-          oninput="renderCatalogAccordions()"
-        />
-        <div class="filter-pills" id="lineFilterPills"></div>
-        <label class="stock-toggle">
-          <input type="checkbox" id="onlyInStockCheck" onchange="renderCatalogAccordions()" />
-          <span>Mostrar solo disponibles en stock</span>
-        </label>
+      <div class="buffet-live-schedule-card" id="buffetLiveScheduleCard"></div>
+
+      <div class="buffet-starter-card">
+        <div class="buffet-starter-header">
+          <div>
+            <span class="buffet-tag">🍽️ ENTRADA PRINCIPAL INCLUIDA EN EL BUFFET</span>
+            <h3>¿Qué incluye tu entrada principal?</h3>
+          </div>
+          <span class="buffet-reorder-pill">♻️ Repite completa o por pieza</span>
+        </div>
+
+        <p class="buffet-starter-intro">
+          Al iniciar tu buffet disfrutas de esta entrada base; lo que más te guste puedes volver a pedirlo <strong>completo o por pieza</strong>, al igual que nuestros rollos de sushi:
+        </p>
+
+        <ul class="buffet-starter-checklist">
+          <li><strong>Pza de Kushiagues de Queso Gouda</strong></li>
+          <li><strong>Pza de Kushiagues de Plátano</strong></li>
+          <li><strong>Pza de Rollo Primavera</strong></li>
+          <li><strong>Arroz Yakimeshi — VERDURAS</strong></li>
+          <li><strong>Guiso del día</strong></li>
+          <li><strong>Agua Refill del Día</strong></li>
+        </ul>
+</div>
+
+      <div class="buffet-promos-box">
+        <div class="buffet-promos-top">
+          <div>
+            <span class="buffet-surprise-badge">🎁 SORPRESA Y PROMOS DENTRO DEL BUFFET</span>
+            <h3>Promociones especiales por día</h3>
+          </div>
+          <button type="button" class="btn-surprise-reveal" id="btnRevealBuffetSurprise" onclick="toggleBuffetSurprise()">
+            ✨ Ver sorpresa del día
+          </button>
+        </div>
+
+        <div class="buffet-surprise-banner" id="buffetSurpriseBanner">
+          <div class="buffet-surprise-title">🍜 ¡Sorpresa de temporada! Miércoles y Jueves incluyen <span>Sopa Ramen</span> dentro del Buffet</div>
+          <p>Además: <strong>Lunes</strong> de Brochetas y Banderillas Coreanas · <strong>Martes</strong> Estudiantes a <strong>$219</strong> (muestra credencial en caja o avisa al mesero) · <strong>Miércoles y Jueves</strong> con Sopa Ramen dentro del buffet.</p>
+        </div>
+
+        <div class="buffet-promo-tabs" id="buffetPromoTabs"></div>
+        <div class="buffet-promo-detail" id="buffetPromoDetail"></div>
       </div>
 
-      <div class="accordion-list" id="catalog-accordions"></div>
+      <div class="notice-card">
+        <p><strong>🎉 #20AniversarioGroshi:</strong> Válido 2027 (no aplica con otras promociones).</p>
+        <p><strong>⚠️ Nota importante:</strong> Para conservar precio y calidad, ordena únicamente lo que vas a consumir; si se deja producto, se cobra extra. Los productos marcados como "ahumado" (salmón o atún) no están totalmente cocidos y su consumo es bajo responsabilidad del cliente.</p>
+      </div>
+
+      <div class="rolls-section">
+        <div class="category-filter-header">
+          <span class="filter-label">CATEGORÍA</span>
+          <span class="filter-hint">(la elegida se muestra primero · vista informativa de buffet)</span>
+        </div>
+        <div class="filter-pills" id="buffet-pills"></div>
+        <div id="buffet-rolls-container"></div>
+      </div>
     </section>
 
-    <!-- VISTA OFERTAS -->
-    <section id="view-ofertas" class="view">
-      <button class="back-btn" onclick="switchSection('home')">← Volver</button>
-      <div class="section-header">
-        <h2>COMBOS Y OFERTAS</h2>
-        <p class="section-sub">Paquetes listos para recoger en mostrador</p>
+    <!-- VISTA MENÚ (A LA CARTA) -->
+    <section id="view-menu" class="view">
+      <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
+      <div class="section-header section-header-flex">
+        <div>
+          <h2>MENÚ A LA CARTA</h2>
+          <p class="section-sub">👇 Toca una categoría para desplegar platillos · <span class="inline-eta-tag">⏱️ Preparación al momento · Especialidades 20–30 min · Domicilio 20–40 min desde sucursal</span></p>
+        </div>
+        <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('menu-accordions')">▲ Cerrar todo</button>
       </div>
-      <div id="offers-container"></div>
+      <div id="menuScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
+      <div class="accordion-list" id="menu-accordions"></div>
+    </section>
+
+    <!-- VISTA PROMOCIONES -->
+    <section id="view-promos" class="view">
+      <div class="subview-top-bar"><button class="back-btn" onclick="handleBackAction()">← Atrás</button><button type="button" class="home-quick-btn" onclick="switchSection('home')">🏠 Inicio</button></div>
+      <div class="section-header section-header-flex">
+        <div>
+          <h2>PROMOCIONES</h2>
+          <p class="section-sub">Paquetes y ofertas · <span class="inline-eta-tag">⏱️ Al momento · Domicilio 20–40 min desde sucursal</span> · En promos no aplican notas a cocina</p>
+        </div>
+        <button type="button" class="btn-collapse-all" onclick="collapseAllAccordions('view-promos')">▲ Cerrar todo</button>
+      </div>
+      <div id="promoScheduleNotice" class="subtle-schedule-banner" style="display:none;"></div>
+
+      <!-- BANNER 2x170 CON SELECTORES VISIBLES DIRECTAMENTE -->
+      <div class="promo-banner-card promo-featured-box">
+        <div class="promo-title">ROLLOS <span class="highlight">2×$170</span></div>
+        <div class="promo-pill">Lleva 2 rollos por $170.00</div>
+        <p class="promo-helper">👇 <strong>Elige aquí tus 2 rollos</strong> para armar tu promoción:</p>
+
+        <div class="promo-inline-builder">
+          <div class="promo-slot-card">
+            <label for="inlinePromoRoll1">🍣 Rollo 1:</label>
+            <select id="inlinePromoRoll1" class="styled-select promo-select" onchange="syncInlinePromo2x170Choices()"></select>
+            <div id="inlinePromoRoll1ChoiceBox" class="package-choice-box" style="display:none;">
+              <label id="inlinePromoRoll1ChoiceLabel" for="inlinePromoRoll1Choice">Elige proteína:</label>
+              <select id="inlinePromoRoll1Choice" class="styled-select promo-select"></select>
+            </div>
+          </div>
+
+          <div class="promo-slot-card">
+            <label for="inlinePromoRoll2">🍣 Rollo 2:</label>
+            <select id="inlinePromoRoll2" class="styled-select promo-select" onchange="syncInlinePromo2x170Choices()"></select>
+            <div id="inlinePromoRoll2ChoiceBox" class="package-choice-box" style="display:none;">
+              <label id="inlinePromoRoll2ChoiceLabel" for="inlinePromoRoll2Choice">Elige proteína:</label>
+              <select id="inlinePromoRoll2Choice" class="styled-select promo-select"></select>
+            </div>
+          </div>
+        </div>
+
+        <div class="promo-included-note">
+          <strong>🥢 Salsas que incluye:</strong> 2 Ord. Salsa Soya y 2 Ord. Chiles toreados.
+          <span class="promo-topping-hint">Si eliges rollos empanizados con topping (ej. chipotle o tampico), ya va incluido aparte sin costo extra.</span>
+        </div>
+
+        <button class="btn-primary promo-main-cta" id="btnAddInlinePromo2x170" onclick="addInlinePromo2x170ToCart()">
+          + Agregar Promo 2 Rollos × $170 al carrito
+        </button>
+      </div>
+
+      <!-- PAQUETE MIX (ANTES DE ROLLOS, CON ESTILO DE PROMOCIÓN) -->
+      <div class="promo-banner-card package-promo-card">
+        <div class="promo-title">PAQUETE <span class="highlight">MIX</span></div>
+        <div class="promo-pill">$204.00 · Menú completo</div>
+        <ul class="package-list promo-package-list">
+          <li>1 rollo de sushi a elegir <em>(10 pzas.)</em></li>
+          <li>2 pzas. Kushiagues de queso</li>
+          <li>2 pzas. rodaja de plátano</li>
+          <li>2 rollos primavera</li>
+          <li>Arroz yakimeshi</li>
+          <li>Guiso del día</li>
+          <li><em>Incluye agua del día (500 ml)</em></li>
+        </ul>
+        <div class="package-select-row">
+          <label for="paqueteMixRoll">👇 Elige tu rollo de sushi (10 pzas.):</label>
+          <select id="paqueteMixRoll" class="styled-select promo-select" onchange="syncMixPackageChoice()"></select>
+          <div id="paqueteMixChoiceBox" class="package-choice-box" style="display:none;">
+            <label id="paqueteMixChoiceLabel" for="paqueteMixChoice">Elige proteína:</label>
+            <select id="paqueteMixChoice" class="styled-select promo-select"></select>
+          </div>
+        </div>
+
+        <div class="promo-included-note">
+          <strong>🥢 Salsas que incluye:</strong> 1 Salsa Soya, 1 de Chiles toreados y 1 de Salsa Kushiague.
+          <span class="promo-topping-hint">Si eliges un rollo empanizado con topping (ej. chipotle o tampico), ya va incluido aparte sin costo extra.</span>
+        </div>
+
+        <button class="btn-primary promo-main-cta" id="btnAddPaqueteMix" onclick="addPaqueteMixToCart()">
+          + Agregar Paquete Mix al carrito · $204.00
+        </button>
+      </div>
+
+      <!-- ACORDEÓN DE ROLLOS EN PROMOCIÓN -->
+      <div class="accordion-item open" id="promo-rolls-accordion">
+        <button class="accordion-header" onclick="toggleAccordion('promo-rolls-accordion')">
+          <span>ROLLOS EN PROMOCIÓN (CATÁLOGO)</span>
+          <span class="arrow">▲</span>
+        </button>
+        <div class="accordion-body">
+          <p class="category-note">Consulta los ingredientes de cada rollo o agrégalo directo en promoción (sin anotaciones para cocina).</p>
+          <div class="category-filter-header">
+            <span class="filter-label">CATEGORÍA</span>
+            <span class="filter-hint">(la elegida se muestra primero)</span>
+          </div>
+          <div class="filter-pills" id="promo-pills"></div>
+          <div id="promo-rolls-container"></div>
+        </div>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Miscelánea Don Paco · Precios y existencia sujetos a disponibilidad en tienda</p>
-    <p>Modalidad: Pasar a recoger en mostrador · Pago en efectivo o con tarjeta</p>
+    <p>Groshi Express Sushi Buffet · Precios sujetos a cambio</p>
+    <p>Plaza Lecaroz Local 1, Av. Constituyentes 7 · Tel. 442 673 4230</p>
   </footer>
+
+  <!-- PILL FLOTANTE DE SEGUIMIENTO DE PEDIDO (VISIBLE AL HACER SCROLL) -->
+  <button type="button" class="tracker-floating-pill" id="trackerFloatingPill" style="display:none;" onclick="scrollToOrderTracker()">
+    <span class="tfp-dot"></span>
+    <span id="trackerFloatingText">⏱️ --:-- · Ver estado</span>
+  </button>
+
+  <!-- BOTÓN DISCRETO PARA SUBIR -->
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Subir arriba" onclick="scrollToTopSmooth()">
+    ↑ Subir
+  </button>
 
   <!-- BOTÓN FLOTANTE DEL CARRITO -->
   <button class="cart-fab" id="cartFab" onclick="toggleCart(true)">
     <span class="cart-icon">🛒</span>
-    <span class="cart-fab-text">Mi Lista</span>
+    <span class="cart-fab-text">Mi Pedido</span>
     <span class="cart-badge" id="cartCount">0</span>
   </button>
 
-  <!-- DRAWER CARRITO DE COMPRAS -->
+  <!-- DRAWER / MODAL CARRITO DE COMPRAS -->
   <div class="cart-overlay" id="cartOverlay" onclick="toggleCart(false)"></div>
   <aside class="cart-drawer" id="cartDrawer">
     <div class="cart-header">
-      <h3>🛒 Tu Pedido para Recoger</h3>
+      <h3>🛒 Tu Pedido</h3>
       <button class="close-cart" onclick="toggleCart(false)">✕</button>
     </div>
 
     <div class="cart-items" id="cartItemsContainer">
-      <p class="empty-cart">Tu lista está vacía. Agrega productos disponibles del catálogo.</p>
+      <p class="empty-cart">Tu carrito está vacío. Agrega rollos, entradas o paquetes del menú.</p>
     </div>
 
     <div class="cart-footer">
-      <div class="pickup-notice">
-        🏪 <strong>Entrega:</strong> Pasar a recoger en tienda <em>(sin envíos por el momento)</em>
-      </div>
-
       <div class="order-options">
-        <label for="customerName">Tu nombre:</label>
-        <input type="text" id="customerName" placeholder="Escribe tu nombre para apartar" />
+        <div id="etaEstimateBadge" class="eta-estimate-pill" aria-live="polite">
+          ⏱️ Tiempo estimado: 15–25 min en sucursal
+        </div>
+        <div id="readyNotifyBox" class="ready-notify-box">
+          <div class="ready-notify-info">
+            <span class="ready-notify-title">🔔 Aviso de orden lista (vibración)</span>
+            <span class="ready-notify-sub">Te avisamos por WhatsApp y puedes activar alerta de prueba en tu cel.</span>
+          </div>
+          <button type="button" class="btn-notify-test" id="btnEnableNotify" onclick="requestOrderReadyNotification()">
+            Activar
+          </button>
+        </div>
 
-        <label for="paymentMethod">Método de pago en tienda:</label>
-        <select id="paymentMethod">
-          <option value="Efectivo">Efectivo</option>
-          <option value="Tarjeta (débito / crédito)">Tarjeta (débito / crédito)</option>
+        <label for="deliveryType">Tipo de entrega:</label>
+        <select id="deliveryType" onchange="toggleAddressField(); clearOrderValidationError();">
+          <option value="Recoger en sucursal">Recoger en sucursal (Plaza Lecaroz)</option>
+          <option value="Servicio a domicilio">Servicio a domicilio</option>
         </select>
 
-        <label for="orderNotes">Nota adicional (opcional):</label>
-        <input type="text" id="orderNotes" placeholder="Ej. Si no hay sabor X, dame sabor Y / llevo billete de $200..." />
+        <div id="pickupTimingBar" class="pickup-timing-bar">
+          <span class="pickup-timing-label">¿Para cuándo lo quieres?</span>
+          <div class="pickup-timing-segmented" role="group" aria-label="Hora de recolección">
+            <button type="button" class="timing-seg-btn active" id="btnTimingAsap" onclick="setPickupTimingMode('asap')">
+              ⚡ Lo más pronto posible
+            </button>
+            <button type="button" class="timing-seg-btn" id="btnTimingScheduled" onclick="setPickupTimingMode('scheduled')">
+              🕒 Hora específica
+            </button>
+          </div>
+          <div id="pickupSpecificTimeBox" class="pickup-specific-time-box" style="display:none;">
+            <label for="pickupSpecificTime">Hora de recolección:</label>
+            <input type="time" id="pickupSpecificTime" onchange="clearOrderValidationError()" />
+          </div>
+        </div>
+
+        <input type="text" id="customerName" placeholder="Tu nombre completo" oninput="clearOrderValidationError()" />
+        <input type="text" id="customerAddress" placeholder="Dirección completa (calle, número, colonia)" style="display:none;" oninput="clearOrderValidationError()" />
+        <input type="text" id="customerReference" placeholder="Entre calles o referencia (ej. portón negro, frente a...)" style="display:none;" oninput="clearOrderValidationError()" />
+
+        <label for="paymentMethod">Forma de pago:</label>
+        <select id="paymentMethod" onchange="toggleCashChangeField()">
+          <option value="Efectivo">Efectivo</option>
+          <option value="Tarjeta">Tarjeta</option>
+          <option value="Transferencia">Transferencia</option>
+        </select>
+        <div id="deliveryPaymentHint" class="delivery-payment-hint" style="display:none;">
+          ℹ️ En domicilio no contamos con terminal; aceptamos <strong>Efectivo</strong> o <strong>Transferencia</strong>. (Tarjeta solo en recoger en sucursal).
+        </div>
+
+        <div id="cashChangeBox">
+          <input type="text" id="cashWithAmount" placeholder="¿Con qué billete pagas? (ej. $500, exacto)" />
+        </div>
+
+        <div id="alaCartaNoteBox" style="display:none;">
+          <label for="orderNotes">Nota adicional (solo compra a la carta):</label>
+          <input type="text" id="orderNotes" placeholder="Notas adicionales (ej. sin chipotle, soya extra...)" />
+        </div>
+
+        <div id="orderValidationMsg" class="order-validation-msg" style="display:none;"></div>
+      </div>
+
+      <div class="cart-extras-suggest">
+        <button type="button" class="cart-extras-toggle" onclick="openExtrasUpsellModal('Complementa tu pedido')">
+          🥢 ¿Gustas agregar un extra ($20)? <span>+ Ver extras</span>
+        </button>
       </div>
 
       <div class="cart-summary">
+        <div class="summary-breakdown" id="cartBreakdownBox">
+          <div class="breakdown-row">
+            <span>Conceptos / unidades:</span>
+            <span id="cartConceptsSummary">0 renglones · 0 pzs/uds</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Platillos y promos:</span>
+            <span id="cartSubtotalItems">$0.00</span>
+          </div>
+          <div class="breakdown-row">
+            <span>Extras ($20 c/u):</span>
+            <span id="cartSubtotalExtras">$0.00</span>
+          </div>
+        </div>
         <div class="summary-row">
           <span>Total estimado:</span>
           <strong id="cartTotal">$0.00</strong>
         </div>
-        <button class="btn-whatsapp" onclick="sendOrderWhatsApp()">
-          Enviar pedido por WhatsApp
-        </button>
-        <button class="btn-clear" onclick="clearCart()">Vaciar lista</button>
+        <div class="cart-primary-actions">
+          <button class="btn-whatsapp" onclick="sendOrderWhatsApp()">
+            Enviar pedido por WhatsApp
+          </button>
+        </div>
+        <div class="clear-cart-wrap" id="clearCartWrap">
+          <button type="button" class="btn-clear" id="btnClearCartInit" onclick="promptClearCart()">Vaciar carrito</button>
+          <div class="clear-confirm-bar" id="clearConfirmBar" style="display:none;">
+            <span>¿Seguro que deseas vaciar todo?</span>
+            <div class="clear-confirm-btns">
+              <button type="button" class="btn-confirm-yes" onclick="confirmClearCart()">Sí, vaciar</button>
+              <button type="button" class="btn-confirm-no" onclick="cancelClearCart()">Cancelar</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </aside>
+
+  <!-- MODAL DE AYUDA: CÓMO ORDENAR + DEMO OPCIONAL -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <div>
+          <h3>¿Cómo hacer tu pedido?</h3>
+          <p class="modal-subtitle">Guía rápida en 4 pasos (sin alterar tu carrito a menos que pruebes la demo)</p>
+        </div>
+        <button onclick="closeGuideModal()">✕</button>
+      </div>
+
+      <div class="modal-body modal-scroll-body">
+        <div class="guide-steps-list">
+          <div class="guide-step-card">
+            <span class="guide-step-num">1</span>
+            <div>
+              <strong>Elige tu sección:</strong>
+              <p>Entra a <em>Menú</em> para pedir a la carta o a <em>Promociones</em> para armar 2×$170 o Paquete Mix (en promos no aplican notas para cocina).</p>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-num">2</span>
+            <div>
+              <strong>Abre categorías y elige opciones:</strong>
+              <p>Toca una categoría para desplegar platillos; si el rollo o bebida tiene sabor o proteína, elígelo antes de pulsar <em>+ Agregar</em>.</p>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-num">3</span>
+            <div>
+              <strong>Agrega extras si gustas:</strong>
+              <p>Tras agregar un platillo, puedes sumar salsas o kushiagues ($20 c/u) o seguir explorando el menú.</p>
+            </div>
+          </div>
+
+          <div class="guide-step-card">
+            <span class="guide-step-num">4</span>
+            <div>
+              <strong>Revisa "Mi Pedido" y envía por WhatsApp:</strong>
+              <p>Abre el botón flotante <em>Mi Pedido</em>, indica si recoges o pides a domicilio, escribe tu nombre y envía directo por WhatsApp.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guide-demo-box">
+          <div class="guide-demo-title">🧪 ¿Quieres probar cómo funciona con un ejemplo?</div>
+          <p class="guide-demo-desc">Puedes simular el recorrido en <em>Promociones</em> y ver el carrito con un ejemplo de prueba (luego podrás vaciarlo con un clic).</p>
+          <div class="guide-demo-actions">
+            <button type="button" class="btn-add-promo small-btn" onclick="runDemoWalkthrough()">Ir a Promociones y ver ejemplo</button>
+            <button type="button" class="btn-outline small-btn" onclick="addDemoSampleToCart()">Agregar ejemplo al carrito</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-primary full-width" onclick="closeGuideModal()">Entendido, ¡gracias!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA ARMAR PROMO 2x170 -->
+  <div class="modal-backdrop" id="promoModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Armar Promo Rollos 2×$170</h3>
+        <button onclick="closePromoModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <label for="promoRoll1">Elige el Rollo 1:</label>
+        <select id="promoRoll1" onchange="syncPromo2x170Choices()"></select>
+        <div id="promoRoll1ChoiceBox" class="modal-choice-box" style="display:none;">
+          <label id="promoRoll1ChoiceLabel" for="promoRoll1Choice">Elige proteína para Rollo 1:</label>
+          <select id="promoRoll1Choice"></select>
+        </div>
+
+        <label for="promoRoll2">Elige el Rollo 2:</label>
+        <select id="promoRoll2" onchange="syncPromo2x170Choices()"></select>
+        <div id="promoRoll2ChoiceBox" class="modal-choice-box" style="display:none;">
+          <label id="promoRoll2ChoiceLabel" for="promoRoll2Choice">Elige proteína para Rollo 2:</label>
+          <select id="promoRoll2Choice"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-add full-width" onclick="confirmPromo2x170()">Agregar Promo 2×$170 al carrito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZAR ROLLO A LA CARTA + SUGERENCIA DE EXTRAS -->
+  <div class="modal-backdrop" id="rollCustomModal">
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="rcModalTitle">Personaliza tu Rollo</h3>
+          <p class="modal-subtitle" id="rcModalSubtitle">Base: $0.00</p>
+        </div>
+        <button onclick="closeRollCustomModal()">✕</button>
+      </div>
+
+      <div class="modal-body modal-scroll-body">
+        <div class="promo-included-note" style="margin:0 0 10px;">
+          <strong>🍣 Corte y salsas incluidas:</strong> Cada rollo viene cortado en <strong>10 pzas</strong> e incluye <strong>1 de Chiles Toreados</strong> y <strong>1 Salsa de Soya</strong>.
+        </div>
+
+        <!-- Proteína si aplica (Salmón/Atún o Pollo/Res) -->
+        <div id="rcProteinBox" class="rc-section" style="display:none;">
+          <div class="rc-section-title" id="rcProteinLabel">Elige proteína:</div>
+          <select id="rcProteinSelect" class="styled-select full-select" onchange="updateRollCustomTotal()"></select>
+        </div>
+
+        <!-- Indicaciones para cocina sin costo (máximo 2 opciones) + barra de selección -->
+        <div class="rc-section">
+          <div class="rc-section-title">
+            <span>👨‍🍳 Indicaciones para cocina (máx. 2)</span>
+            <span class="rc-tag-free" id="rcKitchenCounter">0 / 2 elegidas</span>
+          </div>
+          <div class="kitchen-limit-bar-wrap">
+            <div class="kitchen-limit-bar" id="rcKitchenLimitBar" style="width: 0%;"></div>
+          </div>
+          <div class="rc-chips-grid" id="rcKitchenChips">
+            <label class="rc-chip"><input type="checkbox" value="Sin alga" onchange="handleKitchenOptionChange(this)" /><span>Sin alga</span></label>
+            <label class="rc-chip"><input type="checkbox" value="Sin aguacate" onchange="handleKitchenOptionChange(this)" /><span>Sin aguacate</span></label>
+            <label class="rc-chip"><input type="checkbox" value="Sin queso crema" onchange="handleKitchenOptionChange(this)" /><span>Sin queso crema</span></label>
+            <label class="rc-chip"><input type="checkbox" value="Sin pepino" onchange="handleKitchenOptionChange(this)" /><span>Sin pepino</span></label>
+            <label class="rc-chip"><input type="checkbox" value="Sin ajonjolí" onchange="handleKitchenOptionChange(this)" /><span>Sin ajonjolí</span></label>
+            <label class="rc-chip"><input type="checkbox" value="Sin chipotle" onchange="handleKitchenOptionChange(this)" /><span>Sin chipotle</span></label>
+          </div>
+          <input type="text" id="rcCustomNote" class="rc-text-input" placeholder="Otra indicación (cuenta como opción de cocina si eliges hasta máx. 2)" oninput="updateKitchenLimitBar()" />
+        </div>
+
+        <!-- Opciones dinámicas según el rollo: Empanizado (si no está empanizado) y Extra de proteína -->
+        <div id="rcDynamicRollOptions" class="rc-section" style="display:none;"></div>
+
+        <!-- Extras adicionales con 1 clic (estado Agregado igual que el menú) -->
+        <div class="rc-section rc-upsell-section">
+          <div class="rc-section-title">✨ Extras adicionales para tu rollo <span class="rc-tag-paid">1 clic</span></div>
+          <p class="rc-section-hint">Toca + Agregar en cualquier extra para sumarlo directo al carrito:</p>
+          <div id="rcQuickExtrasList" class="rc-quick-extras-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer rc-modal-footer">
+        <button type="button" class="btn-add full-width" id="rcConfirmBtn" onclick="confirmRollCustomModal()">
+          Agregar al carrito · $0.00
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SUGERENCIA DE EXTRAS (PARA PROMOCIONES Y OTROS PLATILLOS A LA CARTA) -->
+  <div class="modal-backdrop" id="extrasUpsellModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h3>🥢 ¿Gustas agregar un extra?</h3>
+          <p class="modal-subtitle" id="upsellAddedSummary">¡Platillo agregado a tu pedido!</p>
+        </div>
+        <button onclick="closeExtrasUpsellModal()">✕</button>
+      </div>
+      <div class="modal-body modal-scroll-body">
+        <div id="upsellIncludedBanner" class="promo-included-note" style="display:none; margin-bottom:10px;"></div>
+        <p class="rc-section-hint">Agrega los extras que gustes (cada extra mantiene su precio único sin duplicarse):</p>
+        <div id="standaloneQuickExtrasList" class="rc-quick-extras-list"></div>
+      </div>
+      <div class="modal-footer upsell-footer-actions">
+        <button type="button" class="btn-outline small-btn" onclick="closeExtrasUpsellModal()">Seguir viendo menú</button>
+        <button type="button" class="btn-add" onclick="confirmStandaloneExtras()">Listo · Ir al carrito</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BARRA FLOTANTE RÁPIDA DE SUGERENCIA DE EXTRAS -->
+  <div class="upsell-toast" id="upsellToast">
+    <div class="upsell-toast-text">
+      <strong id="upsellToastTitle">¡Agregado!</strong>
+      <span>¿Gustas agregar un extra ($20)?</span>
+    </div>
+    <div class="upsell-toast-actions">
+      <button type="button" class="btn-toast-extra" onclick="openExtrasUpsellFromToast()">+ Extras</button>
+      <button type="button" class="btn-toast-close" onclick="hideUpsellToast()">✕</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>
